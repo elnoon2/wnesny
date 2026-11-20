@@ -19,8 +19,11 @@ def create_app(config_name: str = "development") -> Flask:
             raise RuntimeError(f"Production config needs these environment settings: {', '.join(missing)}")
 
     db.init_app(app)
-    migrate.init_app(app, db)
+    # Batch mode lets Alembic alter SQLite tables (copy-and-move) in later migrations.
+    migrate.init_app(app, db, render_as_batch=True)
     login_manager.init_app(app)
+
+    from app import models  # noqa: F401  (register every table with SQLAlchemy and Alembic)
 
     from app.routes.main import bp as main_bp
 
