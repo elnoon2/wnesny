@@ -97,6 +97,14 @@ def run_migrations_online():
     connectable = get_engine()
 
     with connectable.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            # The app turns foreign keys ON for every SQLite connection. Batch migrations rebuild tables
+            # (create copy, move data, drop old, rename), which a referencing table would block, so turn
+            # them OFF for the migration connection only. This must happen before the transaction begins.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            # SQLAlchemy 2 autobegins a transaction for the statement above; end it now, otherwise Alembic
+            # would treat it as an outer transaction and never commit the migration.
+            connection.commit()
         context.configure(
             connection=connection,
             target_metadata=get_metadata(),

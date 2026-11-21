@@ -4,7 +4,7 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, Text, Uni
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
-from app.models.base import utcnow
+from app.models.base import local_now
 
 
 class Review(db.Model):
@@ -21,7 +21,7 @@ class Review(db.Model):
     reviewee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     rating: Mapped[int] = mapped_column(Integer)
     comment: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
 
     ride: Mapped["Ride"] = relationship(back_populates="reviews")
     reviewer: Mapped["User"] = relationship(foreign_keys=[reviewer_id])

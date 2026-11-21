@@ -1,0 +1,657 @@
+{
+  "generated_at": "2026-11-21T10:51:25+00:00",
+  "seed": 2026,
+  "quick": false,
+  "params": {
+    "users": 300,
+    "rides": 150,
+    "scenarios": 200,
+    "communities": 6,
+    "interest_noise": 0.25,
+    "education_missing_share": 0.4,
+    "label_noise": 0.1,
+    "candidates_per_scenario": 12,
+    "good_time_gap_min": 45,
+    "usable_offset_m": 800,
+    "bootstrap_resamples": 2000,
+    "weight_vectors": 200,
+    "survey_scenarios": 15
+  },
+  "dataset": {
+    "users": 300,
+    "rides": 150,
+    "scenarios": 200,
+    "scenarios_evaluated": 175,
+    "communities": 6,
+    "label_noise": 0.1,
+    "candidates_removed_by_hard_filters": {
+      "outside time window": 200,
+      "wrong direction": 834
+    }
+  },
+  "weights_default": {
+    "interests": 0.45,
+    "route": 0.25,
+    "education": 0.2,
+    "conversation": 0.1
+  },
+  "route_time_split_default": 0.75,
+  "metrics": [
+    "precision@3",
+    "recall@3",
+    "mrr",
+    "ndcg@5",
+    "best_rank"
+  ],
+  "methods": {
+    "random": {
+      "label": "Random ranking",
+      "weights": null,
+      "metrics": {
+        "precision@3": {
+          "mean": 0.21904761904761902,
+          "ci_low": 0.18857142857142853,
+          "ci_high": 0.2533333333333333,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.4185714285714286,
+          "ci_low": 0.3552261904761905,
+          "ci_high": 0.48428571428571426,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.47011791383219953,
+          "ci_low": 0.42249852607709754,
+          "ci_high": 0.51952641723356,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.5210933390534197,
+          "ci_low": 0.48089909071356757,
+          "ci_high": 0.5581006909988805,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 3.4914285714285715,
+          "ci_low": 3.2,
+          "ci_high": 3.8,
+          "n": 175
+        }
+      }
+    },
+    "baseline": {
+      "label": "Baseline: route and time only",
+      "weights": {
+        "route": 1.0
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.4609523809523809,
+          "ci_low": 0.43047619047619046,
+          "ci_high": 0.49142857142857144,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.88,
+          "ci_low": 0.8442857142857143,
+          "ci_high": 0.91525,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.9446666666666667,
+          "ci_low": 0.9177071428571429,
+          "ci_high": 0.9700047619047618,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.8633656347430494,
+          "ci_low": 0.8388977162543514,
+          "ci_high": 0.88684432375222,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.52,
+          "ci_low": 1.3485714285714285,
+          "ci_high": 1.697142857142857,
+          "n": 175
+        }
+      }
+    },
+    "engine": {
+      "label": "Wnesny engine (default weights)",
+      "weights": {
+        "interests": 0.45,
+        "route": 0.25,
+        "education": 0.2,
+        "conversation": 0.1
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.44952380952380955,
+          "ci_low": 0.41904761904761917,
+          "ci_high": 0.48190476190476195,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.860952380952381,
+          "ci_low": 0.8209523809523811,
+          "ci_high": 0.8976190476190475,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.8194285714285715,
+          "ci_low": 0.7803809523809524,
+          "ci_high": 0.8580999999999999,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.8371316528660743,
+          "ci_low": 0.8079344647914303,
+          "ci_high": 0.8640012371667841,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.7314285714285715,
+          "ci_low": 1.56,
+          "ci_high": 1.92,
+          "n": 175
+        }
+      }
+    },
+    "equal_weights": {
+      "label": "Equal weights (0.25 each)",
+      "weights": {
+        "interests": 0.25,
+        "route": 0.25,
+        "education": 0.25,
+        "conversation": 0.25
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.40761904761904766,
+          "ci_low": 0.37714285714285717,
+          "ci_high": 0.44380952380952376,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.7823809523809523,
+          "ci_low": 0.7347500000000001,
+          "ci_high": 0.8290476190476189,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.7870476190476191,
+          "ci_low": 0.7424761904761905,
+          "ci_high": 0.82915,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.7920377563620137,
+          "ci_low": 0.7600266730241412,
+          "ci_high": 0.8241882940426052,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.92,
+          "ci_low": 1.7142857142857142,
+          "ci_high": 2.1314285714285712,
+          "n": 175
+        }
+      }
+    },
+    "no_interests": {
+      "label": "Engine without interests",
+      "weights": {
+        "route": 0.25,
+        "education": 0.2,
+        "conversation": 0.1
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.44,
+          "ci_low": 0.4057142857142857,
+          "ci_high": 0.4742857142857143,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.8414285714285714,
+          "ci_low": 0.7971309523809524,
+          "ci_high": 0.8814285714285715,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.8607619047619047,
+          "ci_low": 0.8206642857142857,
+          "ci_high": 0.8980023809523809,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.8173354480391142,
+          "ci_low": 0.7874456930903393,
+          "ci_high": 0.8457089322480911,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.7885714285714285,
+          "ci_low": 1.582714285714286,
+          "ci_high": 1.9944285714285706,
+          "n": 175
+        }
+      }
+    },
+    "no_route": {
+      "label": "Engine without route",
+      "weights": {
+        "interests": 0.45,
+        "education": 0.2,
+        "conversation": 0.1
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.25142857142857145,
+          "ci_low": 0.21904761904761902,
+          "ci_high": 0.28380952380952373,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.4719047619047619,
+          "ci_low": 0.41,
+          "ci_high": 0.534297619047619,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.4935873015873017,
+          "ci_low": 0.4461511337868481,
+          "ci_high": 0.5409753401360543,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.5950942166528963,
+          "ci_low": 0.5571935328099629,
+          "ci_high": 0.6345610846396068,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 3.2114285714285713,
+          "ci_low": 2.9371428571428573,
+          "ci_high": 3.5085714285714285,
+          "n": 175
+        }
+      }
+    },
+    "no_education": {
+      "label": "Engine without education",
+      "weights": {
+        "interests": 0.45,
+        "route": 0.25,
+        "conversation": 0.1
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.45333333333333337,
+          "ci_low": 0.42471428571428577,
+          "ci_high": 0.48380952380952386,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.87,
+          "ci_low": 0.8323809523809523,
+          "ci_high": 0.9071428571428571,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.8281904761904763,
+          "ci_low": 0.7897119047619048,
+          "ci_high": 0.8675261904761904,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.8383764457530017,
+          "ci_low": 0.8088156171542223,
+          "ci_high": 0.865765527295978,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.7428571428571429,
+          "ci_low": 1.5657142857142856,
+          "ci_high": 1.9314285714285715,
+          "n": 175
+        }
+      }
+    },
+    "no_conversation": {
+      "label": "Engine without conversation",
+      "weights": {
+        "interests": 0.45,
+        "route": 0.25,
+        "education": 0.2
+      },
+      "metrics": {
+        "precision@3": {
+          "mean": 0.4476190476190477,
+          "ci_low": 0.41523809523809535,
+          "ci_high": 0.4819047619047618,
+          "n": 175
+        },
+        "recall@3": {
+          "mean": 0.8542857142857143,
+          "ci_low": 0.8133333333333332,
+          "ci_high": 0.894297619047619,
+          "n": 175
+        },
+        "mrr": {
+          "mean": 0.8156190476190477,
+          "ci_low": 0.7768547619047619,
+          "ci_high": 0.8554333333333332,
+          "n": 175
+        },
+        "ndcg@5": {
+          "mean": 0.832790230862004,
+          "ci_low": 0.8037133049482592,
+          "ci_high": 0.8613432930581555,
+          "n": 175
+        },
+        "best_rank": {
+          "mean": 1.737142857142857,
+          "ci_low": 1.5657142857142856,
+          "ci_high": 1.9142857142857144,
+          "n": 175
+        }
+      }
+    }
+  },
+  "headline_methods": [
+    "random",
+    "baseline",
+    "engine"
+  ],
+  "tests": [
+    {
+      "metric": "ndcg@5",
+      "comparison": "engine vs baseline",
+      "a": "engine",
+      "b": "baseline",
+      "n": 175,
+      "mean_a": 0.8371316528660743,
+      "mean_b": 0.8633656347430494,
+      "median_difference": 0.0,
+      "mean_difference": -0.02623398187697524,
+      "statistic": 3438.0,
+      "p_value": 0.056872302281278125,
+      "effect_size_rank_biserial": -0.19248385202583676,
+      "effect_size_label": "small",
+      "p_holm": 0.056872302281278125,
+      "significant": false,
+      "interpretation": "On NDCG@5, the difference between Wnesny engine (default weights) and Baseline: route and time only (mean 0.837 vs 0.863, n=175) is not statistically significant at alpha 0.05 after Holm correction (p=0.0569). These data are synthetic, so treat this as supporting evidence only, not as proof about real riders."
+    },
+    {
+      "metric": "mrr",
+      "comparison": "engine vs baseline",
+      "a": "engine",
+      "b": "baseline",
+      "n": 175,
+      "mean_a": 0.8194285714285715,
+      "mean_b": 0.9446666666666667,
+      "median_difference": 0.0,
+      "mean_difference": -0.12523809523809523,
+      "statistic": 182.5,
+      "p_value": 6.064707196298748e-08,
+      "effect_size_rank_biserial": -0.7866744593804793,
+      "effect_size_label": "large",
+      "p_holm": 1.2129414392597495e-07,
+      "significant": true,
+      "interpretation": "On MRR, Wnesny engine (default weights) scored lower than Baseline: route and time only (mean 0.819 vs 0.945, n=175 scenarios). The difference is statistically significant at alpha 0.05 after Holm correction (p=0.0000), with a large effect size (r=-0.79). These data are synthetic, so treat this as supporting evidence only, not as proof about real riders."
+    },
+    {
+      "metric": "ndcg@5",
+      "comparison": "engine vs random",
+      "a": "engine",
+      "b": "random",
+      "n": 175,
+      "mean_a": 0.8371316528660743,
+      "mean_b": 0.5210933390534197,
+      "median_difference": 0.33937060825776094,
+      "mean_difference": 0.31603831381265457,
+      "statistic": 821.5,
+      "p_value": 2.6681740964542667e-22,
+      "effect_size_rank_biserial": 0.8770761633996708,
+      "effect_size_label": "large",
+      "p_holm": 1.0672696385817067e-21,
+      "significant": true,
+      "interpretation": "On NDCG@5, Wnesny engine (default weights) scored higher than Random ranking (mean 0.837 vs 0.521, n=175 scenarios). The difference is statistically significant at alpha 0.05 after Holm correction (p=0.0000), with a large effect size (r=0.88). These data are synthetic, so treat this as supporting evidence only, not as proof about real riders."
+    },
+    {
+      "metric": "mrr",
+      "comparison": "engine vs random",
+      "a": "engine",
+      "b": "random",
+      "n": 175,
+      "mean_a": 0.8194285714285715,
+      "mean_b": 0.47011791383219953,
+      "median_difference": 0.5,
+      "mean_difference": 0.34931065759637187,
+      "statistic": 811.5,
+      "p_value": 2.0534189459356356e-17,
+      "effect_size_rank_biserial": 0.8307788551767282,
+      "effect_size_label": "large",
+      "p_holm": 6.160256837806907e-17,
+      "significant": true,
+      "interpretation": "On MRR, Wnesny engine (default weights) scored higher than Random ranking (mean 0.819 vs 0.470, n=175 scenarios). The difference is statistically significant at alpha 0.05 after Holm correction (p=0.0000), with a large effect size (r=0.83). These data are synthetic, so treat this as supporting evidence only, not as proof about real riders."
+    }
+  ],
+  "sensitivity": {
+    "interests_sweep": [
+      {
+        "interests_weight": 0.05,
+        "ndcg5": 0.8209099003868394,
+        "mrr": 0.8636190476190476
+      },
+      {
+        "interests_weight": 0.15,
+        "ndcg5": 0.8260440640826993,
+        "mrr": 0.8581904761904762
+      },
+      {
+        "interests_weight": 0.25,
+        "ndcg5": 0.8439487701186635,
+        "mrr": 0.8778095238095238
+      },
+      {
+        "interests_weight": 0.35,
+        "ndcg5": 0.8477511865337348,
+        "mrr": 0.8520952380952381
+      },
+      {
+        "interests_weight": 0.45,
+        "ndcg5": 0.8371316528660743,
+        "mrr": 0.8194285714285715
+      },
+      {
+        "interests_weight": 0.55,
+        "ndcg5": 0.8113033501597091,
+        "mrr": 0.7602857142857142
+      },
+      {
+        "interests_weight": 0.65,
+        "ndcg5": 0.7836919033846467,
+        "mrr": 0.6919047619047619
+      },
+      {
+        "interests_weight": 0.75,
+        "ndcg5": 0.7503118016258371,
+        "mrr": 0.632
+      },
+      {
+        "interests_weight": 0.85,
+        "ndcg5": 0.7257200412020773,
+        "mrr": 0.6027755102040817
+      }
+    ],
+    "weight_vectors": {
+      "n": 200,
+      "best": {
+        "interests": 0.4199175543311674,
+        "route": 0.41594260634286406,
+        "education": 0.09639624578114295,
+        "conversation": 0.06774359354482568,
+        "ndcg5": 0.8710584916219241
+      },
+      "worst": {
+        "interests": 0.2031109592040499,
+        "route": 0.002089291008446114,
+        "education": 0.08854929026359744,
+        "conversation": 0.7062504595239065,
+        "ndcg5": 0.5591061201009364
+      },
+      "default_ndcg5": 0.8371316528660743,
+      "default_rank": 38,
+      "default_percentile": 81.5
+    },
+    "stability": {
+      "kendall_tau_mean": 0.9610704365079366,
+      "top3_overlap_mean": 0.97625,
+      "variants": [
+        {
+          "factor": "interests",
+          "change": "+20%",
+          "kendall_tau": 0.9582698412698412,
+          "top3_overlap": 0.97
+        },
+        {
+          "factor": "interests",
+          "change": "-20%",
+          "kendall_tau": 0.9483015873015873,
+          "top3_overlap": 0.9633333333333333
+        },
+        {
+          "factor": "route",
+          "change": "+20%",
+          "kendall_tau": 0.9557301587301588,
+          "top3_overlap": 0.975
+        },
+        {
+          "factor": "route",
+          "change": "-20%",
+          "kendall_tau": 0.9412460317460318,
+          "top3_overlap": 0.9633333333333333
+        },
+        {
+          "factor": "education",
+          "change": "+20%",
+          "kendall_tau": 0.9835555555555555,
+          "top3_overlap": 0.9916666666666666
+        },
+        {
+          "factor": "education",
+          "change": "-20%",
+          "kendall_tau": 0.983952380952381,
+          "top3_overlap": 0.9933333333333334
+        },
+        {
+          "factor": "conversation",
+          "change": "+20%",
+          "kendall_tau": 0.9569444444444443,
+          "top3_overlap": 0.9733333333333333
+        },
+        {
+          "factor": "conversation",
+          "change": "-20%",
+          "kendall_tau": 0.9605634920634921,
+          "top3_overlap": 0.98
+        }
+      ]
+    },
+    "missing_data": [
+      {
+        "hidden_share": 0.0,
+        "engine_ndcg5": 0.8371316528660743,
+        "engine_mrr": 0.8194285714285715,
+        "baseline_ndcg5": 0.8633656347430494
+      },
+      {
+        "hidden_share": 0.2,
+        "engine_ndcg5": 0.802209226988609,
+        "engine_mrr": 0.803142857142857,
+        "baseline_ndcg5": 0.8633656347430494
+      },
+      {
+        "hidden_share": 0.4,
+        "engine_ndcg5": 0.8039341998949505,
+        "engine_mrr": 0.808952380952381,
+        "baseline_ndcg5": 0.8633656347430494
+      },
+      {
+        "hidden_share": 0.6,
+        "engine_ndcg5": 0.8222293376999625,
+        "engine_mrr": 0.858904761904762,
+        "baseline_ndcg5": 0.8633656347430494
+      }
+    ],
+    "route_time_split": [
+      {
+        "split": 0.0,
+        "ndcg5": 0.7532374298993113,
+        "mrr": 0.6687619047619048
+      },
+      {
+        "split": 0.1,
+        "ndcg5": 0.7808144564563964,
+        "mrr": 0.7081904761904763
+      },
+      {
+        "split": 0.2,
+        "ndcg5": 0.7945292901063302,
+        "mrr": 0.7267619047619047
+      },
+      {
+        "split": 0.3,
+        "ndcg5": 0.80602179455482,
+        "mrr": 0.7527619047619049
+      },
+      {
+        "split": 0.4,
+        "ndcg5": 0.8214629519514846,
+        "mrr": 0.7813333333333334
+      },
+      {
+        "split": 0.5,
+        "ndcg5": 0.8284301950730345,
+        "mrr": 0.7882857142857143
+      },
+      {
+        "split": 0.6,
+        "ndcg5": 0.8327227214284121,
+        "mrr": 0.8059047619047619
+      },
+      {
+        "split": 0.7,
+        "ndcg5": 0.8361361709198174,
+        "mrr": 0.8146666666666667
+      },
+      {
+        "split": 0.8,
+        "ndcg5": 0.8363090193625796,
+        "mrr": 0.8165714285714286
+      },
+      {
+        "split": 0.9,
+        "ndcg5": 0.8247124796916998,
+        "mrr": 0.8065714285714286
+      },
+      {
+        "split": 1.0,
+        "ndcg5": 0.8058476194702121,
+        "mrr": 0.7950068027210884
+      }
+    ]
+  },
+  "charts": {
+    "method_comparison": "method_comparison.png",
+    "interests_sweep": "interests_sweep.png",
+    "weight_vectors": "weight_vectors.png",
+    "missing_data": "missing_data.png",
+    "route_time_split": "route_time_split.png"
+  },
+  "note": "Results come from synthetic data. They are supporting evidence only and do not replace testing with real users."
+}

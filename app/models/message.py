@@ -4,7 +4,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
-from app.models.base import utcnow
+from app.models.base import local_now
 
 
 class Message(db.Model):
@@ -15,7 +15,7 @@ class Message(db.Model):
     ride_request_id: Mapped[int] = mapped_column(ForeignKey("ride_requests.id"))
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     body: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
 
     ride_request: Mapped["RideRequest"] = relationship(back_populates="messages")
     sender: Mapped["User"] = relationship()

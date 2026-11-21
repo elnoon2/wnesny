@@ -1,0 +1,17 @@
+{% from "components/icon.html" import icon %}
+{# Status badge for rides (open/full/completed/cancelled) and requests (pending/accepted/rejected/cancelled).
+   Always icon + text, never colour alone. "full" is a display state (an open ride with an accepted passenger). #}
+{% set STATUS = {
+  'open': ('Open', 'circle-dot'),
+  'full': ('Full', 'users'),
+  'completed': ('Completed', 'circle-check'),
+  'cancelled': ('Cancelled', 'ban'),
+  'pending': ('Pending', 'hourglass'),
+  'accepted': ('Accepted', 'check'),
+  'rejected': ('Rejected', 'x'),
+} %}
+
+{% macro status_badge(status) -%}
+  {%- set label, glyph = STATUS.get(status, (status|capitalize, 'circle-dot')) -%}
+  <span class="wn-status wn-status--{{ status }}">{{ icon(glyph, size="sm") }}{{ label }}</span>
+{%- endmacro %}

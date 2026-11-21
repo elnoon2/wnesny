@@ -1,0 +1,67 @@
+{# Map building blocks. Leaflet is loaded only on pages that call these macros.
+   Server data reaches JavaScript only through JSON script tags rendered with |tojson. #}
+
+{% macro leaflet_head() %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map-theme.css') }}">
+<style>
+  .map-canvas { height: 260px; z-index: 0; }
+  .map-fallback { display: none; }
+  .map-unavailable .map-only { display: none !important; }
+  .map-unavailable .map-fallback { display: block; }
+</style>
+{% endmacro %}
+
+{% macro leaflet_scripts() %}
+<script type="application/json" id="map-config">{{ map_config|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endmacro %}
+
+{# Hidden coordinate fields that the picker fills. They post with the surrounding form. #}
+{% macro coordinate_fields(prefix, form) %}
+<input type="hidden" name="{{ prefix }}_lat" id="{{ prefix }}_lat" value="{{ form.get(prefix ~ '_lat', '') }}">
+<input type="hidden" name="{{ prefix }}_lng" id="{{ prefix }}_lng" value="{{ form.get(prefix ~ '_lng', '') }}">
+{% endmacro %}
+
+{# Map picker bound to an existing text input (text_id) and the hidden fields made by coordinate_fields(prefix). #}
+{% macro picker(prefix, text_id, label) %}
+<div class="map-picker mt-2" data-picker data-text-input="{{ text_id }}"
+     data-lat-input="{{ prefix }}_lat" data-lng-input="{{ prefix }}_lng" data-label="{{ label }}">
+  <div class="map-only">
+    <div class="input-group input-group-sm mb-2">
+      <input type="search" class="form-control" data-search maxlength="200"
+             placeholder="Search a place for the {{ label|lower }}…" aria-label="Search a place for the {{ label|lower }}">
+      <button type="button" class="btn btn-outline-secondary" data-search-button>Search</button>
+    </div>
+    <div class="list-group small mb-2" data-results role="listbox" aria-label="Search results"></div>
+    <div class="map-canvas border" data-map role="application" aria-label="Map for the {{ label|lower }}"></div>
+    <div class="d-flex justify-content-between align-items-start gap-2 mt-1">
+      <small class="text-muted">Click the map or drag the marker to adjust it.</small>
+      <button type="button" class="btn btn-link btn-sm p-0" data-clear>Clear point</button>
+    </div>
+    <div class="small text-danger" data-error role="status" aria-live="polite"></div>
+  </div>
+  <div class="map-fallback small text-muted">The map could not be loaded. Just type the address above.</div>
+  <div class="small text-warning-emphasis mt-1">Choose a public meeting point, not your home address.</div>
+</div>
+{% endmacro %}
+
+{# Read-only map. `data` = {"points": [{kind, label, lat, lng}], "route": [[lat, lng], ...] | null} #}
+{% macro route_map(element_id, data, height=280) %}
+<div class="map-only">
+  <div class="map-canvas border" id="{{ element_id }}" data-route-map="{{ element_id }}-data"
+       style="height: {{ height }}px" role="img" aria-label="Map of the route"></div>
+  <ul class="wn-legend" aria-label="Map legend">
+    <li><span class="wn-marker wn-marker--stop" aria-hidden="true"><span></span></span>Start and destination</li>
+    {% if data.route %}<li><span class="wn-marker wn-marker--route" aria-hidden="true"><span></span></span>Driver's route</li>{% endif %}
+    {% if data.points|selectattr('kind', 'in', ['pickup', 'dropoff'])|list %}
+      <li><span class="wn-marker wn-marker--pickup" aria-hidden="true"><span></span></span>Pickup</li>
+      <li><span class="wn-marker wn-marker--dropoff" aria-hidden="true"><span></span></span>Drop-off</li>
+    {% endif %}
+  </ul>
+</div>
+<script type="application/json" id="{{ element_id }}-data">{{ data|tojson }}</script>
+{% endmacro %}

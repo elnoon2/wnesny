@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/notice.html" import notice %}
+{% from "components/route.html" import route_strip %}
+{% from "rides/_macros.html" import status_badge, match_badge, match_reasons with context %}
+{% from "_people.html" import public_profile, rating_summary, stars %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker, route_map with context %}
+
+{% set needs_map = ride_map or (current_user.is_authenticated and requests.can_request) %}
+{% set display_status = 'full' if (ride.status == 'open' and requests.is_full) else ride.status %}
+{% set i_am_booked = requests.my_request and requests.my_request.status == 'accepted' %}
+
+{% block title %}{{ ride.origin }} to {{ ride.destination }} · Wnesny{% endblock %}
+
+{% block head %}{% if needs_map %}{{ leaflet_head() }}{% endif %}{% endblock %}
+{% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}{% endblock %}
+
+{% block content %}
+<p class="mb-3"><a href="{{ url_for('rides.browse') }}" class="small">{{ icon('arrow-left', size="sm") }} Back to rides</a></p>
+
+<div class="wn-detail">
+  {% if ride_map %}
+    <section class="wn-detail__map" id="ride-map-section" aria-label="Route map">{{ route_map('ride-map', ride_map) }}</section>
+  {% endif %}
+
+  <section class="wn-detail__main wn-panel" aria-labelledby="ride-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <h1 id="ride-title" class="h3 mb-0">Ride on {{ ride.departure_time|datetime('%A %d %B') }}</h1>
+      {{ status_badge(display_status) }}
+    </div>
+
+    {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival, size="lg") }}
+
+    <dl class="wn-facts mt-4">
+      <dt>Driver</dt>
+      <dd>
+        <a href="{{ url_for('users.profile', user_id=ride.driver.id) }}">{{ ride.driver.name }}</a>{% if is_driver %} <span class="text-muted">(you)</span>{% endif %}
+        <span class="ms-1">{{ rating_summary(driver_rating) }}</span>
+      </dd>
+      {% if ride.distance_m is not none %}
+        <dt>Distance</dt>
+        <dd id="ride-distance">{{ ride.distance_m|distance }}, {{ ride.duration_s|duration }} by car</dd>
+      {% endif %}
+      {% if ride.notes %}
+        <dt>Notes</dt>
+        <dd style="white-space: pre-line">{{ ride.notes }}</dd>
+      {% endif %}
+      {% if ride.status == 'cancelled' and ride.cancelled_at %}
+        <dt>Cancelled</dt>
+        <dd>{{ ride.cancelled_at|datetime }}</dd>
+      {% endif %}
+    </dl>
+
+    {% if match %}
+      <div class="border-top pt-3 mt-3" id="ride-match">
+        <div class="mb-2">{{ match_badge(match.score, config.MATCH_LOW_SCORE) }}</div>
+        {{ match_reasons(match) }}
+      </div>
+    {% endif %}
+
+    {% if requests.is_full and ride.status == 'open' %}
+      <div class="mt-3">
+        {% if i_am_booked %}
+          {{ notice('success', 'You have a seat on this ride. The driver accepted your request.', id='booked-notice') }}
+        {% else %}
+          {{ notice('info', 'This ride is full: a passenger has been accepted.') }}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {# Reviews: only on a completed ride, only for its two participants. #}
+    {% if ride.status == 'completed' and review.role and review.reviewee %}
+      <div class="border-top pt-3 mt-3" id="ride-review">
+        {% if review.existing_review %}
+          <div class="small text-muted mb-1">Your review of {{ review.reviewee.name }}</div>
+          <div>{{ stars(review.existing_review.rating) }}</div>
+          {% if review.existing_review.comment %}
+            <p class="mb-0 mt-1" style="white-space: pre-line">{{ review.existing_review.comment }}</p>
+          {% endif %}
+        {% elif review.can_review %}
+          <a href="{{ url_for('reviews.new', ride_id=ride.id) }}" class="btn btn-primary">
+            {{ icon('star-filled') }} Rate your {{ 'passenger' if review.role == 'driver' else 'driver' }}
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if requests.chat_request %}
+      <p class="mt-3 mb-0">
+        <a href="{{ url_for('chat.detail', request_id=requests.chat_request.id) }}" class="btn btn-outline-primary">
+          {{ icon('message') }} Open chat with {{ requests.chat_request.passenger.name if is_driver else ride.driver.name }}
+        </a>
+      </p>
+    {% endif %}
+
+    {# Driver tools #}
+    {% if is_driver %}
+      <div class="border-top pt-3 mt-3">
+        <a href="{{ url_for('requests.incoming') }}#ride-{{ ride.id }}" class="btn btn-outline-primary btn-sm mb-3">
+          {{ icon('inbox', size="sm") }} Requests ({{ requests.request_count }})
+        </a>
+        {% if ride.status == 'open' %}
+          <div class="d-flex flex-wrap gap-2">
+            <form method="post" action="{{ url_for('rides.complete', ride_id=ride.id) }}"
+                  onsubmit="return confirm('Mark this ride as completed?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary">{{ icon('circle-check') }} Mark as completed</button>
+            </form>
+            <form method="post" action="{{ url_for('rides.cancel', ride_id=ride.id) }}"
+                  onsubmit="return confirm('Cancel this ride? This cannot be undone.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-danger">{{ icon('ban') }} Cancel ride</button>
+            </form>
+          </div>
+          {% if not requests.is_full %}
+            <p class="text-muted small mt-2 mb-0">You can mark the ride as completed once you have accepted a passenger.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+
+    {# Passenger view #}
+    {% elif current_user.is_authenticated %}
+      {% if requests.my_request %}
+        <div class="border-top pt-3 mt-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span>Your request:</span> {{ status_badge(requests.my_request.status) }}
+            {% if can_cancel_my_request %}
+              <form method="post" action="{{ url_for('requests.cancel', request_id=requests.my_request.id) }}"
+                    onsubmit="return confirm('Cancel your request for this ride?');" class="ms-auto">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('rides.detail', ride_id=ride.id) }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel request</button>
+              </form>
+            {% endif %}
+          </div>
+          {% if my_points %}
+            <ul class="list-unstyled small mt-2 mb-0">
+              {% if my_points.pickup %}<li>{{ icon('map-pin', size="sm") }} Your pickup: {{ my_points.pickup.label }}</li>{% endif %}
+              {% if my_points.dropoff %}<li>{{ icon('flag', size="sm") }} Your drop-off: {{ my_points.dropoff.label }}</li>{% endif %}
+              <li class="text-muted">Only you and the driver can see these points.</li>
+            </ul>
+          {% endif %}
+        </div>
+      {% elif requests.can_request %}
+        <div class="border-top pt-3 mt-3">
+          <h2 class="h5">Join this ride</h2>
+          <form method="post" action="{{ url_for('requests.send', ride_id=ride.id) }}" id="request-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ coordinate_fields('pickup', {}) }}
+            {{ coordinate_fields('dropoff', {}) }}
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="submit" class="btn btn-primary">Request to join</button>
+              <button class="btn btn-link btn-sm" type="button" data-bs-toggle="collapse"
+                      data-bs-target="#request-points" aria-expanded="false" aria-controls="request-points">
+                {{ icon('map-pin', size="sm") }} Pick your pickup and drop-off on the map (optional)
+              </button>
+            </div>
+            <div class="collapse mt-3" id="request-points">
+              <div class="border rounded p-3">
+                <p class="small text-muted">Only the driver will see these points. Your request works without them.</p>
+                <label for="pickup_text" class="form-label">Pickup point</label>
+                <input type="text" class="form-control" id="pickup_text" name="pickup_text"
+                       maxlength="255" placeholder="For example Arkan Plaza main gate">
+                {{ picker('pickup', 'pickup_text', 'Pickup point') }}
+                <hr>
+                <label for="dropoff_text" class="form-label">Drop-off point</label>
+                <input type="text" class="form-control" id="dropoff_text" name="dropoff_text"
+                       maxlength="255" placeholder="For example Badya University gate 2">
+                {{ picker('dropoff', 'dropoff_text', 'Drop-off point') }}
+                <button type="submit" class="btn btn-primary mt-3">Request to join with these points</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+
+    {% elif ride.status == 'open' and not requests.is_full %}
+      <div class="border-top pt-3 mt-3">
+        <a href="{{ url_for('auth.login', next=url_for('rides.detail', ride_id=ride.id)) }}" class="btn btn-primary">Log in to request a seat</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="wn-detail__driver wn-panel" aria-labelledby="driver-title">
+    <h2 id="driver-title" class="h5 mb-3">About the driver</h2>
+    {{ public_profile(ride.driver, show_education, preferences, education_levels, rating=driver_rating, link=true) }}
+  </aside>
+</div>
+{% endblock %}

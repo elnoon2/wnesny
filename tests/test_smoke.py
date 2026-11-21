@@ -2,4 +2,4 @@ def test_home_page_returns_200(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "ونسني" in response.get_data(as_text=True)
+    assert "Wnesny" in response.get_data(as_text=True)

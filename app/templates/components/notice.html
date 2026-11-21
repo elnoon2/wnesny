@@ -1,0 +1,27 @@
+{% from "components/icon.html" import icon %}
+{# Notices and flash messages. Bootstrap's .alert classes stay (their meaning is used by tests and assistive tech);
+   the look comes from theme.css. Every notice has an icon AND text. #}
+{% set KINDS = {
+  'success': ('alert-success', 'success', 'circle-check', 'status'),
+  'error': ('alert-danger', 'error', 'alert-circle', 'alert'),
+  'danger': ('alert-danger', 'error', 'alert-circle', 'alert'),
+  'warning': ('alert-warning', 'warning', 'alert-triangle', 'status'),
+  'info': ('alert-info', 'info', 'info-circle', 'status'),
+  'message': ('alert-info', 'info', 'info-circle', 'status'),
+} %}
+
+{% macro notice(kind, text, dismissible=false, id=none) %}
+  {% set css, variant, glyph, role = KINDS.get(kind, KINDS['info']) %}
+  <div class="alert {{ css }} wn-notice wn-notice--{{ variant }}{% if dismissible %} alert-dismissible fade show{% endif %}"
+       role="{{ role }}"{% if id %} id="{{ id }}"{% endif %}>
+    <span class="wn-notice__icon">{{ icon(glyph) }}</span>
+    <div>{{ text }}</div>
+    {% if dismissible %}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro flash_messages() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}{{ notice(category, message, dismissible=true) }}{% endfor %}
+  {% endwith %}
+{% endmacro %}

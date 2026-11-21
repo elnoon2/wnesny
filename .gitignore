@@ -1,6 +1,7 @@
 # Virtual environments
 venv/
 .venv/
+venv-analysis/
 
 # Secrets
 .env
@@ -13,3 +14,9 @@ instance/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Evaluation outputs: ignore the big per-run tables, keep what the dashboard and the survey use
+evaluation/results/*
+!evaluation/results/summary.json
+!evaluation/results/survey_scenarios.csv
+!evaluation/results/*.png
