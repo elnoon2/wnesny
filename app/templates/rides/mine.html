@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "rides/_macros.html" import ride_card %}
+
+{% block title %}My rides · Wnesny{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My rides</h1>
+  <a href="{{ url_for('rides.new') }}" class="btn btn-primary btn-sm">Offer a ride</a>
+</div>
+
+{% if rides %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    {% for ride in rides %}
+      <div class="col">{{ ride_card(ride, show_status=true, show_driver=false) }}</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center text-muted py-5">
+    <p class="lead mb-1">You haven't offered any rides yet.</p>
+    <p class="mb-0"><a href="{{ url_for('rides.new') }}">Offer your first ride</a>.</p>
+  </div>
+{% endif %}
+{% endblock %}

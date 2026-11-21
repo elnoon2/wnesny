@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy · Wnesny{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-3">Privacy Policy</h1>
+  {% include "pages/_draft.html" %}
+
+  <h2 class="h5 mt-4">What we store</h2>
+  <ul>
+    <li><strong>Account and profile:</strong> name, email, a hashed password (never the password itself), bio,
+      conversation preference and the date you accepted the terms.</li>
+    <li><strong>Interests</strong> you choose.</li>
+    <li><strong>Optional education</strong> (level, institution, field, year) and who may see it.</li>
+    <li><strong>Rides</strong> you offer: addresses, optional map points, the route, time and notes.</li>
+    <li><strong>Requests</strong>, including optional pickup and drop-off points.</li>
+    <li><strong>Chat messages</strong>, <strong>notifications</strong> and <strong>reviews</strong>.</li>
+    <li><strong>Reports and blocks</strong> you make.</li>
+  </ul>
+
+  <h2 class="h5 mt-4">Who can see what</h2>
+  <ul>
+    <li>Your name, bio, interests, conversation preference, reviews and the rides you offer are visible to other
+      users. Your email is never shown.</li>
+    <li>Your education is shown only as you choose: to everyone, only to people you share an accepted ride with, or
+      to nobody.</li>
+    <li><strong>Pickup and drop-off points</strong> on a request are visible <strong>only to the ride's driver and
+      to you</strong>.</li>
+    <li>A chat can be read only by the driver and the accepted passenger.</li>
+    <li>Blocks are silent: the person you block is not told. Reports are seen only by the people who review them,
+      and the reported person is not told who reported them.</li>
+  </ul>
+
+  <h2 class="h5 mt-4">Maps</h2>
+  <p>When you search for a place or a route, the request goes <strong>through our server</strong> to the configured
+    map services (by default OpenStreetMap's Nominatim and the OSRM routing service). Map images are loaded from the
+    configured tile server. We do not track your live location.</p>
+
+  <h2 class="h5 mt-4">Contact</h2>
+  <p>Questions about your data: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</div></div>
+{% endblock %}

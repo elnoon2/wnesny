@@ -1,0 +1,258 @@
+// Maps with Leaflet + OpenStreetMap.
+// - Server data comes only from JSON script tags (never string-built JavaScript).
+// - Every label shown on the map is set with textContent, never innerHTML.
+// - Searches run only on button click or Enter (no search-as-you-type: the geocoder's policy forbids it).
+// - If Leaflet or the map services fail, the plain text fields keep working.
+(function () {
+  "use strict";
+
+  const NAMES = { origin: "Start", destination: "Destination", pickup: "Pickup", dropoff: "Drop-off" };
+  // Marker shapes (styled in css/map-theme.css): stops are rings on the route, pickup is a hollow ring,
+  // drop-off a bullseye, the live driver an amber disc with an Ink outline. Never Leaflet's default pin.
+  const MARKER_KIND = { origin: "stop", destination: "stop", pickup: "pickup", dropoff: "dropoff" };
+  const ROUTE_TEAL = "#0A6E69";
+
+  function readJson(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (err) { return null; }
+  }
+
+  const config = readJson("map-config");
+
+  function markUnavailable() {
+    document.querySelectorAll("[data-picker], [data-route-map]").forEach(function (el) {
+      const box = el.closest(".map-only") ? el.closest(".map-only").parentElement : el;
+      box.classList.add("map-unavailable");
+    });
+  }
+
+  if (typeof window.L === "undefined" || !config) {
+    document.addEventListener("DOMContentLoaded", markUnavailable);
+    if (document.readyState !== "loading") markUnavailable();
+    return;
+  }
+
+  // ---- helpers -------------------------------------------------------------
+
+  function baseMap(element) {
+    element.classList.add("wn-map");
+    const map = L.map(element, { scrollWheelZoom: false }).setView(config.center, config.zoom);
+    L.tileLayer(config.tileUrl, { maxZoom: 19, attribution: config.attribution }).addTo(map);
+    return map;
+  }
+
+  // ---- Marker factories (DOM built with createElement: no HTML strings, no user text) --------------
+
+  function markerIcon(kind, size) {
+    const shape = document.createElement("span");
+    if (kind === "driver") {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(svgNS, "use");
+      use.setAttribute("href", (config.iconSprite || "") + "#car");
+      svg.appendChild(use);
+      shape.appendChild(svg);
+    }
+    return L.divIcon({ className: "wn-marker wn-marker--" + kind, html: shape,
+                       iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  }
+
+  const markers = {
+    stop: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("stop", 22) }, options)); },
+    pickup: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("pickup", 22) }, options)); },
+    dropoff: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("dropoff", 22) }, options)); },
+    driver: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("driver", 34) }, options)); },
+    picker: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("picker", 24) }, options)); },
+  };
+  window.WnesnyMap = { markers: markers };  // reused by the live "Ride now" screen later
+
+  function drawRoute(map, points) {
+    // White casing under the teal line keeps it readable on any tile.
+    L.polyline(points, { color: "#FFFFFF", weight: 9, opacity: 1, interactive: false }).addTo(map);
+    return L.polyline(points, { color: ROUTE_TEAL, weight: 6, opacity: 1, interactive: false }).addTo(map);
+  }
+
+  function textElement(tag, text, className) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text; // never innerHTML
+    return el;
+  }
+
+  function popupContent(kind, label) {
+    const box = document.createElement("div");
+    box.append(textElement("strong", NAMES[kind] || "Point"));
+    if (label) box.append(document.createElement("br"), textElement("span", label));
+    return box;
+  }
+
+  async function getJson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+    const isJson = (response.headers.get("Content-Type") || "").includes("application/json");
+    const data = isJson ? await response.json() : null;
+    if (!response.ok || !data) {
+      throw new Error((data && data.error) || "The map service is unavailable. You can still type the address manually.");
+    }
+    return data;
+  }
+
+  // Initialise now, or the first time a surrounding Bootstrap collapse or <details> opens
+  // (Leaflet needs a visible container to measure). Maps that are never opened never load tiles.
+  function whenVisible(element, init) {
+    const collapse = element.closest(".collapse");
+    if (collapse && !collapse.classList.contains("show")) {
+      collapse.addEventListener("shown.bs.collapse", function handler() {
+        collapse.removeEventListener("shown.bs.collapse", handler);
+        whenVisible(element, init);
+      });
+      return;
+    }
+    const details = element.closest("details");
+    if (details && !details.open) {
+      details.addEventListener("toggle", function handler() {
+        if (!details.open) return;
+        details.removeEventListener("toggle", handler);
+        whenVisible(element, init);
+      });
+      return;
+    }
+    init();
+  }
+
+  // ---- picker -------------------------------------------------------------
+
+  function initPicker(root) {
+    const textInput = document.getElementById(root.dataset.textInput);
+    const latInput = document.getElementById(root.dataset.latInput);
+    const lngInput = document.getElementById(root.dataset.lngInput);
+    const search = root.querySelector("[data-search]");
+    const searchButton = root.querySelector("[data-search-button]");
+    const results = root.querySelector("[data-results]");
+    const errorBox = root.querySelector("[data-error]");
+    const clearButton = root.querySelector("[data-clear]");
+    const map = baseMap(root.querySelector("[data-map]"));
+    let marker = null;
+
+    function showError(message) { errorBox.textContent = message || ""; }
+
+    function setPoint(lat, lng, label, recenter) {
+      latInput.value = lat.toFixed(5);
+      lngInput.value = lng.toFixed(5);
+      if (!marker) {
+        marker = markers.picker([lat, lng], { draggable: true, keyboard: true,
+                                              title: root.dataset.label || "Chosen point" }).addTo(map);
+        marker.on("dragend", function () {
+          const pos = marker.getLatLng();
+          setPoint(pos.lat, pos.lng, null, false);
+          fillTextFromMap(pos.lat, pos.lng);
+        });
+      } else {
+        marker.setLatLng([lat, lng]);
+      }
+      if (label && textInput && !textInput.value.trim()) textInput.value = label;
+      if (recenter) map.setView([lat, lng], Math.max(map.getZoom(), 15));
+    }
+
+    function clearPoint() {
+      latInput.value = "";
+      lngInput.value = "";
+      if (marker) { map.removeLayer(marker); marker = null; }
+      showError("");
+    }
+
+    async function fillTextFromMap(lat, lng) {
+      // Only fill the text when it is empty, so a description the user typed is never overwritten.
+      if (!textInput || textInput.value.trim()) return;
+      try {
+        const data = await getJson(config.reverseUrl + "?lat=" + encodeURIComponent(lat) + "&lng=" + encodeURIComponent(lng));
+        if (data.label && !textInput.value.trim()) textInput.value = data.label;
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    async function runSearch() {
+      const query = search.value.trim();
+      results.replaceChildren();
+      showError("");
+      if (query.length < 3) { showError("Please type at least 3 characters to search."); return; }
+      searchButton.disabled = true;
+      try {
+        const data = await getJson(config.geocodeUrl + "?q=" + encodeURIComponent(query));
+        if (!data.results.length) { showError("No places found. Try another search, or click the map."); return; }
+        data.results.forEach(function (place) {
+          const item = textElement("button", place.label, "list-group-item list-group-item-action py-1");
+          item.type = "button";
+          item.setAttribute("role", "option");
+          item.addEventListener("click", function () {
+            setPoint(place.lat, place.lng, place.label, true);
+            results.replaceChildren();
+          });
+          results.append(item);
+        });
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        searchButton.disabled = false;
+      }
+    }
+
+    searchButton.addEventListener("click", runSearch);
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { event.preventDefault(); runSearch(); } // don't submit the outer form
+    });
+    clearButton.addEventListener("click", clearPoint);
+    map.on("click", function (event) {
+      setPoint(event.latlng.lat, event.latlng.lng, null, false);
+      fillTextFromMap(event.latlng.lat, event.latlng.lng);
+    });
+
+    // Restore a point after a form error re-render.
+    const lat = parseFloat(latInput.value), lng = parseFloat(lngInput.value);
+    if (!isNaN(lat) && !isNaN(lng)) setPoint(lat, lng, null, true);
+  }
+
+  // ---- read-only route map -------------------------------------------------
+
+  function initRouteMap(element) {
+    const data = readJson(element.dataset.routeMap);
+    if (!data) return;
+    const map = baseMap(element);
+    const bounds = [];
+
+    if (Array.isArray(data.route) && data.route.length > 1) {
+      drawRoute(map, data.route);
+      data.route.forEach(function (p) { bounds.push(p); });
+    }
+    (data.points || []).forEach(function (point) {
+      if (typeof point.lat !== "number" || typeof point.lng !== "number") return;
+      const factory = markers[MARKER_KIND[point.kind]] || markers.stop;
+      factory([point.lat, point.lng], { title: NAMES[point.kind] || "Point" })
+        .bindPopup(popupContent(point.kind, point.label))
+        .bindTooltip(textElement("span", NAMES[point.kind] || "Point"))
+        .addTo(map);
+      bounds.push([point.lat, point.lng]);
+    });
+
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24] });
+    else if (bounds.length === 1) map.setView(bounds[0], 15);
+  }
+
+  function start() {
+    document.querySelectorAll("[data-picker]").forEach(function (root) {
+      whenVisible(root, function () {
+        try { initPicker(root); } catch (err) { root.classList.add("map-unavailable"); }
+      });
+    });
+    document.querySelectorAll("[data-route-map]").forEach(function (element) {
+      whenVisible(element, function () {
+        try { initRouteMap(element); } catch (err) { element.parentElement.parentElement.classList.add("map-unavailable"); }
+      });
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

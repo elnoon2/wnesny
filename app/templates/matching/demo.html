@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% set NOTE = "Results come from synthetic data. They are supporting evidence only and do not replace testing with real users. The match score is a recommendation score, not a safety or trust rating." %}
+{% macro pct(value) %}{{ '%.3f'|format(value) if value is not none else '—' }}{% endmacro %}
+
+{% block title %}Matching Results · Wnesny{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-2">Matching Results</h1>
+<div class="alert alert-warning py-2" id="synthetic-note">{{ NOTE }}</div>
+
+{% if not summary %}
+  <div class="card shadow-sm mb-4" id="no-results">
+    <div class="card-body">
+      <h2 class="h5">No results to show yet</h2>
+      <p class="mb-0">{{ problem }}</p>
+    </div>
+  </div>
+{% else %}
+  {% set ds = summary.get('dataset', {}) %}
+  <p class="small text-muted mb-3">
+    Generated {{ summary.get('generated_at', 'unknown date') }} · seed {{ summary.get('seed', '—') }}
+    · {{ ds.get('users', '—') }} users, {{ ds.get('rides', '—') }} rides, {{ ds.get('scenarios', '—') }} scenarios
+    ({{ ds.get('scenarios_evaluated', '—') }} evaluated){% if summary.get('quick') %} · quick run{% endif %}
+  </p>
+
+  {# Key numbers #}
+  <section class="card shadow-sm mb-4" id="key-numbers">
+    <div class="card-header fw-semibold">Engine vs baseline vs random (mean, 95% bootstrap CI)</div>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>Method</th>{% for m in headline_metrics %}<th>{{ m|upper }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for name in headline %}
+            {% set method = summary.methods[name] %}
+            <tr class="{{ 'table-primary' if name == 'engine' }}">
+              <td>{{ method.get('label', name) }}</td>
+              {% for m in headline_metrics %}
+                {% set v = method.metrics[m] %}
+                <td><strong>{{ pct(v.mean) }}</strong> <span class="text-muted small">[{{ pct(v.ci_low) }} – {{ pct(v.ci_high) }}]</span></td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {# Statistical tests #}
+  {% if summary.get('tests') %}
+    <section class="card shadow-sm mb-4" id="tests">
+      <div class="card-header fw-semibold">Statistical tests (paired Wilcoxon, Holm-corrected)</div>
+      <ul class="list-group list-group-flush">
+        {% for test in summary.tests %}
+          <li class="list-group-item small">
+            <span class="badge {{ 'text-bg-success' if test.get('significant') else 'text-bg-secondary' }} me-1">
+              {{ 'significant' if test.get('significant') else 'not significant' }}
+            </span>
+            {{ test.get('interpretation', '') }}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {# Charts #}
+  {% if charts %}
+    <div class="row row-cols-1 row-cols-lg-2 g-3 mb-4" id="charts">
+      {% for chart in charts %}
+        <div class="col">
+          <figure class="card shadow-sm h-100 mb-0">
+            <img src="{{ url_for('static', filename=chart.filename) }}" class="card-img-top p-2" alt="{{ chart.title }}">
+            <figcaption class="card-body py-2 small text-muted">{{ chart.title }}</figcaption>
+          </figure>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-5">
+      <section class="card shadow-sm h-100" id="weights">
+        <div class="card-header fw-semibold">Default weights</div>
+        <table class="table table-sm mb-0">
+          {% for factor, weight in summary.get('weights_default', {}).items() %}
+            <tr><td>{{ factor|capitalize }}</td><td class="text-end">{{ '%.2f'|format(weight) }}</td></tr>
+          {% endfor %}
+          <tr><td>Route/time split</td><td class="text-end">{{ summary.get('route_time_split_default', '—') }}</td></tr>
+        </table>
+      </section>
+    </div>
+    <div class="col-lg-7">
+      {% set sens = summary.get('sensitivity', {}) %}
+      <section class="card shadow-sm h-100" id="sensitivity">
+        <div class="card-header fw-semibold">Sensitivity highlights</div>
+        <ul class="list-group list-group-flush small">
+          {% set wv = sens.get('weight_vectors') %}
+          {% if wv %}
+            <li class="list-group-item">The default weights scored NDCG@5 {{ pct(wv.get('default_ndcg5')) }}, rank
+              {{ wv.get('default_rank') }} of {{ wv.get('n') }} random weight vectors (better than
+              {{ '%.0f'|format(wv.get('default_percentile', 0)) }}% of them). Best vector: {{ pct(wv.get('best', {}).get('ndcg5')) }},
+              worst: {{ pct(wv.get('worst', {}).get('ndcg5')) }}.</li>
+          {% endif %}
+          {% set sweep = sens.get('interests_sweep') %}
+          {% if sweep %}
+            {% set best = sweep|sort(attribute='ndcg5', reverse=true)|first %}
+            <li class="list-group-item">Interests-weight sweep: NDCG@5 was highest ({{ pct(best.ndcg5) }}) at an interests
+              weight of {{ best.interests_weight }}.</li>
+          {% endif %}
+          {% set st = sens.get('stability') %}
+          {% if st %}
+            <li class="list-group-item">Stability: changing one weight by ±20% keeps rankings very similar (average Kendall
+              tau {{ pct(st.get('kendall_tau_mean')) }}, top-3 overlap {{ '%.0f'|format(100 * st.get('top3_overlap_mean', 0)) }}%).</li>
+          {% endif %}
+          {% set split = sens.get('route_time_split') %}
+          {% if split %}
+            {% set best_split = split|sort(attribute='ndcg5', reverse=true)|first %}
+            <li class="list-group-item">Route/time split: best NDCG@5 ({{ pct(best_split.ndcg5) }}) at split {{ best_split.split }}
+              (the default is {{ summary.get('route_time_split_default', 0.75) }}).</li>
+          {% endif %}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  {% set missing = summary.get('sensitivity', {}).get('missing_data') %}
+  {% if missing %}
+    <section class="card shadow-sm mb-4" id="missing-data">
+      <div class="card-header fw-semibold">Missing data</div>
+      <div class="card-body small">
+        <p>When a growing share of users hide their interests and education, the engine skips those factors and
+          re-normalises the others instead of giving a penalty, so it stays useful:</p>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Users hiding data</th><th>Engine NDCG@5</th><th>Baseline NDCG@5</th></tr></thead>
+          {% for row in missing %}
+            <tr><td>{{ '%.0f'|format(100 * row.hidden_share) }}%</td><td>{{ pct(row.engine_ndcg5) }}</td><td>{{ pct(row.baseline_ndcg5) }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+
+{# Try the engine #}
+<section class="card shadow-sm mb-4" id="try-engine">
+  <div class="card-header fw-semibold">Try the engine</div>
+  <div class="card-body">
+    <p class="small text-muted">Describe two people. The engine scores Person B as a driver for Person A using the same
+      functions as "Find a ride". Nothing is saved. Without a ride there is no route factor, so the remaining weights
+      are re-normalised.</p>
+    <form method="post" action="{{ url_for('matching_demo.index') }}#try-engine" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-4">
+        {% for prefix, label in (('a', 'Person A (passenger)'), ('b', 'Person B (driver)')) %}
+          <div class="col-md-6">
+            <fieldset>
+              <legend class="h6">{{ label }}</legend>
+              <label class="form-label small" for="{{ prefix }}_name">Name (optional)</label>
+              <input class="form-control form-control-sm mb-2" id="{{ prefix }}_name" name="{{ prefix }}_name"
+                     maxlength="60" value="{{ form.get(prefix ~ '_name', '') }}">
+
+              <div class="small mb-1">Interests</div>
+              {% set chosen = form.getlist(prefix ~ '_interests') if form else [] %}
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                {% for name in interest_names %}
+                  <input type="checkbox" class="btn-check" name="{{ prefix }}_interests" id="{{ prefix }}-int-{{ loop.index }}"
+                         value="{{ name }}" autocomplete="off" {% if name in chosen %}checked{% endif %}>
+                  <label class="btn btn-outline-primary btn-sm" for="{{ prefix }}-int-{{ loop.index }}">{{ name }}</label>
+                {% else %}
+                  <span class="text-muted small">No interests yet: run <code>flask seed-interests</code>.</span>
+                {% endfor %}
+              </div>
+
+              <label class="form-label small" for="{{ prefix }}_preference">Conversation preference</label>
+              <select class="form-select form-select-sm mb-2" id="{{ prefix }}_preference" name="{{ prefix }}_preference">
+                {% for key, text in preferences.items() %}
+                  <option value="{{ key }}" {% if form.get(prefix ~ '_preference', 'depends') == key %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+              </select>
+
+              <details class="small" {% if form.get(prefix ~ '_level') or form.get(prefix ~ '_institution') %}open{% endif %}>
+                <summary>Education (optional)</summary>
+                <select class="form-select form-select-sm mt-2" name="{{ prefix }}_level" aria-label="Education level">
+                  <option value="">—</option>
+                  {% for key, text in education_levels.items() %}
+                    <option value="{{ key }}" {% if form.get(prefix ~ '_level') == key %}selected{% endif %}>{{ text }}</option>
+                  {% endfor %}
+                </select>
+                <input class="form-control form-control-sm mt-2" name="{{ prefix }}_institution" maxlength="150"
+                       placeholder="Institution" value="{{ form.get(prefix ~ '_institution', '') }}" aria-label="Institution">
+                <input class="form-control form-control-sm mt-2" name="{{ prefix }}_field_of_study" maxlength="150"
+                       placeholder="Field of study" value="{{ form.get(prefix ~ '_field_of_study', '') }}" aria-label="Field of study">
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" name="{{ prefix }}_public" id="{{ prefix }}_public" value="1"
+                         {% if form.get(prefix ~ '_public') %}checked{% endif %}>
+                  <label class="form-check-label" for="{{ prefix }}_public">Education visible to everyone (only then is it used)</label>
+                </div>
+              </details>
+            </fieldset>
+          </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-3">Score</button>
+    </form>
+
+    {% if trial %}
+      <hr>
+      <div id="trial-result">
+        <h3 class="h6">
+          {{ trial.b.name }} as a driver for {{ trial.a.name }}:
+          {% if trial.score is not none %}<span class="badge text-bg-primary">Match {{ trial.score }}%</span>
+          {% else %}<span class="badge text-bg-light border">No score (no usable information)</span>{% endif %}
+        </h3>
+        <table class="table table-sm small">
+          <thead><tr><th>Factor</th><th>Score</th><th>Weight used</th><th>Points</th></tr></thead>
+          {% for row in trial.rows %}
+            <tr class="{{ 'text-muted' if not row.used }}">
+              <td>{{ row.label }}</td>
+              {% if row.used %}<td>{{ row.score }}%</td><td>{{ row.weight }}%</td><td>{{ row.points }}</td>
+              {% else %}<td colspan="3">skipped (no usable data)</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </table>
+        <ul class="small mb-1">{% for reason in trial.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        <p class="text-muted mb-0" style="font-size: .75rem">The match score is a recommendation score, not a safety or trust rating.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

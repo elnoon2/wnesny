@@ -5,7 +5,7 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, T
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
-from app.models.base import utcnow
+from app.models.base import local_now
 
 CONVERSATION_PREFERENCES = ("talkative", "quiet", "depends")
 EDUCATION_VISIBILITIES = ("public", "matches", "private")
@@ -45,7 +45,8 @@ class User(UserMixin, db.Model):
     graduation_year: Mapped[int | None] = mapped_column(Integer)
     education_visibility: Mapped[str] = mapped_column(String(20), default="private")
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set at registration
 
     interests: Mapped[list["Interest"]] = relationship(secondary=user_interests, back_populates="users")
     rides: Mapped[list["Ride"]] = relationship(back_populates="driver")

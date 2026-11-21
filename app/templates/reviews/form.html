@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+
+{% set ride = context.ride %}
+{% block title %}Rate your {{ 'passenger' if context.role == 'driver' else 'driver' }} · Wnesny{% endblock %}
+
+{% block head %}
+<style>
+  .star-rating { display: inline-flex; flex-direction: row-reverse; gap: .25rem; }
+  .star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .star-rating label { font-size: 2rem; line-height: 1; color: var(--bs-gray-400); cursor: pointer; }
+  .star-rating label .wn-icon { width: 2rem; height: 2rem; }
+  .star-rating input:checked ~ label,
+  .star-rating label:hover, .star-rating label:hover ~ label { color: var(--bs-warning); }
+  .star-rating input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: .25rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <a href="{{ url_for('rides.detail', ride_id=ride.id) }}" class="small">← Back to the ride</a>
+    <div class="card shadow-sm mt-2">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Rate your {{ 'passenger' if context.role == 'driver' else 'driver' }}: {{ context.reviewee.name }}</h1>
+        <p class="text-muted small mb-4">{{ ride.origin }} → {{ ride.destination }} · {{ ride.departure_time|datetime }}</p>
+
+        <form method="post" action="{{ url_for('reviews.new', ride_id=ride.id) }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6">How was the ride with {{ context.reviewee.name }}?</legend>
+            {# Reversed order + row-reverse so CSS can colour the chosen star and every star before it. #}
+            <div class="star-rating">
+              {% for value in [5, 4, 3, 2, 1] %}
+                <input type="radio" name="rating" id="rating-{{ value }}" value="{{ value }}"
+                       {% if form.get('rating') == value|string %}checked{% endif %}>
+                <label for="rating-{{ value }}" title="{{ value }} star{{ '' if value == 1 else 's' }}">
+                  {{ icon('star-filled') }}<span class="visually-hidden">{{ value }} star{{ '' if value == 1 else 's' }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="mb-3">
+            <label for="comment" class="form-label">Comment <span class="text-muted small">(optional)</span></label>
+            <textarea class="form-control" id="comment" name="comment" rows="4" maxlength="{{ max_length }}"
+                      placeholder="What was the shared journey like?">{{ form.get('comment', '') }}</textarea>
+          </div>
+
+          <p class="text-muted small">
+            Reviews are ratings from other riders about this one ride. They are shown on {{ context.reviewee.name }}'s
+            profile and cannot be edited or deleted later.
+          </p>
+          <button type="submit" class="btn btn-primary w-100">Submit review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

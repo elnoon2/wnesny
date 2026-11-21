@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_people.html" import public_profile, rating_summary, review_item %}
+
+{% block title %}{{ person.name }} · Wnesny{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">{{ person.name }}{% if is_me %} <span class="text-muted small fw-normal">(you)</span>{% endif %}</h1>
+        <div class="mb-3">
+          <div class="small text-muted">Rating from other riders</div>
+          {{ rating_summary(rating) }}
+        </div>
+        {{ public_profile(person, show_education, preferences, education_levels, 'h2', show_name=false) }}
+        {% if is_me %}
+          <a href="{{ url_for('profile.edit') }}" class="btn btn-outline-primary btn-sm mt-3">Edit my profile</a>
+          <a href="{{ url_for('safety.blocks') }}" class="btn btn-link btn-sm mt-3">Blocked users</a>
+        {% else %}
+          <div class="d-flex flex-wrap gap-2 mt-3 border-top pt-3" id="profile-actions">
+            {% if can_report %}
+              <a href="{{ url_for('safety.report', user_id=person.id) }}" class="btn btn-outline-danger btn-sm">Report</a>
+            {% endif %}
+            {% if i_blocked %}
+              <form method="post" action="{{ url_for('safety.unblock', user_id=person.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Unblock</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('safety.block', user_id=person.id) }}"
+                    onsubmit='return confirm({{ ("Block " ~ person.name ~ "? You will stop seeing each other’s rides, requests between you will close and any chat will end. They won’t be told.")|tojson }});'>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Block</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Reviews from other riders</h2>
+        {% if reviews %}
+          <ul class="list-unstyled mb-0">
+            {% for review in reviews %}
+              <li class="{{ 'border-top pt-3 mt-3' if not loop.first }}">{{ review_item(review) }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No reviews yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

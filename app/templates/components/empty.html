@@ -1,0 +1,10 @@
+{% from "components/icon.html" import icon %}
+{# Empty state: say what is missing and invite the next action. #}
+{% macro empty_state(title, text=none, action_url=none, action_label=none, glyph="search") %}
+<div class="wn-empty">
+  <div class="wn-empty__icon">{{ icon(glyph, size="lg") }}</div>
+  <p class="lead mb-1">{{ title }}</p>
+  {% if text %}<p class="text-muted mb-3">{{ text }}</p>{% endif %}
+  {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary">{{ action_label }}</a>{% endif %}
+</div>
+{% endmacro %}

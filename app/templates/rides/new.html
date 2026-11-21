@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker with context %}
+
+{% block title %}Offer a ride · Wnesny{% endblock %}
+
+{% block head %}{{ leaflet_head() }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4">Offer a ride</h1>
+        <form method="post" action="{{ url_for('rides.new') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ coordinate_fields('origin', form) }}
+          {{ coordinate_fields('destination', form) }}
+
+          <div class="mb-4">
+            <label for="origin" class="form-label">From</label>
+            <input type="text" class="form-control" id="origin" name="origin" maxlength="255"
+                   value="{{ form.get('origin', '') }}" placeholder="Pickup address or area" required>
+            <details class="mt-2" {% if form.get('origin_lat') %}open{% endif %}>
+              <summary class="small">Mark the start on the map (optional)</summary>
+              {{ picker('origin', 'origin', 'Start point') }}
+            </details>
+          </div>
+
+          <div class="mb-4">
+            <label for="destination" class="form-label">To</label>
+            <input type="text" class="form-control" id="destination" name="destination" maxlength="255"
+                   value="{{ form.get('destination', '') }}" placeholder="Destination address or area" required>
+            <details class="mt-2" {% if form.get('destination_lat') %}open{% endif %}>
+              <summary class="small">Mark the destination on the map (optional)</summary>
+              {{ picker('destination', 'destination', 'Destination') }}
+            </details>
+          </div>
+
+          <div class="mb-3">
+            <label for="departure_time" class="form-label">Departure date and time</label>
+            <input type="datetime-local" class="form-control" id="departure_time" name="departure_time"
+                   min="{{ min_departure }}" value="{{ form.get('departure_time', '') }}" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="notes" class="form-label">Notes <span class="text-muted small">(optional)</span></label>
+            <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="500"
+                      placeholder="e.g. meeting point, luggage space, music in the car">{{ form.get('notes', '') }}</textarea>
+          </div>
+
+          <p class="small text-muted">When both points are on the map, we draw the route and estimate the distance
+            and time. Typing the addresses is always enough.</p>
+          <button type="submit" class="btn btn-primary w-100">Publish ride</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}{{ leaflet_scripts() }}{% endblock %}

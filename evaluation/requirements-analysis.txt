@@ -1,0 +1,10 @@
+# Analysis-only dependencies for evaluation/. NEVER imported by the Flask app.
+# Install into a separate virtual environment, on top of the app's requirements:
+#   python -m venv venv-analysis
+#   venv-analysis\Scripts\python -m pip install -r requirements.txt -r evaluation/requirements-analysis.txt
+# Versions tested: numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, statsmodels 0.15.0, matplotlib 3.11.2 (Python 3.14).
+numpy>=2.3,<3
+pandas>=2.3,<4
+scipy>=1.16,<2
+statsmodels>=0.14.5,<0.16
+matplotlib>=3.10,<4

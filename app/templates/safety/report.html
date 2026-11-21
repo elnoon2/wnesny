@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Report {{ person.name }} · Wnesny{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <a href="{{ url_for('users.profile', user_id=person.id) }}" class="small">← Back to {{ person.name }}'s profile</a>
+  <div class="card shadow-sm mt-2"><div class="card-body p-4">
+    <h1 class="h4 mb-2">Report {{ person.name }}</h1>
+    <p class="small text-muted">Reports are reviewed by people. {{ person.name }} will not be told, and a report does
+      not change anyone's rating. In an emergency, contact your local emergency services.</p>
+
+    <form method="post" action="{{ url_for('safety.report', user_id=person.id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="reason" class="form-label">Reason</label>
+        <select class="form-select" id="reason" name="reason" required>
+          <option value="">Choose a reason…</option>
+          {% for key, label in reasons.items() %}
+            <option value="{{ key }}" {% if form.get('reason') == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if rides %}
+        <div class="mb-3">
+          <label for="ride_id" class="form-label">Which ride? <span class="text-muted small">(optional)</span></label>
+          <select class="form-select" id="ride_id" name="ride_id">
+            <option value="">—</option>
+            {% for ride in rides %}
+              <option value="{{ ride.id }}" {% if form.get('ride_id') == ride.id|string %}selected{% endif %}>
+                {{ ride.origin }} → {{ ride.destination }} ({{ ride.departure_time|datetime }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div class="mb-3">
+        <label for="details" class="form-label">What happened? <span class="text-muted small">(optional)</span></label>
+        <textarea class="form-control" id="details" name="details" rows="4" maxlength="{{ max_length }}">{{ form.get('details', '') }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-danger w-100">Send report</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

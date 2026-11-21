@@ -1,48 +1,11 @@
 """Database-level constraints. Business rules themselves are tested at the service layer."""
 
-from datetime import datetime, timedelta, timezone
-from itertools import count
-
 import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db, load_user
-from app.models import Review, Ride, RideRequest, User
-
-_seq = count(1)
-
-
-def make_user(**overrides) -> User:
-    n = next(_seq)
-    user = User(
-        name=overrides.pop("name", f"User {n}"),
-        email=overrides.pop("email", f"user{n}@example.com"),
-        password_hash="not-a-real-hash",
-        **overrides,
-    )
-    db.session.add(user)
-    db.session.flush()
-    return user
-
-
-def make_ride(driver: User, **overrides) -> Ride:
-    ride = Ride(
-        driver=driver,
-        origin="Sheikh Zayed",
-        destination="Badya University",
-        departure_time=datetime.now(timezone.utc) + timedelta(days=1),
-        **overrides,
-    )
-    db.session.add(ride)
-    db.session.flush()
-    return ride
-
-
-def make_request(ride: Ride, passenger: User, status: str = "pending") -> RideRequest:
-    request = RideRequest(ride=ride, passenger=passenger, status=status)
-    db.session.add(request)
-    db.session.flush()
-    return request
+from app.models import Review, RideRequest
+from tests.factories import make_request, make_ride, make_user
 
 
 # 1. One accepted request per ride (partial unique index)

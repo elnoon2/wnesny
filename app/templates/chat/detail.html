@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ other.name }} · Wnesny{% endblock %}
+
+{% block head %}
+<style>
+  .chat-messages { height: 55vh; min-height: 280px; overflow-y: auto; }
+  .chat-bubble { max-width: 75%; overflow-wrap: anywhere; }
+  .chat-text { white-space: pre-wrap; }  /* keep the sender's line breaks; NOT on the bubble, which holds template whitespace */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <a href="{{ url_for('chat.index') }}" class="small">← All chats</a>
+
+    <div class="card shadow-sm mt-2"
+         id="chat"
+         data-messages-url="{{ url_for('chat.poll', request_id=ride_request.id) }}"
+         data-csrf-token="{{ csrf_token() }}"
+         data-active="{{ 'true' if is_active else 'false' }}"
+         data-last-id="{{ messages[-1].id if messages else 0 }}">
+      <div class="card-header">
+        <div class="fw-semibold">{{ other.name }}</div>
+        <div class="small text-muted">
+          <a href="{{ url_for('rides.detail', ride_id=ride.id) }}" class="text-decoration-none">{{ ride.origin }} → {{ ride.destination }}</a>
+          · {{ ride.departure_time|datetime }}
+        </div>
+      </div>
+
+      <div class="card-body chat-messages bg-body-tertiary" id="chat-messages" role="log" aria-live="polite" aria-label="Messages">
+        <p class="text-center text-muted small my-3" id="chat-empty" {% if messages %}hidden{% endif %}>
+          No messages yet. Say hello!
+        </p>
+        {% for message in messages %}
+          {% set mine = message.sender_id == current_user.id %}
+          <div class="d-flex mb-2 {{ 'justify-content-end' if mine else 'justify-content-start' }}" data-message-id="{{ message.id }}">
+            <div class="chat-bubble rounded-3 px-3 py-2 {{ 'bg-primary text-white' if mine else 'bg-white border' }}">
+              <div class="chat-text">{{ message.body }}</div>
+              <div class="small {{ 'text-white-50' if mine else 'text-muted' }} text-end mt-1">
+                {{ 'You' if mine else message.sender.name }} · {{ message.created_at|datetime('%d %b, %H:%M') }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="card-footer">
+        <div class="alert alert-secondary mb-0 py-2 text-center" id="chat-closed" {% if is_active %}hidden{% endif %}>
+          This conversation is closed. You can still read the messages.
+        </div>
+        {% if is_active %}
+          <form id="chat-form" novalidate>
+            <div class="input-group">
+              <label for="chat-input" class="visually-hidden">Message</label>
+              <textarea class="form-control" id="chat-input" rows="2" maxlength="{{ max_length }}"
+                        placeholder="Write a message…  (Enter to send, Shift+Enter for a new line)"></textarea>
+              <button type="submit" class="btn btn-primary" id="chat-send">Send</button>
+            </div>
+            <div class="text-danger small mt-1" id="chat-error" role="alert"></div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_people.html" import rating_summary %}
+
+{% block title %}Dashboard · Wnesny{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-0">Hi, {{ current_user.name }}</h1>
+    <div class="small text-muted">Your rating from other riders: {{ rating_summary(data.rating) }}
+      · <a href="{{ url_for('users.profile', user_id=current_user.id) }}">View my public profile</a></div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('rides.browse') }}" class="btn btn-primary">Find a ride</a>
+    <a href="{{ url_for('rides.new') }}" class="btn btn-outline-primary">Offer a ride</a>
+  </div>
+</div>
+
+{# Pending actions #}
+{% set actions = [
+  (data.pending_incoming_requests_count, 'request waiting for your answer', 'requests waiting for your answer', url_for('requests.incoming')),
+  (data.my_pending_requests_count, 'of your requests is still pending', 'of your requests are still pending', url_for('requests.mine')),
+  (data.unread_notifications_count, 'unread notification', 'unread notifications', url_for('notifications.index')),
+  (data.pending_reviews|length, 'ride waiting for your review', 'rides waiting for your review', '#pending-reviews'),
+] %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4" id="pending-actions">
+  {% for count, singular, plural, href in actions %}
+    <div class="col">
+      <a href="{{ href }}" class="card h-100 text-decoration-none shadow-sm {{ 'border-primary' if count }}">
+        <div class="card-body">
+          <div class="display-6 {{ 'text-primary' if count else 'text-muted' }}">{{ count }}</div>
+          <div class="small text-body">{{ singular if count == 1 else plural }}</div>
+        </div>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card shadow-sm mb-4" id="upcoming-rides">
+      <div class="card-header fw-semibold">Upcoming rides</div>
+      {% if data.upcoming_rides %}
+        <ul class="list-group list-group-flush">
+          {% for entry in data.upcoming_rides %}
+            <li class="list-group-item">
+              <a href="{{ url_for('rides.detail', ride_id=entry.ride.id) }}" class="fw-semibold text-decoration-none">
+                {{ entry.ride.origin }} → {{ entry.ride.destination }}
+              </a>
+              <div class="small text-muted">
+                {{ entry.ride.departure_time|datetime }} ·
+                {% if entry.role == 'driver' %}You're driving{% if entry.other_person %} {{ entry.other_person.name }}{% endif %}
+                {% else %}Passenger with {{ entry.other_person.name }}{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body text-muted">No upcoming rides. <a href="{{ url_for('rides.browse') }}">Find one</a> or <a href="{{ url_for('rides.new') }}">offer one</a>.</div>
+      {% endif %}
+    </section>
+
+    <section class="card shadow-sm" id="pending-reviews">
+      <div class="card-header fw-semibold">Rides waiting for your review</div>
+      {% if data.pending_reviews %}
+        <ul class="list-group list-group-flush">
+          {% for ride in data.pending_reviews %}
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">{{ ride.origin }} → {{ ride.destination }}</div>
+                <div class="small text-muted">{{ ride.departure_time|datetime }}</div>
+              </div>
+              <a href="{{ url_for('reviews.new', ride_id=ride.id) }}" class="btn btn-outline-primary btn-sm">
+                Rate your {{ 'passenger' if ride.driver_id == current_user.id else 'driver' }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body text-muted">You're all caught up.</div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card shadow-sm" id="active-chats">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        Active chats <a href="{{ url_for('chat.index') }}" class="small fw-normal">All chats</a>
+      </div>
+      {% if data.active_chats %}
+        <div class="list-group list-group-flush">
+          {% for chat in data.active_chats %}
+            <a href="{{ url_for('chat.detail', request_id=chat.request.id) }}" class="list-group-item list-group-item-action">
+              <div class="fw-semibold">{{ chat.other_person.name }}</div>
+              <div class="small text-muted text-truncate">{{ chat.route }} · {{ chat.preview }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card-body text-muted">No active chats.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

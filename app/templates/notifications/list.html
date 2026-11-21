@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications · Wnesny{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Notifications</h1>
+  {% if unread_notification_count %}
+    <form method="post" action="{{ url_for('notifications.read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  <div class="list-group shadow-sm">
+    {% for n in notifications %}
+      <form method="post" action="{{ url_for('notifications.open', notification_id=n.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"
+                class="list-group-item list-group-item-action text-start w-100 py-3 {{ 'list-group-item-primary' if not n.is_read }}"
+                {% if not n.is_read %}aria-label="Unread: {{ n.text }}"{% endif %}>
+          <div class="d-flex justify-content-between gap-2">
+            <span class="{{ 'fw-semibold' if not n.is_read }}">{{ n.text }}</span>
+            {% if not n.is_read %}<span class="badge text-bg-primary align-self-start">New</span>{% endif %}
+          </div>
+          <div class="small text-muted mt-1">{{ n.created_at|datetime }}</div>
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center text-muted py-5">
+    <p class="lead mb-1">No notifications yet.</p>
+    <p class="mb-0">You'll be notified about requests, accepted rides, messages and cancellations.</p>
+  </div>
+{% endif %}
+{% endblock %}
