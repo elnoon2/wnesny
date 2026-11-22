@@ -40,6 +40,7 @@ def create_app(config_name: str = "development") -> Flask:
     from app.routes.dashboard import bp as dashboard_bp
     from app.routes.geo import bp as geo_bp
     from app.routes.instant import bp as instant_bp
+    from app.routes.instant_pages import bp as instant_pages_bp
     from app.routes.main import bp as main_bp
     from app.routes.matching_demo import bp as matching_demo_bp
     from app.routes.notifications import bp as notifications_bp
@@ -57,7 +58,8 @@ def create_app(config_name: str = "development") -> Flask:
     init_instant_limiters(app)
     register_cli(app)
     for blueprint in (main_bp, auth_bp, profile_bp, rides_bp, requests_bp, chat_bp, notifications_bp,
-                      reviews_bp, users_bp, dashboard_bp, geo_bp, matching_demo_bp, safety_bp, pages_bp, instant_bp):
+                      reviews_bp, users_bp, dashboard_bp, geo_bp, matching_demo_bp, safety_bp, pages_bp, instant_bp,
+                      instant_pages_bp):
         app.register_blueprint(blueprint)
 
     @app.context_processor

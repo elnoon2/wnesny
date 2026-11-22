@@ -155,9 +155,68 @@ Request details (in `request_service`):
 - **SQLite migrations:** `migrations/env.py` turns foreign keys off for the migration connection, because batch
   table rebuilds would otherwise fail on tables that other tables reference.
 
-## Planned features (design decisions)
+## Instant pages (`/instant/drive`, `/instant/ride`; `instant_pages.py`, `templates/instant/`)
 
-- The Go online and Request now **pages and the live map** come next, on top of the `/api/instant/` endpoints.
+- **Thin pages, live JavaScript.** The pages render static markup and a JSON config (URLs, offer TTL) through
+  `|tojson`. Everything live goes through `/api/instant/*` with `fetch` and polling, and there is no framework.
+  - `instant_common.js` holds `fetch` with `X-CSRFToken`, the error kinds (network, auth, rate, rule), loops that
+    never overlap, the countdown and marker glide.
+  - `instant_driver.js` and `instant_passenger.js` hold each page's logic.
+  - Every timer and the geolocation watch stop on `beforeunload`/`pagehide` and when going offline.
+- **A reload restores state** from two endpoints. Both are for the current user only and take no parameters.
+  - `GET /api/instant/driver/state` returns `{ride, accepted}` (nulls when offline). The passenger's points go
+    through `private_points()`.
+  - `GET /api/instant/passenger/state` returns `{request: {request_id, status, points}}` or `{request: null}`.
+    It may advance the dispatch. It returns null after the passenger withdrew. "No driver" is kept for the
+    search window, and completed or cancelled rides for `INSTANT_STATE_KEEP_MIN`.
+  - The status includes `location_age_s`, computed on the server, so "updated N seconds ago" never depends on the
+    browser's clock.
+- **Driver:**
+  - The position comes from the browser's geolocation, or from a draggable marker (or a map click) that always
+    works, for demos and when location is blocked.
+  - Location is sent every 5 s, never closer than 3.2 s apart. An unchanged position is skipped unless 20 s have
+    passed. A drag sends at once.
+  - Offers are polled every 3 s, and the countdown re-syncs on every poll.
+  - "Complete ride" posts to the normal `/rides/<id>/complete`, then re-reads the state.
+  - A stale position shows "You appear offline. Resume to receive requests."
+- **Passenger:**
+  - The status is polled every 3 s, polling pauses while the tab is hidden, and it stops on a final state.
+  - The screen is rendered from the server's `state` only. When `request_id` changes while waiting, the server
+    moved on to another driver.
+- **Failures:**
+  - A 401 or a redirect to login stops everything and shows a login link.
+  - A network error shows "Reconnecting…" and keeps trying.
+  - A 429 on location updates slows down quietly.
+  - Rule errors show the server's message.
+- The `instant_request` notification links to `/instant/drive`.
+- **Match and people cards (both sides):**
+  - `matching_service.score_instant_pair(passenger, ride, pickup, dropoff, viewer)` runs the SAME pure path as
+    `rank_rides` (`score_ride` with no preferred time, so the time factor is skipped).
+  - `instant_service.match_for(request, viewer)` wraps it.
+  - The passenger's status adds `driver` and `match` only in the `waiting` and `accepted` states, for the current
+    offer.
+  - The driver's offers and the accepted request in `driver/state` add `passenger` and `match`.
+  - In the frontend, `components/person.html` renders `<template>`s, and `WnInstant.personSummary()`,
+    `personName()` and `matchBadge()` fill them with `textContent`.
+  - The match note appears once per screen, not per card. A response without a card still works with just the
+    name.
+- **People cards** (`people_service.person_card(viewer, other, include_vehicle=False)`) are plain dicts:
+  - Fields: id, name, rating (`{average, count}`, or None with no reviews), shared interest names (sorted), the
+    count of other interests, bio (at most 160 characters), education and profile_url.
+  - Education is included only when `can_view_education` allows it.
+  - A card never contains the email or anything private.
+- **Vehicle details** (`User.vehicle_model`, `vehicle_color` and `vehicle_plate`, all optional and edited on the
+  profile):
+  - Validation: a plate may contain letters in any script, digits, spaces and hyphens. Values are stripped, runs of
+    spaces are collapsed, and an empty value clears the field.
+  - They are visible ONLY to the passenger whose request on that ride is accepted, while the ride is not cancelled,
+    and never across a block. `people_service.vehicle_visible()` is the one rule. It feeds `include_vehicle` and
+    `vehicle_for_ride_page()`.
+  - They never appear on the public profile, in search, in a waiting offer, to other passengers, or to the driver
+    in their own views.
+  - With nothing filled in, the page shows "Car details not added".
+- Pickers can be driven from other scripts: dispatch `wn:setpoint` (`{lat, lng}`) or `wn:resize` on a
+  `[data-picker]` element.
 
 ## Matching (in `matching_service`)
 
@@ -185,6 +244,13 @@ Request details (in `request_service`):
     the typed places) when there are no coordinates. "Time" falls linearly from 1 at the wanted time to 0 at the edge
     of the window.
 - Weights and every threshold live in config (`MATCH_*`), never in code.
+- **Viewer-specific reasons:** `build_explanation`, `explanation_items` and `score_ride` take
+  `viewer="passenger"|"driver"`, which changes only the wording, never the score.
+  - Route and time sentences change: the passenger reads "Your pickup is about 0.8 km from this route.", and the
+    driver reads "The pickup is about 0.8 km from your route."
+  - Interests, conversation and education sentences stay neutral.
+  - Below the low score, the driver gets `DRIVER_WEAK_MATCH_SENTENCE` instead of the passenger's "complete your
+    profile" sentence.
 - **Explanations:** up to `MATCH_MAX_REASONS` plain sentences about the strongest factors only. Below
   `MATCH_LOW_SCORE`, or with no factor available, show one neutral sentence instead. It asks the passenger to
   complete their profile only when their own profile is missing interests or a conversation preference. Otherwise
@@ -252,6 +318,13 @@ Request details (in `request_service`):
 - **Icons:** only `components/icon.html`, which uses the Tabler sprite `app/static/icons/tabler-sprite.svg` (MIT,
   only the icons in use). To add an icon, add its `<symbol>` to the sprite. No emoji, and no ★ or similar glyphs as
   icons. A test checks this.
+- **Logo:** the "W route" is the letter W drawn as a road, from a pickup ring to a drop-off stop. It replaces the
+  W, so the wordmark reads "Wnesny".
+  - The header renders it inline with `components/logo.html` (`wordmark()`), coloured by theme tokens, as one
+    image named "Wnesny".
+  - Files for use outside the app are in `app/static/brand/`: the full logo with the font embedded, the mark, and
+    the favicon. Their rules are in `app/static/brand/README.md`.
+  - Never recolour, stretch or add effects, and never use amber in the logo.
 - **Components** in `app/templates/components/`:
   - `icon`
   - `field` (a labelled form field)
@@ -260,13 +333,43 @@ Request details (in `request_service`):
   - `empty_state` (invites the next action)
   - `notice` and `flash_messages`
   - Ride cards and the match note are in `rides/_macros.html`.
+- **Form components** (added with restyle batch 1):
+  - `forms.html` has `field`, `textarea_field` and `password_field` (with a Show/Hide button). Extra attributes are
+    passed as a dict (`attrs={'maxlength': 120}`) and rendered with `|xmlattr`, never as a raw string.
+  - `choices.html` has `segmented` (radios with a one-line description each), `interest_chips` (checkboxes with a
+    live "N selected" count) and `tag` (a read-only interest; shared ones get a check icon).
+  - `notice.html` has `form_summary`: flashed messages shown inside the form, used by pages that override
+    `{% block flashes %}`.
+  - `_people.html` has `rating_stars`, which shows five star icons plus the number, or "No reviews yet".
+  - `js/forms.js` handles the password toggles, the inline checks on `form[data-check]` (only the rules the inputs
+    declare; messages tied with `aria-describedby` and listed in the summary) and the selected counts.
+  - `js/ride_preview.js` builds the live route preview on Offer a ride.
+  - The selected state of chips and segments never relies on colour alone: it adds a check icon and a heavier
+    border.
+  - Invalid fields show a red border and a message, without Bootstrap's "!" icon.
+  - The shared error page (`errors/error.html`) shows a plain heading, one sentence and one action (Go to home, or
+    Log in for 401 or 403 when signed out). Werkzeug's generic texts are replaced. Custom 400 and 429 descriptions
+    are kept.
+- **Restyled pages:** home, Find a ride, ride detail, the instant pages, Register, Log in, Edit profile, Public
+  profile, Offer a ride and the error pages.
+  - Still to restyle: dashboard, history, My rides, incoming requests, My requests, chat list and detail,
+    notifications, review form, the safety pages (blocks, report, terms, privacy, safety tips) and the matching demo.
 - **Maps:** `map-theme.css` plus the marker factories in `map.js` (`WnesnyMap.markers`: stop, pickup, dropoff,
   driver, picker). They are built with DOM calls and `textContent` only, and there are no default Leaflet pins.
 - **Navigation:**
   - Find a ride, Ride now, My rides and Chats appear in the top bar on desktop and in the tab bar on phones.
   - The bell stays visible, and the account menu holds everything else.
   - My rides shows the pending incoming count.
-  - "Ride now" is a disabled placeholder with a "Soon" chip until the instant pages exist.
+  - "Ride now" goes to `/instant/ride`. "Drive now" is in the account menu and on the home page.
+- **Instant (live) rules:**
+  - Amber appears only on live and instant things: the driver marker, online and waiting badges, the offer's
+    left edge, the countdown bar and the Ride now button.
+  - The countdown is a bar that empties over the offer time, with "N s left" as text.
+  - The passenger's live screen is the map plus `.wn-sheet`, the only element with a shadow. It is a bottom sheet
+    on phones and floats bottom-left on desktop.
+  - With reduced motion, the sheet appears instead of sliding and the driver marker jumps instead of gliding.
+  - Server text gets into the DOM only through templates cloned from Jinja components (badges, route strip) and
+    filled with `textContent`.
 - **Rules:**
   - The match note "It is not a safety or trust rating." is visible as text, once on the list and on ride detail.
   - Focus stays visible (3 px teal outline).

@@ -23,3 +23,5 @@ def review(ride_id: int) -> str:
 
 INCOMING_REQUESTS = "/requests/incoming"
 MY_REQUESTS = "/requests/mine"
+INSTANT_DRIVE = "/instant/drive"
+INSTANT_RIDE = "/instant/ride"

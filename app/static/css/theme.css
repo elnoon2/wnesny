@@ -204,6 +204,12 @@ a { text-underline-offset: 0.15em; }
 .wn-brand { font-family: var(--wn-font-display); font-weight: 800; font-size: 1.375rem; color: var(--wn-ink);
             text-decoration: none; letter-spacing: -0.01em; }
 .wn-brand:hover { color: var(--wn-ink); }
+/* Logo: the W route replaces the letter W. Height and baseline are tuned to Overpass 800 cap height. */
+.wn-wordmark { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.wn-mark { height: 0.88em; width: 1.13em; margin-right: 0.05em; align-self: baseline; overflow: visible; }
+.wn-mark__route { fill: none; stroke: var(--wn-teal); stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; }
+.wn-mark__start { fill: var(--wn-surface); stroke: var(--wn-ink); stroke-width: 3.4; }
+.wn-mark__end { fill: var(--wn-ink); }
 .wn-nav { display: flex; gap: var(--wn-space-1); margin: 0; padding: 0; list-style: none; }
 .wn-nav__link { display: inline-flex; align-items: center; gap: var(--wn-space-2); padding: var(--wn-space-2) var(--wn-space-3);
                 color: var(--wn-ink); text-decoration: none; border-radius: var(--wn-radius-control); font-weight: 700; min-height: 2.75rem; }
@@ -212,6 +218,12 @@ a { text-underline-offset: 0.15em; }
 .wn-nav__link.is-disabled { color: var(--wn-muted); cursor: default; }
 .wn-nav__link.is-disabled:hover { background: none; }
 .wn-topbar__actions { margin-left: auto; display: flex; align-items: center; gap: var(--wn-space-2); }
+.wn-topbar__actions > a { white-space: nowrap; }
+@media (max-width: 420px) {   /* logged-out phones: brand + three links on one line */
+  .wn-topbar__inner { gap: var(--wn-space-2); }
+  .wn-topbar__actions { gap: var(--wn-space-1); }
+  .wn-topbar__actions .wn-nav__link { padding-left: var(--wn-space-2); padding-right: var(--wn-space-2); }
+}
 .wn-iconbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--wn-space-2);
               min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--wn-space-2); color: var(--wn-ink);
               border-radius: var(--wn-radius-control); background: none; border: 0; text-decoration: none; font-weight: 700; }
@@ -219,9 +231,6 @@ a { text-underline-offset: 0.15em; }
 .wn-count { min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; border-radius: 999px; background: var(--wn-error); color: #fff;
             font-size: 0.75rem; font-weight: 700; line-height: 1.25rem; text-align: center; font-variant-numeric: tabular-nums; }
 .wn-iconbtn .wn-count { position: absolute; top: 0.2rem; right: 0.15rem; }
-.wn-soon { font-size: 0.6875rem; font-weight: 700; color: var(--wn-ink); background: var(--wn-amber-tint);
-           border: 1px solid var(--wn-amber); border-radius: 999px; padding: 0 0.35rem; line-height: 1.1rem; }
-
 .wn-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; background: var(--wn-surface);
              border-top: 1px solid var(--wn-rule); padding-bottom: env(safe-area-inset-bottom); }
 .wn-tabbar__list { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -230,7 +239,6 @@ a { text-underline-offset: 0.15em; }
 .wn-tab .wn-icon { width: 1.5rem; height: 1.5rem; }
 .wn-tab[aria-current="page"] { color: var(--wn-teal); box-shadow: inset 0 3px 0 var(--wn-teal); }
 .wn-tab .wn-count { position: absolute; top: 0.45rem; left: calc(50% + 0.45rem); }
-.wn-tab .wn-soon { position: absolute; top: 0.35rem; left: calc(50% + 0.5rem); }
 .wn-tab.is-disabled { cursor: default; }
 .wn-has-tabbar main { padding-bottom: calc(var(--wn-tabbar-height) + var(--wn-space-5)); }
 .wn-has-tabbar .wn-footer { padding-bottom: calc(var(--wn-tabbar-height) + var(--wn-space-4)); }
@@ -256,6 +264,9 @@ a { text-underline-offset: 0.15em; }
 .wn-status--pending { color: var(--wn-ink); background: var(--wn-amber-tint); border-color: var(--wn-amber); }
 .wn-status--cancelled { color: var(--wn-error); background: var(--wn-error-tint); }
 .wn-status--full, .wn-status--completed, .wn-status--rejected { color: var(--wn-muted); background: var(--wn-rule-tint); }
+/* Instant mode: amber = live (online driver, an offer waiting for an answer). */
+.wn-status--online, .wn-status--waiting { color: var(--wn-ink); background: var(--wn-amber-tint); border-color: var(--wn-amber); }
+.wn-status--offline, .wn-status--no_driver { color: var(--wn-muted); background: var(--wn-rule-tint); }
 
 /* Route strip: timetable times, two stops, the teal line. The brand's memorable element. */
 .wn-route { position: relative; display: grid; row-gap: var(--wn-space-3); margin: 0; }
@@ -271,6 +282,10 @@ a { text-underline-offset: 0.15em; }
 .wn-route--lg .wn-route__place { font-family: var(--wn-font-display); font-weight: 600; font-size: var(--wn-fs-lead); line-height: 1.6rem; }
 .wn-route--lg .wn-route__time { font-size: var(--wn-fs-lead); line-height: 1.6rem; }
 .wn-route--lg .wn-route__dot { margin-top: 0.36rem; }
+/* Untimed (instant rides have no timetable): drop the empty time column so the line sits at the edge. */
+.wn-route--untimed .wn-route__stop { grid-template-columns: 1.25rem 1fr; }
+.wn-route--untimed .wn-route__time { display: none; }
+.wn-route--untimed::before { left: calc(0.625rem - 2px); }
 
 /* Ride card: the whole card is one link (stretched-link); no hover lift, focus is visible */
 .wn-ride-card { position: relative; background: var(--wn-surface); border: 1px solid var(--wn-rule);
@@ -318,6 +333,103 @@ a { text-underline-offset: 0.15em; }
 @media (min-width: 768px) { .wn-search { grid-template-columns: 1fr 1fr; } .wn-search__wide { grid-column: 1 / -1; } }
 
 /* ---- Motion: only in answer to an action; none at all when the user asks for less --------------- */
+/* ---- Forms: auth column, password toggle, chips, segmented choice, sections, save bar ---------------- */
+.wn-auth { max-width: 26rem; margin: 0 auto; padding-top: var(--wn-space-2); }
+.wn-auth__logo { font-size: 1.75rem; margin-bottom: var(--wn-space-5); }
+.wn-auth__switch { margin-top: var(--wn-space-5); }
+.wn-field + .wn-field, .wn-field + fieldset, fieldset + .wn-field { margin-top: var(--wn-space-4); }
+.wn-form-summary:focus { outline: none; }
+.wn-form-summary:focus-visible { outline: 3px solid var(--wn-teal); outline-offset: 2px; }
+.wn-password { position: relative; }
+/* Invalid fields: the red border and the written message carry the error; Bootstrap's extra "!" icon is removed. */
+.form-control.is-invalid, .form-select.is-invalid { background-image: none; padding-right: 0.75rem; }
+.wn-password .form-control, .wn-password .form-control.is-invalid { padding-right: 4.75rem; }
+.wn-password__toggle { position: absolute; top: 0; right: 0; height: 100%; min-width: 4.25rem; padding: 0 var(--wn-space-3);
+                       border: 0; background: none; color: var(--wn-teal); font-weight: 700; border-radius: 0 var(--wn-radius-control) var(--wn-radius-control) 0; }
+.wn-password__toggle:hover { text-decoration: underline; }
+/* Hidden real inputs for chips and segments: still focusable, the label shows the focus ring. */
+.wn-chip__input, .wn-segment__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.wn-chipset, .wn-segments { border: 0; padding: 0; margin: 0; min-width: 0; }
+.wn-chips { display: flex; flex-wrap: wrap; gap: var(--wn-space-2); }
+.wn-chip { position: relative; }
+.wn-chip__label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding: 0.45rem 0.95rem;
+                  border: 1px solid var(--wn-muted); border-radius: 999px; background: var(--wn-surface); color: var(--wn-ink); cursor: pointer; }
+.wn-chip__label .wn-icon { display: none; }
+.wn-chip__input:checked + .wn-chip__label { border: 2px solid var(--wn-teal); padding: calc(0.45rem - 1px) calc(0.95rem - 1px);
+                                            background: var(--wn-teal-tint); font-weight: 700; }
+.wn-chip__input:checked + .wn-chip__label .wn-icon { display: inline-block; color: var(--wn-teal); }
+.wn-segments__list { display: grid; gap: var(--wn-space-2); }
+@media (min-width: 768px) { .wn-segments__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.wn-auth .wn-segments__list { grid-template-columns: 1fr; }   /* the narrow sign-up column: stack the options */
+.wn-segments > legend, .wn-chipset > legend { float: none; font-size: var(--wn-fs-body, 1rem); font-weight: 700; margin-bottom: var(--wn-space-1); }
+.wn-segment { position: relative; }
+.wn-segment__label { display: flex; flex-direction: column; gap: 0.15rem; height: 100%; padding: var(--wn-space-3);
+                     border: 1px solid var(--wn-muted); border-radius: var(--wn-radius-control); background: var(--wn-surface); cursor: pointer; }
+.wn-segment__title { display: flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+.wn-segment__title .wn-icon { display: none; }
+.wn-segment__desc { font-size: var(--wn-fs-small); color: var(--wn-muted); }
+.wn-segment__input:checked + .wn-segment__label { border: 2px solid var(--wn-teal); padding: calc(var(--wn-space-3) - 1px); background: var(--wn-teal-tint); }
+.wn-segment__input:checked + .wn-segment__label .wn-icon { display: inline-block; color: var(--wn-teal); }
+.wn-chip__input:focus-visible + .wn-chip__label,
+.wn-segment__input:focus-visible + .wn-segment__label { outline: 3px solid var(--wn-teal); outline-offset: 2px; }
+/* Read-only interest tags on profiles; shared ones carry a check icon (not colour alone). */
+.wn-tags { display: flex; flex-wrap: wrap; gap: var(--wn-space-2); list-style: none; padding: 0; margin: 0; }
+.wn-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.7rem; border: 1px solid var(--wn-rule);
+          border-radius: 999px; background: var(--wn-surface); font-size: var(--wn-fs-small); }
+.wn-tag--shared { border-color: var(--wn-teal); background: var(--wn-teal-tint); font-weight: 700; }
+.wn-tag--shared .wn-icon { color: var(--wn-teal); }
+/* Form sections: a rule and space mark a new group (structure, not decoration). */
+.wn-form-section { padding: var(--wn-space-5) 0; border-top: 1px solid var(--wn-rule); }
+.wn-form-section:first-of-type { border-top: 0; padding-top: 0; }
+.wn-form-section__intro { color: var(--wn-muted); max-width: 60ch; margin-bottom: var(--wn-space-4); }
+/* Sticky save bar: sticky (not fixed), so at the end of the form it sits after the last field and never covers it. */
+.wn-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--wn-space-3);
+              margin-top: var(--wn-space-2); padding: var(--wn-space-3) 0; background: var(--wn-paper); border-top: 1px solid var(--wn-rule); }
+.wn-has-tabbar .wn-savebar { bottom: var(--wn-tabbar-height); }
+@media (min-width: 992px) { .wn-has-tabbar .wn-savebar { bottom: 0; } }
+/* Rating as stars-as-icons plus the number. */
+.wn-rating { display: inline-flex; align-items: center; gap: var(--wn-space-2); flex-wrap: wrap; }
+.wn-rating__stars { display: inline-flex; gap: 1px; }
+.wn-rating__stars .wn-icon--off { color: var(--wn-muted); }
+/* Person summary (instant offers, waiting screen, live sheet): rating, shared interests, bio, match reasons. */
+.wn-offer__about { margin-top: var(--wn-space-4); padding-top: var(--wn-space-3); border-top: 1px solid var(--wn-rule); }
+.wn-person { display: grid; gap: var(--wn-space-2); }
+.wn-person p { margin: 0; }
+.wn-person__bio { max-width: 60ch; }
+.wn-person__reasons { margin: 0; padding-left: 1.1rem; font-size: var(--wn-fs-small); }
+.wn-person__reasons li + li { margin-top: 0.15rem; }
+.wn-person__car { padding-bottom: var(--wn-space-2); border-bottom: 1px solid var(--wn-rule); }
+.wn-sheet__more > summary { font-weight: 700; cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
+@media (min-width: 992px) { .wn-live .wn-sheet { max-height: calc(68vh - 2rem); overflow-y: auto; } }
+/* Error pages: one plain column. */
+.wn-error { max-width: 36rem; padding: var(--wn-space-6) 0; }
+
+/* ---- Instant "Ride now" / "Drive now" -------------------------------------------------------------- */
+/* Offer countdown: a bar that empties over the offer time, with the seconds as text. Amber = live. */
+.wn-countdown { display: flex; align-items: center; gap: var(--wn-space-3); }
+.wn-countdown__track { flex: 1; height: 0.625rem; background: var(--wn-rule-tint); border: 1px solid var(--wn-rule);
+                       border-radius: 999px; overflow: hidden; }
+.wn-countdown__fill { display: block; height: 100%; width: 100%; background: var(--wn-amber); transition: width 0.25s linear; }
+.wn-countdown__text { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 7ch; text-align: right; }
+/* An offer the driver must answer. The Pending badge and the countdown carry the live state. */
+.wn-offer { background: var(--wn-surface); border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-panel);
+            padding: var(--wn-space-4); }
+.wn-offer + .wn-offer { margin-top: var(--wn-space-3); }
+/* Live map + bottom sheet. The sheet is the ONE place with a shadow (--wn-shadow-sheet). */
+.wn-live { position: relative; }
+.wn-live__map { position: relative; z-index: 0; height: 40vh; min-height: 240px; border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-panel); }
+.wn-live .wn-sheet { position: relative; z-index: 2; margin-top: calc(-1 * var(--wn-space-5)); padding: var(--wn-space-4);
+                     animation: wn-sheet-in 0.28s ease-out; }
+@media (min-width: 992px) {
+  .wn-live__map { height: 68vh; }
+  .wn-live .wn-sheet { position: absolute; left: var(--wn-space-4); bottom: var(--wn-space-4); width: 24rem; margin: 0;
+                       border-radius: var(--wn-radius-panel); padding: var(--wn-space-5); }
+}
+@keyframes wn-sheet-in { from { transform: translateY(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.wn-conn { display: inline-flex; align-items: center; gap: var(--wn-space-2); color: var(--wn-muted); font-size: var(--wn-fs-small); }
+.wn-drive-map { position: relative; z-index: 0; height: 320px; border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-panel); }
+@media (min-width: 992px) { .wn-drive-map { height: 460px; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
                            transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

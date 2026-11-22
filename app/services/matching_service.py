@@ -22,6 +22,9 @@ MIN_TOKEN_LENGTH = 3
 # only ask people to complete their profile when something is actually missing from it.
 LOW_SCORE_SENTENCE = "Add your interests and preferences to your profile to get better recommendations."
 WEAK_MATCH_SENTENCE = "This ride is not a close match for your interests, preferences or search."
+# The driver's view of an instant request (the passenger's own profile is not the driver's to complete).
+DRIVER_WEAK_MATCH_SENTENCE = "This request is not a close match for your interests, preferences or route."
+VIEWERS = ("passenger", "driver")
 
 
 # ---- Factor scores (each returns a number in [0, 1] or None when there is no usable data) ----------
@@ -210,8 +213,35 @@ def _km_text(meters: float) -> str:
     return f"{meters / 1000:.1f} km"
 
 
-def _sentence(factor: str, item: dict, details: dict) -> str | None:
-    """A short positive sentence for a factor, or None when there is nothing worth saying."""
+def _route_sentence(spatial, viewer: str) -> str | None:
+    """Route sentence written for the viewer: the passenger reads "your pickup ... this route",
+    the driver reads "the pickup ... your route". Same facts, same thresholds."""
+    distances = [d for d in (spatial.pickup_m, spatial.dropoff_m) if d is not None]
+    if spatial.score <= 0 or not distances:
+        return None
+    owner, route = ("Your", "this route") if viewer == "passenger" else ("The", "your route")
+    which = "pickup" if spatial.pickup_m is not None else "drop-off"
+    if max(distances) < 150:
+        return f"{owner} pickup and drop-off are right on {route}." if len(distances) == 2 \
+            else f"{owner} {which} is right on {route}."
+    if len(distances) == 2:
+        return f"{owner} pickup and drop-off are within about {_km_text(max(distances))} of {route}."
+    return f"{owner} {which} is about {_km_text(distances[0])} from {route}."
+
+
+def _time_sentence(difference: float, viewer: str) -> str:
+    if viewer == "passenger":
+        return "It departs at your preferred time." if difference < 1 \
+            else f"It departs {_minutes_text(difference)} from your preferred time."
+    return "It suits the passenger's preferred time." if difference < 1 \
+        else f"Your departure is {_minutes_text(difference)} from the passenger's preferred time."
+
+
+def _sentence(factor: str, item: dict, details: dict, viewer: str = "passenger") -> str | None:
+    """A short positive sentence for a factor, or None when there is nothing worth saying.
+
+    Route and time sentences depend on the viewer; interests, conversation and education stay neutral ("You ...").
+    """
     if factor == "interests":
         shared = details.get("shared_interests") or []
         if not shared:
@@ -224,22 +254,12 @@ def _sentence(factor: str, item: dict, details: dict) -> str | None:
     if factor == "route":
         spatial = details.get("spatial")
         if spatial is not None and spatial.score is not None:
-            distances = [d for d in (spatial.pickup_m, spatial.dropoff_m) if d is not None]
-            if spatial.score <= 0:
-                return None
-            if max(distances) < 150:
-                return "Your pickup and drop-off are right on this route." if len(distances) == 2 \
-                    else f"Your {'pickup' if spatial.pickup_m is not None else 'drop-off'} is right on this route."
-            if len(distances) == 2:
-                return f"Your pickup and drop-off are within about {_km_text(max(distances))} of this route."
-            which = "pickup" if spatial.pickup_m is not None else "drop-off"
-            return f"Your {which} is about {_km_text(distances[0])} from this route."
+            return _route_sentence(spatial, viewer)
         if details.get("time_diff_min") is not None:
-            difference = details["time_diff_min"]
-            return "It departs at your preferred time." if difference < 1 \
-                else f"It departs {_minutes_text(difference)} from your preferred time."
+            return _time_sentence(details["time_diff_min"], viewer)
         if details.get("text_route") and item["score"] > 0:
-            return "Its start and destination match the places you searched for."
+            return "Its start and destination match the places you searched for." if viewer == "passenger" \
+                else "The passenger's places match your start and destination."
         return None
     if factor == "conversation":
         if item["score"] < 1:
@@ -252,29 +272,32 @@ def _sentence(factor: str, item: dict, details: dict) -> str | None:
 
 
 def explanation_items(score: int | None, breakdown: dict | None, details: dict, max_reasons: int,
-                      low_score: int) -> list[tuple[str, str]]:
+                      low_score: int, viewer: str = "passenger") -> list[tuple[str, str]]:
     """Like build_explanation, but each reason comes with its factor ("interests", "route", ..., or "profile")."""
+    if viewer not in VIEWERS:
+        raise ValueError(f"viewer must be one of {VIEWERS}")
     if breakdown is None or score is None or score < low_score:
+        if viewer == "driver":
+            return [("profile", DRIVER_WEAK_MATCH_SENTENCE)]
         return [("profile", LOW_SCORE_SENTENCE if details.get("profile_incomplete", True) else WEAK_MATCH_SENTENCE)]
     items = []
     for factor, item in sorted(breakdown.items(), key=lambda kv: kv[1]["contribution"], reverse=True):
-        sentence = _sentence(factor, item, details)
+        sentence = _sentence(factor, item, details, viewer)
         if sentence:
             items.append((factor, sentence))
         if len(items) == max_reasons:
             break
     # The time part is folded into the route factor; mention it too if there is room and it is not said yet.
     if len(items) < max_reasons and details.get("spatial") is not None and details.get("time_diff_min") is not None:
-        difference = details["time_diff_min"]
-        items.append(("route", "It departs at your preferred time." if difference < 1
-                      else f"It departs {_minutes_text(difference)} from your preferred time."))
+        items.append(("route", _time_sentence(details["time_diff_min"], viewer)))
     return items
 
 
 def build_explanation(score: int | None, breakdown: dict | None, details: dict, max_reasons: int,
-                      low_score: int) -> list[str]:
-    """Up to max_reasons plain-English reasons, strongest factors first. Never about safety, trust or personality."""
-    return [sentence for _, sentence in explanation_items(score, breakdown, details, max_reasons, low_score)]
+                      low_score: int, viewer: str = "passenger") -> list[str]:
+    """Up to max_reasons plain-English reasons, strongest factors first, written for the viewer
+    ("passenger" or "driver"). Never about safety, trust or personality."""
+    return [sentence for _, sentence in explanation_items(score, breakdown, details, max_reasons, low_score, viewer)]
 
 
 @dataclass
@@ -356,15 +379,17 @@ def factor_scores(passenger, passenger_interests, ride, driver_interests, route_
 
 
 def score_ride(passenger, passenger_interests, ride, driver_interests, route_points, query: MatchQuery,
-               cfg: MatchConfig) -> dict:
-    """Score one ride (pure). Returns {"score", "breakdown", "reasons", "filtered_out": None | reason}."""
+               cfg: MatchConfig, viewer: str = "passenger") -> dict:
+    """Score one ride (pure). Returns {"score", "breakdown", "reasons", "filtered_out": None | reason}.
+
+    `viewer` only changes how the reasons are worded, never the score."""
     reason = hard_filter_reason(ride.departure_time, route_points, query, cfg)
     if reason:
         return {"filtered_out": reason}
     scores, details = factor_scores(passenger, passenger_interests, ride, driver_interests, route_points, query, cfg)
     combined = combine(scores, cfg.weights)
     score, breakdown = combined if combined else (None, None)
-    items = explanation_items(score, breakdown, details, cfg.max_reasons, cfg.low_score)
+    items = explanation_items(score, breakdown, details, cfg.max_reasons, cfg.low_score, viewer)
     return {"score": score, "breakdown": breakdown, "reasons": [sentence for _, sentence in items],
             "reason_items": items, "shared_interests": details["shared_interests"], "filtered_out": None}
 
@@ -411,3 +436,24 @@ def rank_rides(passenger, rides, query: MatchQuery, cfg: MatchConfig | None = No
                         "breakdown": outcome["breakdown"]})
     results.sort(key=lambda r: ranking_key(r["score"], r["ride"].departure_time, r["ride"].id))
     return results
+
+
+def score_instant_pair(passenger, ride, pickup, dropoff, viewer: str = "passenger",
+                       cfg: MatchConfig | None = None) -> dict:
+    """The match between one passenger and one instant ride: {"score": int | None, "reasons": [str]}.
+
+    The SAME pure path as rank_rides (score_ride with a MatchQuery of the pickup and drop-off and no preferred time,
+    so the time factor is skipped). Only the wording of the reasons depends on `viewer`.
+    A pair the hard filters would drop (wrong direction) has no score and no reasons.
+    """
+    from flask import current_app
+
+    from app.services import ride_service
+
+    cfg = cfg or MatchConfig.from_app(current_app.config)
+    query = MatchQuery(pickup=tuple(pickup) if pickup else None, dropoff=tuple(dropoff) if dropoff else None)
+    outcome = score_ride(passenger, [i.name for i in passenger.interests], ride,
+                         [i.name for i in ride.driver.interests], ride_service.route_points(ride), query, cfg, viewer)
+    if outcome["filtered_out"]:
+        return {"score": None, "reasons": []}
+    return {"score": outcome["score"], "reasons": outcome["reasons"]}

@@ -62,6 +62,23 @@
   </div>
   {% if review.comment %}<p class="mb-1 mt-1" style="white-space: pre-line">{{ review.comment }}</p>{% endif %}
   <div class="small text-muted">
-    {{ review.reviewer.name }} · {{ review.ride.origin }} → {{ review.ride.destination }}
+    {{ review.reviewer.name }}, after a ride from {{ review.ride.origin }} to {{ review.ride.destination }}
   </div>
 {% endmacro %}
+
+{# Rating as stars-as-icons plus the number: "a rating from other riders", never a safety or trust score.
+   With no reviews: "No reviews yet", never 0. #}
+{% macro rating_stars(summary) -%}
+  {%- if summary is none or summary.average is none -%}
+    <span class="text-muted">No reviews yet</span>
+  {%- else -%}
+    {%- set full = (summary.average + 0.5)|int -%}
+    <span class="wn-rating">
+      <span class="wn-rating__stars" aria-hidden="true">
+        {%- for n in range(5) %}<span class="{{ 'wn-star' if n < full else 'wn-icon--off' }}">{{ icon('star-filled' if n < full else 'star') }}</span>{% endfor -%}
+      </span>
+      <span><strong>{{ '%.1f'|format(summary.average) }}</strong><span class="visually-hidden"> out of 5,</span>
+        <span class="text-muted">from {{ summary.count }} review{{ '' if summary.count == 1 else 's' }}</span></span>
+    </span>
+  {%- endif -%}
+{%- endmacro %}

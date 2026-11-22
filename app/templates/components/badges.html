@@ -1,6 +1,7 @@
 {% from "components/icon.html" import icon %}
 {# Status badge for rides (open/full/completed/cancelled) and requests (pending/accepted/rejected/cancelled).
-   Always icon + text, never colour alone. "full" is a display state (an open ride with an accepted passenger). #}
+   Always icon + text, never colour alone. "full" is a display state (an open ride with an accepted passenger).
+   Instant mode adds online/offline (driver) and waiting/no_driver (passenger); amber marks the live ones. #}
 {% set STATUS = {
   'open': ('Open', 'circle-dot'),
   'full': ('Full', 'users'),
@@ -9,6 +10,10 @@
   'pending': ('Pending', 'hourglass'),
   'accepted': ('Accepted', 'check'),
   'rejected': ('Rejected', 'x'),
+  'online': ('Online', 'broadcast'),
+  'offline': ('Offline', 'power'),
+  'waiting': ('Waiting', 'hourglass'),
+  'no_driver': ('No driver', 'user-off'),
 } %}
 
 {% macro status_badge(status) -%}

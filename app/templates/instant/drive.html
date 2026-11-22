@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/forms.html" import field %}
+{% from "components/notice.html" import notice %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/route.html" import route_strip %}
+{% from "components/person.html" import person_templates %}
+{% from "rides/_macros.html" import match_note %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker with context %}
+
+{% block title %}Drive now · Wnesny{% endblock %}
+{% block head %}{{ leaflet_head() }}{% endblock %}
+
+{% block content %}
+<div id="drive" data-csrf-token="{{ csrf_token() }}">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <h1 class="mb-0">Drive now</h1>
+    <div class="d-flex align-items-center gap-3">
+      <span class="wn-conn" id="conn" role="status" hidden>{{ icon('wifi-off') }}Reconnecting…</span>
+      <span id="drive-badge">{{ status_badge('offline') }}</span>
+    </div>
+  </div>
+  <p class="wn-note mb-4">{{ icon('info-circle', size='sm') }}Drive now works while this page stays open and your screen stays on.
+    Browsers share your location only on localhost or HTTPS.</p>
+
+  <div id="signed-out" hidden>
+    {{ notice('warning', 'You were signed out, so updates have stopped.') }}
+    <a class="btn btn-primary mb-4" id="login-link" href="{{ url_for('auth.login', next=request.path) }}">Log in again</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <p id="loading" class="text-muted">Loading…</p>
+
+      <section id="state-done" hidden class="mb-4">
+        {{ notice('success', 'Ride completed. Thanks for sharing the road.') }}
+        <a class="btn btn-outline-primary" id="done-review" href="#">{{ icon('star-filled') }}Rate your passenger</a>
+      </section>
+
+      {# Offline: choose a destination and go online. #}
+      <section id="state-offline" hidden>
+        <form id="online-form" class="wn-panel" novalidate>
+          <h2 class="h4">Where are you heading?</h2>
+          {{ field('dest_text', 'Destination', required=true, placeholder='For example Smart Village', attrs={'maxlength': '255', 'autocomplete': 'off'}) }}
+          {{ coordinate_fields('dest', {}) }}
+          {{ picker('dest', 'dest_text', 'Destination') }}
+          <div class="mt-3" id="online-error" hidden>{{ notice('error', '') }}</div>
+          <button class="btn btn-primary btn-lg w-100 mt-3" type="submit" id="online-btn">{{ icon('broadcast') }}Go online</button>
+        </form>
+      </section>
+
+      {# Online (with or without a passenger). #}
+      <section id="state-online" hidden>
+        <div id="state-stale" hidden>
+          {{ notice('warning', 'You appear offline. Resume to receive requests.') }}
+          <button type="button" class="btn btn-primary mb-3" id="resume-btn">{{ icon('refresh') }}Resume</button>
+        </div>
+
+        <div class="wn-panel">
+          <p class="h4 mb-1">You are online, heading to <span id="online-dest"></span></p>
+          <p class="text-muted mb-3" id="online-hint">Keep this page open. New requests appear here.</p>
+          <button type="button" class="btn btn-outline-danger" id="offline-btn">{{ icon('power') }}Go offline</button>
+        </div>
+
+        <div id="offers-block" class="mt-4">
+          <h2 class="h5">Requests</h2>
+          <div id="offers" aria-live="polite"></div>
+          <p class="text-muted" id="no-offers">No requests yet. Passengers near you will appear here, so keep this page open.</p>
+        </div>
+
+        <div id="accepted-block" class="wn-panel mt-4" hidden>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <p class="text-muted small mb-0">Your passenger</p>
+              <p class="h4 mb-1" id="acc-name"></p>
+              <div id="acc-badge"></div>
+            </div>
+            {{ status_badge('accepted') }}
+          </div>
+          <div class="mt-3" id="acc-person"></div>
+          <div class="mt-3" id="acc-route"></div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-primary" id="acc-chat" href="#">{{ icon('message') }}Open chat</a>
+            <button type="button" class="btn btn-outline-primary" id="complete-btn">{{ icon('circle-check') }}Complete ride</button>
+          </div>
+          <div class="mt-3" id="acc-error" hidden>{{ notice('error', '') }}</div>
+        </div>
+
+        <div class="mt-3">{{ match_note() }}</div>{# once per screen, not per card #}
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <section class="wn-panel" aria-labelledby="pos-title">
+        <h2 class="h5" id="pos-title">Your position</h2>
+        <p class="small text-muted mb-2">Your browser's location is used when you allow it. You can also drag the amber
+          marker, or click the map, to set your position by hand (handy for a demo).</p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="use-gps">{{ icon('current-location') }}Use my location</button>
+          <span class="small" id="pos-status" role="status"></span>
+        </div>
+        <div class="map-only">
+          <div id="drive-map" class="wn-drive-map" role="application" aria-label="Map with your position"></div>
+          <ul class="wn-legend" aria-label="Map legend">
+            <li><span class="wn-marker wn-marker--driver" aria-hidden="true"><span></span></span>You</li>
+            <li><span class="wn-marker wn-marker--stop" aria-hidden="true"><span></span></span>Destination</li>
+            <li><span class="wn-marker wn-marker--pickup" aria-hidden="true"><span></span></span>Pickup</li>
+            <li><span class="wn-marker wn-marker--dropoff" aria-hidden="true"><span></span></span>Drop-off</li>
+          </ul>
+        </div>
+        <div class="map-fallback small text-muted">The map could not be loaded, so Drive now is unavailable. Try again later.</div>
+      </section>
+    </div>
+  </div>
+
+  {# Shared components, cloned by instant_driver.js (filled with textContent only). #}
+  <template id="tpl-badge-offline">{{ status_badge('offline') }}</template>
+  <template id="tpl-badge-online">{{ status_badge('online') }}</template>
+  <template id="tpl-badge-accepted">{{ status_badge('accepted') }}</template>
+  {{ person_templates() }}
+  <template id="tpl-route">{{ route_strip('', '', size='untimed') }}</template>
+  <template id="tpl-offer">
+    <article class="wn-offer">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+        <h3 class="h5 mb-0" data-name></h3>
+        {{ status_badge('pending') }}
+      </div>
+      <div class="mb-2" data-badge></div>
+      <div data-route></div>
+      <div class="my-3" data-countdown></div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary" data-accept>{{ icon('check') }}Accept</button>
+        <button type="button" class="btn btn-outline-secondary" data-decline>{{ icon('x') }}Decline</button>
+      </div>
+      <p class="small text-danger mt-2 mb-0" data-error role="alert"></p>
+      {# The decision comes first; the details follow. #}
+      <div class="wn-offer__about" data-person-wrap hidden>
+        <h4 class="h6 mb-2">About the passenger</h4>
+        <div data-person></div>
+      </div>
+    </article>
+  </template>
+</div>
+<script type="application/json" id="instant-config">{{ config|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+{{ leaflet_scripts() }}
+<script src="{{ url_for('static', filename='js/instant_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/instant_driver.js') }}"></script>
+{% endblock %}

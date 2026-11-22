@@ -119,4 +119,39 @@
   <symbol id="x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" />
   <path d="M6 6l12 12" />
 </g></symbol>
+  <symbol id="broadcast" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 19.364a9 9 0 1 0 -12.728 0" />
+<path d="M15.536 16.536a5 5 0 1 0 -7.072 0" />
+<path d="M11 13a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+</g></symbol>
+  <symbol id="current-location" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+<path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0" />
+<path d="M12 2l0 2" />
+<path d="M12 20l0 2" />
+<path d="M20 12l2 0" />
+<path d="M2 12l2 0" />
+</g></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6a7.75 7.75 0 1 0 10 0" />
+<path d="M12 4l0 8" />
+</g></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+<path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+</g></symbol>
+  <symbol id="steering-wheel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+<path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+<path d="M12 14l0 7" />
+<path d="M10 12l-6.75 -2" />
+<path d="M14 12l6.75 -2" />
+</g></symbol>
+  <symbol id="wifi-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18l.01 0" />
+<path d="M9.172 15.172a4 4 0 0 1 5.656 0" />
+<path d="M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2" />
+<path d="M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374" />
+<path d="M3 3l18 18" />
+</g></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+<path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+<path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+</g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245" />
+</g></symbol>
 </svg>

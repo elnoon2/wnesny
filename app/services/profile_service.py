@@ -13,6 +13,9 @@ BIO_MAX_LENGTH = 500
 TEXT_FIELD_MAX_LENGTH = 150
 ACADEMIC_YEAR_RANGE = (1, 10)
 GRADUATION_YEAR_RANGE = (1950, 2100)
+VEHICLE_MODEL_MAX_LENGTH = 60
+VEHICLE_COLOR_MAX_LENGTH = 30
+VEHICLE_PLATE_MAX_LENGTH = 20
 
 
 def _optional_text(value: str | None, label: str) -> str | None:
@@ -32,6 +35,25 @@ def _optional_int(value: str | int | None, low: int, high: int, message: str) ->
     if not low <= number <= high:
         raise BusinessRuleError(message)
     return number
+
+
+def _vehicle_text(value: str | None, label: str, max_length: int) -> str | None:
+    value = " ".join((value or "").split())
+    if len(value) > max_length:
+        raise BusinessRuleError(f"{label} can be at most {max_length} characters.")
+    return value or None
+
+
+def clean_vehicle_plate(value: str | None) -> str | None:
+    """Letters in any script, digits, spaces and hyphens. Stripped, with runs of spaces collapsed. Empty clears it."""
+    plate = " ".join((value or "").split())
+    if not plate:
+        return None
+    if len(plate) > VEHICLE_PLATE_MAX_LENGTH:
+        raise BusinessRuleError(f"Plate number can be at most {VEHICLE_PLATE_MAX_LENGTH} characters.")
+    if not all(ch.isalpha() or ch.isdigit() or ch in " -" for ch in plate):
+        raise BusinessRuleError("Plate number can only contain letters, numbers, spaces and hyphens.")
+    return plate
 
 
 def _interests_by_ids(interest_ids: Iterable[str | int]) -> list[Interest]:
@@ -75,6 +97,10 @@ def update_profile(user: User, data: Mapping[str, str], interest_ids: Iterable[s
     if education_visibility not in EDUCATION_VISIBILITIES:
         raise BusinessRuleError("Please choose a valid visibility option for your education details.")
 
+    vehicle_model = _vehicle_text(data.get("vehicle_model"), "Car model", VEHICLE_MODEL_MAX_LENGTH)
+    vehicle_color = _vehicle_text(data.get("vehicle_color"), "Car color", VEHICLE_COLOR_MAX_LENGTH)
+    vehicle_plate = clean_vehicle_plate(data.get("vehicle_plate"))
+
     interests = _interests_by_ids(interest_ids)
 
     user.name = name
@@ -86,6 +112,9 @@ def update_profile(user: User, data: Mapping[str, str], interest_ids: Iterable[s
     user.academic_year = academic_year
     user.graduation_year = graduation_year
     user.education_visibility = education_visibility
+    user.vehicle_model = vehicle_model
+    user.vehicle_color = vehicle_color
+    user.vehicle_plate = vehicle_plate
     user.interests = interests
     db.session.commit()
     return user

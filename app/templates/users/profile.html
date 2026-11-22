@@ -1,60 +1,110 @@
 {% extends "base.html" %}
-{% from "_people.html" import public_profile, rating_summary, review_item %}
+{% from "components/icon.html" import icon %}
+{% from "components/choices.html" import tag %}
+{% from "_people.html" import rating_stars, review_item %}
 
 {% block title %}{{ person.name }} · Wnesny{% endblock %}
 
+{# Shared interests first (and marked) when someone else is looking. Display only: no rule lives here. #}
+{% set mine = current_user.interests|map(attribute='name')|list if current_user.is_authenticated and not is_me else [] %}
+{% set theirs = person.interests|sort(attribute='name') %}
+{% set shared = theirs|selectattr('name', 'in', mine)|list %}
+{% set others = theirs|rejectattr('name', 'in', mine)|list %}
+{% set has_education = person.education_level or person.institution or person.field_of_study
+                       or person.academic_year or person.graduation_year %}
+
 {% block content %}
-<div class="row g-4">
+<div class="row g-5">
   <div class="col-lg-5">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h1 class="h4 mb-3">{{ person.name }}{% if is_me %} <span class="text-muted small fw-normal">(you)</span>{% endif %}</h1>
-        <div class="mb-3">
-          <div class="small text-muted">Rating from other riders</div>
-          {{ rating_summary(rating) }}
-        </div>
-        {{ public_profile(person, show_education, preferences, education_levels, 'h2', show_name=false) }}
-        {% if is_me %}
-          <a href="{{ url_for('profile.edit') }}" class="btn btn-outline-primary btn-sm mt-3">Edit my profile</a>
-          <a href="{{ url_for('safety.blocks') }}" class="btn btn-link btn-sm mt-3">Blocked users</a>
-        {% else %}
-          <div class="d-flex flex-wrap gap-2 mt-3 border-top pt-3" id="profile-actions">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <h1 class="mb-2">{{ person.name }}{% if is_me %} <span class="fw-normal text-muted fs-5">(you)</span>{% endif %}</h1>
+
+      {% if not is_me %}
+        {# Report and Block live in a quiet "More" menu. Same permission rules and confirmation as before. #}
+        <div class="dropdown flex-shrink-0" id="profile-actions">
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {{ icon('dots') }} More
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
             {% if can_report %}
-              <a href="{{ url_for('safety.report', user_id=person.id) }}" class="btn btn-outline-danger btn-sm">Report</a>
+              <li><a class="dropdown-item" href="{{ url_for('safety.report', user_id=person.id) }}">{{ icon('flag') }} Report</a></li>
             {% endif %}
-            {% if i_blocked %}
-              <form method="post" action="{{ url_for('safety.unblock', user_id=person.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-outline-secondary btn-sm">Unblock</button>
-              </form>
-            {% else %}
-              <form method="post" action="{{ url_for('safety.block', user_id=person.id) }}"
-                    onsubmit='return confirm({{ ("Block " ~ person.name ~ "? You will stop seeing each other’s rides, requests between you will close and any chat will end. They won’t be told.")|tojson }});'>
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-outline-secondary btn-sm">Block</button>
-              </form>
-            {% endif %}
-          </div>
-        {% endif %}
-      </div>
+            <li>
+              {% if i_blocked %}
+                <form method="post" action="{{ url_for('safety.unblock', user_id=person.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="dropdown-item">{{ icon('user-off') }} Unblock</button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ url_for('safety.block', user_id=person.id) }}"
+                      onsubmit='return confirm({{ ("Block " ~ person.name ~ "? You will stop seeing each other’s rides, requests between you will close and any chat will end. They won’t be told.")|tojson }});'>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="dropdown-item">{{ icon('ban') }} Block</button>
+                </form>
+              {% endif %}
+            </li>
+          </ul>
+        </div>
+      {% endif %}
     </div>
+
+    <p class="mb-1">{{ rating_stars(rating) }}</p>
+    {% if rating is not none and rating.average is not none %}<p class="small text-muted">Rating from other riders</p>{% endif %}
+
+    {% if preferences.get(person.conversation_preference) %}
+      <p class="mt-3 mb-2"><span class="text-muted">On a ride:</span> {{ preferences[person.conversation_preference] }}</p>
+    {% endif %}
+    {% if person.bio %}<p style="white-space: pre-line">{{ person.bio }}</p>{% endif %}
+
+    <section class="mt-4" aria-labelledby="interests-title">
+      <h2 class="h5" id="interests-title">Interests</h2>
+      {% if theirs %}
+        {% if shared %}
+          <p class="small mb-2">You share {{ shared|length }} interest{{ '' if shared|length == 1 else 's' }}.</p>
+        {% endif %}
+        <ul class="wn-tags">
+          {% for interest in shared %}<li>{{ tag(interest.name, shared=true) }}</li>{% endfor %}
+          {% for interest in others %}<li>{{ tag(interest.name) }}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No interests added yet.</p>
+      {% endif %}
+    </section>
+
+    {% if show_education and has_education %}
+      <section class="mt-4" aria-labelledby="education-title" id="profile-education">
+        <h2 class="h5" id="education-title">Education</h2>
+        <ul class="list-unstyled mb-0">
+          {% if person.education_level %}<li>{{ education_levels.get(person.education_level, person.education_level) }}</li>{% endif %}
+          {% if person.institution %}<li>{{ person.institution }}</li>{% endif %}
+          {% if person.field_of_study %}<li>{{ person.field_of_study }}</li>{% endif %}
+          {% if person.academic_year %}<li>Year {{ person.academic_year }}</li>{% endif %}
+          {% if person.graduation_year %}<li>Expected graduation: {{ person.graduation_year }}</li>{% endif %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if is_me %}
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+        <a href="{{ url_for('profile.edit') }}" class="btn btn-outline-primary">Edit profile</a>
+        <a href="{{ url_for('safety.blocks') }}">Blocked users</a>
+      </div>
+    {% endif %}
   </div>
 
   <div class="col-lg-7">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h2 class="h5 mb-3">Reviews from other riders</h2>
-        {% if reviews %}
-          <ul class="list-unstyled mb-0">
-            {% for review in reviews %}
-              <li class="{{ 'border-top pt-3 mt-3' if not loop.first }}">{{ review_item(review) }}</li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="text-muted mb-0">No reviews yet.</p>
-        {% endif %}
-      </div>
-    </div>
+    <section aria-labelledby="reviews-title">
+      <h2 class="h4" id="reviews-title">Reviews from other riders</h2>
+      {% if reviews %}
+        <ul class="list-unstyled mb-0 wn-reviews">
+          {% for review in reviews %}
+            <li class="{{ 'border-top pt-3 mt-3' if not loop.first }}">{{ review_item(review) }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No reviews yet. Reviews appear here after shared rides.</p>
+      {% endif %}
+    </section>
   </div>
 </div>
 {% endblock %}

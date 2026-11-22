@@ -1,11 +1,37 @@
 {% extends "base.html" %}
+{# One error page for every HTTP error: what happened, what to do, and one clear action. No jokes, no images.
+   A custom description from the code (for example the expired form or the login limit) replaces the default
+   sentence; Werkzeug's generic English descriptions for 400 and 429 are not shown. #}
 
-{% block title %}{{ code }} · Wnesny{% endblock %}
+{% set PAGES = {
+  400: ("This request could not be completed", "Go back, refresh the page and try again."),
+  401: ("You need to log in", "Log in to continue."),
+  403: ("You can't open this page", "It is not available to your account. Go to the home page to continue."),
+  404: ("Page not found", "The link may be old or mistyped. Start again from the home page."),
+  405: ("This action isn't available here", "Go back and use the buttons on the page."),
+  413: ("That is too large to send", "Send something smaller and try again."),
+  429: ("Too many attempts", "Wait a few minutes, then try again later."),
+  500: ("Something went wrong on our side", "Try again in a few minutes."),
+} %}
+{% set GENERIC = [
+  "The browser (or proxy) sent a request that this server could not understand.",
+  "This user has exceeded an allotted request count. Try again later.",
+] %}
+{% set title, default_text = PAGES.get(code, ("Something went wrong", "Go to the home page and try again.")) %}
+{% set use_description = code in (400, 429) and description and description not in GENERIC %}
+{% set needs_login = code in (401, 403) and not current_user.is_authenticated %}
+
+{% block title %}{{ title }} · Wnesny{% endblock %}
 
 {% block content %}
-<div class="text-center py-5">
-  <h1 class="display-4">{{ code }}</h1>
-  <p class="lead">{{ description }}</p>
-  <a class="btn btn-primary" href="{{ url_for('main.home') }}">Back to home</a>
+<div class="wn-error">
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ description if use_description else default_text }}</p>
+  {% if needs_login %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login', next=request.path) }}">Log in</a>
+  {% else %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('main.home') }}">Go to home</a>
+  {% endif %}
+  <p class="small text-muted mt-4 mb-0">Error {{ code }}</p>
 </div>
 {% endblock %}

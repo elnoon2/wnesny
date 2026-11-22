@@ -186,3 +186,25 @@ def test_layout_has_skip_link_landmarks_and_reaches_every_section(app, client_fo
                  "/terms", "/privacy", "/safety"]:
         assert f'href="{path}"' in page, path
     assert 'action="/logout"' in page
+
+
+# --- Logo ---------------------------------------------------------------------------------------------
+
+def test_header_shows_the_w_route_wordmark_named_wnesny(app, client):
+    page = html(client.get("/"))
+    assert '<span class="wn-wordmark" role="img" aria-label="Wnesny">' in page
+    assert 'class="wn-mark"' in page and 'class="wn-mark__route"' in page
+    assert '<span aria-hidden="true">nesny</span>' in page
+    assert 'rel="icon" href="/static/brand/favicon.svg"' in page
+
+
+def test_brand_files_exist_and_use_only_theme_colours():
+    brand = STATIC / "brand"
+    allowed = {"#0A6E69", "#102A43", "#FFFFFF", "#F4F7F6"}  # Teal, Ink, Surface, Paper
+    for name in ("wnesny-logo.svg", "wnesny-mark.svg", "favicon.svg"):
+        svg = (brand / name).read_text(encoding="utf-8")
+        assert svg.lstrip().startswith("<svg")
+        colours = set(re.findall(r"#[0-9A-Fa-f]{6}\b", svg))
+        assert colours and colours <= allowed, (name, colours - allowed)
+        assert "fonts.googleapis.com" not in svg and "<script" not in svg
+    assert "data:font/woff2;base64," in (brand / "wnesny-logo.svg").read_text(encoding="utf-8")

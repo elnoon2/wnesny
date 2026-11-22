@@ -203,7 +203,7 @@ def test_public_profile_shows_rating_reviews_and_never_email(completed, client_f
     html = client_for(make_user()).get(f"/users/{driver.id}").get_data(as_text=True)
 
     assert "Driver Dina" in html
-    assert "4.0" in html and "(1 review)" in html
+    assert "4.0" in html and "from 1 review" in html
     assert "Smooth driving." in html and "Passenger Pat" in html
     assert driver.email not in html
     assert passenger.email not in html

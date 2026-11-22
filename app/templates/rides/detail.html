@@ -68,6 +68,22 @@
       </div>
     {% endif %}
 
+    {# Only the accepted passenger gets driver_vehicle (people_service.vehicle_for_ride_page); everyone else: None. #}
+    {% if driver_vehicle is not none %}
+      <section class="mt-4" id="driver-car" aria-labelledby="driver-car-title">
+        <h2 class="h6" id="driver-car-title">Your driver's car</h2>
+        {% if driver_vehicle.model or driver_vehicle.color or driver_vehicle.plate %}
+          <dl class="wn-facts mb-0">
+            {% if driver_vehicle.model %}<dt>Model</dt><dd>{{ driver_vehicle.model }}</dd>{% endif %}
+            {% if driver_vehicle.color %}<dt>Color</dt><dd>{{ driver_vehicle.color }}</dd>{% endif %}
+            {% if driver_vehicle.plate %}<dt>Plate</dt><dd>{{ driver_vehicle.plate }}</dd>{% endif %}
+          </dl>
+        {% else %}
+          <p class="text-muted mb-0">Car details not added</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
     {# Reviews: only on a completed ride, only for its two participants. #}
     {% if ride.status == 'completed' and review.role and review.reviewee %}
       <div class="border-top pt-3 mt-3" id="ride-review">

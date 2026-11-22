@@ -5,7 +5,8 @@ from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
 from app.models.base import local_now
-from app.services import matching_service, profile_service, request_service, review_service, ride_service
+from app.services import (matching_service, people_service, profile_service, request_service, review_service,
+                          ride_service)
 from app.services.validation import (
     CONVERSATION_PREFERENCE_LABELS,
     EDUCATION_LEVEL_LABELS,
@@ -101,6 +102,7 @@ def detail(ride_id: int):
         ride_map=ride_service.map_data(ride),
         match=_match_for(ride, viewer),
         my_points=request_service.private_points(summary.my_request, viewer) if summary.my_request else None,
+        driver_vehicle=people_service.vehicle_for_ride_page(ride, viewer),  # accepted passenger only
         preferences=CONVERSATION_PREFERENCE_LABELS,
         education_levels=EDUCATION_LEVEL_LABELS,
     )

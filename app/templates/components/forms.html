@@ -1,6 +1,7 @@
-{# Form field with a real label, optional help text and an error message linked by aria-describedby. #}
+{# attrs: a dict of extra attributes, rendered with |xmlattr (values escaped), e.g. {'maxlength': 120}.
+   Form field with a real label, optional help text and an error message linked by aria-describedby. #}
 {% macro field(name, label, value="", type="text", required=false, help=none, error=none, placeholder=none,
-               id=none, attrs="") %}
+               id=none, attrs={}) %}
   {% set field_id = id or name %}
   {% set described = [] %}
   {% if help %}{% set _ = described.append(field_id ~ '-help') %}{% endif %}
@@ -12,8 +13,39 @@
            {%- if placeholder %} placeholder="{{ placeholder }}"{% endif %}
            {%- if required %} required{% endif %}
            {%- if described %} aria-describedby="{{ described|join(' ') }}"{% endif %}
-           {%- if error %} aria-invalid="true"{% endif %} {{ attrs }}>
+           {%- if error %} aria-invalid="true"{% endif %} {{ attrs|xmlattr }}>
     {% if help %}<div id="{{ field_id }}-help" class="form-text">{{ help }}</div>{% endif %}
     {% if error %}<div id="{{ field_id }}-error" class="invalid-feedback d-block">{{ error }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Multi-line text with a real label and optional help. #}
+{% macro textarea_field(name, label, value="", required=false, help=none, placeholder=none, rows=3, maxlength=none,
+                        id=none) %}
+  {% set field_id = id or name %}
+  <div class="wn-field">
+    <label for="{{ field_id }}" class="form-label">{{ label }}{% if not required %} <span class="fw-normal text-muted small">(optional)</span>{% endif %}</label>
+    <textarea class="form-control" id="{{ field_id }}" name="{{ name }}" rows="{{ rows }}"
+              {%- if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+              {%- if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+              {%- if required %} required{% endif %}
+              {%- if help %} aria-describedby="{{ field_id }}-help"{% endif %}>{{ value if value is not none else '' }}</textarea>
+    {% if help %}<div id="{{ field_id }}-help" class="form-text">{{ help }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Password with a "Show" / "Hide" text button (js/forms.js). The button is type="button", so it never submits,
+   and stays hidden until the script runs. The value is never re-filled after an error. #}
+{% macro password_field(name, label, autocomplete, help=none, id=none, attrs={}) %}
+  {% set field_id = id or name %}
+  <div class="wn-field">
+    <label for="{{ field_id }}" class="form-label">{{ label }}</label>
+    <div class="wn-password">
+      <input type="password" class="form-control" id="{{ field_id }}" name="{{ name }}" autocomplete="{{ autocomplete }}"
+             required{% if help %} aria-describedby="{{ field_id }}-help"{% endif %} {{ attrs|xmlattr }}>
+      <button type="button" class="wn-password__toggle" data-password-toggle aria-controls="{{ field_id }}"
+              aria-pressed="false" hidden><span data-label>Show</span><span class="visually-hidden"> password</span></button>
+    </div>
+    {% if help %}<div id="{{ field_id }}-help" class="form-text">{{ help }}</div>{% endif %}
   </div>
 {% endmacro %}

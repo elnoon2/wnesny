@@ -1,0 +1,51 @@
+{% from "components/icon.html" import icon %}
+{# Choices built from REAL inputs, so they work with the keyboard and screen readers.
+   The selected state shows a check icon and a heavier border, never colour alone (styles in theme.css). #}
+
+{# Segmented choice: radio inputs, each option with a one-line description.
+   options = [(value, label, description), ...]. Ids are "<id_prefix>-<value>". #}
+{% macro segmented(name, legend, options, chosen=none, help=none, id_prefix=none) %}
+  {% set prefix = id_prefix or name %}
+  <fieldset class="wn-segments"{% if help %} aria-describedby="{{ prefix }}-help"{% endif %}>
+    <legend class="form-label">{{ legend }}</legend>
+    {% if help %}<p class="form-text mt-0 mb-2" id="{{ prefix }}-help">{{ help }}</p>{% endif %}
+    <div class="wn-segments__list">
+      {% for value, label, description in options %}
+        <div class="wn-segment">
+          <input type="radio" class="wn-segment__input" name="{{ name }}" id="{{ prefix }}-{{ value }}" value="{{ value }}"
+                 {%- if chosen == value %} checked{% endif %}>
+          <label class="wn-segment__label" for="{{ prefix }}-{{ value }}">
+            <span class="wn-segment__title">{{ icon('check', size='sm') }}{{ label }}</span>
+            <span class="wn-segment__desc">{{ description }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endmacro %}
+
+{# Interest chips: checkboxes named interest_ids with ids "interest-<id>". The count element is updated by forms.js. #}
+{% macro interest_chips(interests, selected_ids, legend, help=none, name="interest_ids", group_id="interest-chips") %}
+  <fieldset class="wn-chipset"{% if help %} aria-describedby="{{ group_id }}-help"{% endif %}>
+    <legend class="form-label d-flex justify-content-between align-items-baseline gap-2 w-100">
+      <span>{{ legend }}</span>
+      <span class="fw-normal text-muted small" data-selected-count="{{ group_id }}" aria-live="polite">{{ selected_ids|length }} selected</span>
+    </legend>
+    {% if help %}<p class="form-text mt-0 mb-2" id="{{ group_id }}-help">{{ help }}</p>{% endif %}
+    <div class="wn-chips" id="{{ group_id }}">
+      {% for interest in interests %}
+        <div class="wn-chip">
+          <input type="checkbox" class="wn-chip__input" name="{{ name }}" id="interest-{{ interest.id }}" value="{{ interest.id }}"
+                 {%- if interest.id|string in selected_ids %} checked{% endif %}>
+          <label class="wn-chip__label" for="interest-{{ interest.id }}">{{ icon('check', size='sm') }}{{ interest.name }}</label>
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endmacro %}
+
+{# A read-only tag (an interest on a profile). shared=true marks one the viewer also has: icon plus hidden text. #}
+{% macro tag(text, shared=false) -%}
+  <span class="wn-tag{% if shared %} wn-tag--shared{% endif %}">
+    {%- if shared %}{{ icon('check', size='sm') }}<span class="visually-hidden">Shared interest: </span>{% endif %}{{ text }}</span>
+{%- endmacro %}

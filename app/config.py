@@ -28,6 +28,7 @@ class BaseConfig:
     INSTANT_SEARCH_RADIUS_M = int(os.environ.get("INSTANT_SEARCH_RADIUS_M", "5000"))  # driver to pickup, straight line
     INSTANT_MAX_ATTEMPTS = int(os.environ.get("INSTANT_MAX_ATTEMPTS", "5"))           # drivers tried per search
     INSTANT_SEARCH_WINDOW_MIN = int(os.environ.get("INSTANT_SEARCH_WINDOW_MIN", "10"))
+    INSTANT_STATE_KEEP_MIN = int(os.environ.get("INSTANT_STATE_KEEP_MIN", "180"))  # reload shows a finished ride this long
     INSTANT_RATE_LIMIT_ENABLED = True
     INSTANT_LOCATION_LIMIT = (1, 3)        # location updates: 1 per 3 seconds per user
     INSTANT_REQUEST_LIMIT = (6, 3600)      # "Ride now" requests: 6 per hour per user

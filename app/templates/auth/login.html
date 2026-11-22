@@ -1,36 +1,30 @@
 {% extends "base.html" %}
+{% from "components/forms.html" import field, password_field %}
+{% from "components/notice.html" import form_summary %}
+{% from "components/logo.html" import wordmark %}
 
 {% block title %}Log in · Wnesny{% endblock %}
+{% block flashes %}{% endblock %}{# messages appear inside the form, as its summary #}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7 col-lg-5">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h3 mb-4">Log in</h1>
-        <form method="post" action="{{ url_for('auth.login') }}" novalidate>
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+<div class="wn-auth">
+  <div class="wn-auth__logo wn-brand">{{ wordmark() }}</div>
+  <h1>Log in</h1>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email"
-                   value="{{ form.get('email', '') }}" required autocomplete="email">
-          </div>
+  <form method="post" action="{{ url_for('auth.login') }}" novalidate data-check class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    {{ form_summary() }}
 
-          <div class="mb-4">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password"
-                   required autocomplete="current-password">
-          </div>
+    {{ field('email', 'Email', value=form.get('email', ''), type='email', required=true,
+             attrs={'autocomplete': 'email', 'inputmode': 'email', 'data-required': 'Enter your email address.'}) }}
+    {{ password_field('password', 'Password', 'current-password', attrs={'data-required': 'Enter your password.'}) }}
 
-          <button type="submit" class="btn btn-primary w-100">Log in</button>
-        </form>
-        <p class="text-center mt-3 mb-0 small">
-          Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a>
-        </p>
-      </div>
-    </div>
-  </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Log in</button>
+  </form>
+
+  <p class="wn-auth__switch">New to Wnesny? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

@@ -1,0 +1,31 @@
+{% from "components/icon.html" import icon %}
+{% from "components/choices.html" import tag %}
+{# Person summary: rating, shared interests first, short bio, education, the match badge and its reasons, and
+   (only for the accepted passenger) the driver's car. Instant pages get people as JSON cards, so this macro
+   renders <template> pieces that instant_common.js (personSummary) clones and fills with textContent only. #}
+
+{% macro person_templates() %}
+<template id="tpl-person">
+  <div class="wn-person">
+    {# The car first: it is what the passenger looks for at the pickup. Present only for the accepted passenger. #}
+    <div class="wn-person__car" data-vehicle hidden>
+      <h3 class="h6 mb-1">Your driver's car</h3>
+      <dl class="wn-facts mb-0" data-vehicle-facts></dl>
+      <p class="text-muted mb-0" data-vehicle-empty hidden>Car details not added</p>
+    </div>
+    <div class="wn-person__match" data-match hidden>
+      <ul class="wn-person__reasons" data-reasons></ul>
+    </div>
+    <p class="wn-person__rating" data-rating></p>
+    <div data-interests hidden>
+      <ul class="wn-tags" data-tags></ul>
+    </div>
+    <p class="wn-person__bio" data-bio hidden></p>
+    <p class="small text-muted mb-0" data-education hidden></p>
+  </div>
+</template>
+<template id="tpl-tag">{{ tag('') }}</template>
+<template id="tpl-tag-shared">{{ tag('', shared=true) }}</template>
+<template id="tpl-star-on"><span class="wn-star">{{ icon('star-filled') }}</span></template>
+<template id="tpl-star-off"><span class="wn-icon--off">{{ icon('star') }}</span></template>
+{% endmacro %}

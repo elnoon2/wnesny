@@ -66,7 +66,10 @@
     driver: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("driver", 34) }, options)); },
     picker: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("picker", 24) }, options)); },
   };
-  window.WnesnyMap = { markers: markers };  // reused by the live "Ride now" screen later
+  // Shared with the instant pages (instant_driver.js, instant_passenger.js).
+  window.WnesnyMap = { markers: markers, baseMap: function (el) { return baseMap(el); },
+                       drawRoute: function (map, pts) { return drawRoute(map, pts); },
+                       label: function (text) { return textElement("span", text); }, config: config };
 
   function drawRoute(map, points) {
     // White casing under the teal line keeps it readable on any tile.
@@ -198,6 +201,16 @@
         searchButton.disabled = false;
       }
     }
+
+    // Other scripts can set the point (for example "Use my location"): dispatch "wn:setpoint" on the picker.
+    root.addEventListener("wn:setpoint", function (event) {
+      const d = event.detail || {};
+      if (typeof d.lat !== "number" || typeof d.lng !== "number") return;
+      setPoint(d.lat, d.lng, d.label || null, true);
+      fillTextFromMap(d.lat, d.lng);
+    });
+    root.addEventListener("wn:resize", function () { map.invalidateSize(); });  // after a hidden section is shown
+    root.dataset.pickerReady = "true";
 
     searchButton.addEventListener("click", runSearch);
     search.addEventListener("keydown", function (event) {
