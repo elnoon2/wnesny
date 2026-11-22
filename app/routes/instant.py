@@ -86,6 +86,14 @@ def offline():
     return jsonify(ok=True, ride_id=ride.id, status=ride.status)
 
 
+@bp.route("/driver/state")
+@login_required
+@json_api
+def driver_state():
+    """The current user's open instant ride and accepted passenger (or nulls). No parameters."""
+    return jsonify(instant_service.driver_state(current_user))
+
+
 @bp.route("/incoming")
 @login_required
 @json_api
@@ -122,6 +130,14 @@ def request_now():
                                           data.get("pickup_lng"), data.get("dropoff_text"), data.get("dropoff_lat"),
                                           data.get("dropoff_lng"))
     return jsonify(instant_service.get_instant_status(created.id, current_user)), 201
+
+
+@bp.route("/passenger/state")
+@login_required
+@json_api
+def passenger_state():
+    """The current user's current "Ride now" (or null). No parameters. May advance the dispatch."""
+    return jsonify(request=instant_service.passenger_state(current_user))
 
 
 @bp.route("/requests/<int:request_id>/status")

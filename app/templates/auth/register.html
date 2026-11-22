@@ -1,64 +1,56 @@
 {% extends "base.html" %}
+{% from "components/forms.html" import field, password_field %}
+{% from "components/choices.html" import segmented %}
+{% from "components/notice.html" import form_summary %}
+{% from "components/logo.html" import wordmark %}
 
-{% block title %}Sign up · Wnesny{% endblock %}
+{% block title %}Create an account · Wnesny{% endblock %}
+{% block flashes %}{% endblock %}{# messages appear inside the form, as its summary #}
+
+{% set chat_options = [
+  ('talkative', preferences['talkative'], 'You enjoy chatting on the way.'),
+  ('quiet', preferences['quiet'], 'You prefer a calm ride with little talk.'),
+  ('depends', preferences['depends'], 'Sometimes chatty, sometimes quiet.'),
+] %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7 col-lg-5">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h3 mb-4">Create an account</h1>
-        <form method="post" action="{{ url_for('auth.register') }}" novalidate>
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="wn-auth">
+  <div class="wn-auth__logo wn-brand">{{ wordmark() }}</div>
+  <h1>Create an account</h1>
 
-          <div class="mb-3">
-            <label for="name" class="form-label">Name</label>
-            <input type="text" class="form-control" id="name" name="name" maxlength="120"
-                   value="{{ form.get('name', '') }}" required autocomplete="name">
-          </div>
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate data-check class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ form_summary() }}
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email"
-                   value="{{ form.get('email', '') }}" required autocomplete="email">
-          </div>
+    {{ field('name', 'Name', value=form.get('name', ''), required=true,
+             attrs={'maxlength': '120', 'autocomplete': 'name', 'data-required': 'Enter your name.'}) }}
+    {{ field('email', 'Email', value=form.get('email', ''), type='email', required=true,
+             attrs={'autocomplete': 'email', 'inputmode': 'email', 'data-required': 'Enter your email address.'}) }}
+    {{ password_field('password', 'Password', 'new-password', help='At least 8 characters.',
+                      attrs={'minlength': '8', 'data-required': 'Choose a password with at least 8 characters.'}) }}
 
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password"
-                   minlength="8" required autocomplete="new-password" aria-describedby="passwordHelp">
-            <div id="passwordHelp" class="form-text">At least 8 characters.</div>
-          </div>
-
-          <fieldset class="mb-4">
-            <legend class="form-label fs-6">On a ride, you are…</legend>
-            {% set chosen = form.get('conversation_preference', 'depends') %}
-            {% for value, label in preferences.items() %}
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="conversation_preference"
-                       id="pref-{{ value }}" value="{{ value }}" {% if chosen == value %}checked{% endif %}>
-                <label class="form-check-label" for="pref-{{ value }}">{{ label }}</label>
-              </div>
-            {% endfor %}
-          </fieldset>
-
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="accept_terms" name="accept_terms" value="yes" required
-                   {% if form.get('accept_terms') == 'yes' %}checked{% endif %}>
-            <label class="form-check-label small" for="accept_terms">
-              I am 18 or older and I agree to the
-              <a href="{{ url_for('pages.terms') }}" target="_blank" rel="noopener">Terms</a> and
-              <a href="{{ url_for('pages.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
-            </label>
-          </div>
-
-          <button type="submit" class="btn btn-primary w-100">Create account</button>
-        </form>
-        <p class="text-center mt-3 mb-0 small">
-          Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
-        </p>
-      </div>
+    <div class="mt-4">
+      {{ segmented('conversation_preference', 'On a ride, you are…', chat_options,
+                   chosen=form.get('conversation_preference', 'depends'),
+                   help='This helps us suggest rides with the right amount of chat.', id_prefix='pref') }}
     </div>
-  </div>
+
+    <div class="form-check mt-4">
+      <input class="form-check-input" type="checkbox" id="accept_terms" name="accept_terms" value="yes" required
+             data-required="Confirm that you are 18 or older and agree to the Terms and Privacy Policy."
+             {% if form.get('accept_terms') == 'yes' %}checked{% endif %}>
+      <label class="form-check-label" for="accept_terms">
+        I am 18 or older and I agree to the
+        <a href="{{ url_for('pages.terms') }}" target="_blank" rel="noopener">Terms</a> and
+        <a href="{{ url_for('pages.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Create account</button>
+  </form>
+
+  <p class="wn-auth__switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

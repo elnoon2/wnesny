@@ -12,8 +12,8 @@
 
   <form method="get" action="{{ url_for('rides.browse') }}" class="wn-panel" aria-label="Find a ride">
     <div class="wn-search">
-      {{ field('origin', 'From', placeholder='For example Sheikh Zayed', required=true, attrs='autocomplete="off"') }}
-      {{ field('destination', 'To', placeholder='For example Badya University', required=true, attrs='autocomplete="off"') }}
+      {{ field('origin', 'From', placeholder='For example Sheikh Zayed', required=true, attrs={'autocomplete': 'off'}) }}
+      {{ field('destination', 'To', placeholder='For example Badya University', required=true, attrs={'autocomplete': 'off'}) }}
       {{ field('date', 'Date', type='date') }}
       {{ field('time', 'Time', type='time') }}
       <div class="wn-search__wide d-flex flex-wrap align-items-center gap-3">
@@ -22,6 +22,11 @@
       </div>
     </div>
   </form>
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-4" id="instant-actions">
+    <p class="mb-0 me-2 fw-bold">Need to go right now?</p>
+    <a href="{{ url_for('instant_pages.ride') }}" class="btn btn-warning">{{ icon('car') }} Ride now</a>
+    <a href="{{ url_for('instant_pages.drive') }}" class="btn btn-outline-primary">{{ icon('steering-wheel') }} Drive now</a>
+  </div>
 </section>
 
 <section aria-labelledby="soon-title">

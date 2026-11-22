@@ -1,61 +1,67 @@
 {% extends "base.html" %}
+{% from "components/forms.html" import field, textarea_field %}
+{% from "components/route.html" import route_strip %}
 {% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker with context %}
 
 {% block title %}Offer a ride · Wnesny{% endblock %}
-
 {% block head %}{{ leaflet_head() }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-10 col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h3 mb-4">Offer a ride</h1>
-        <form method="post" action="{{ url_for('rides.new') }}" novalidate>
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          {{ coordinate_fields('origin', form) }}
-          {{ coordinate_fields('destination', form) }}
+  <div class="col-lg-8">
+    <h1>Offer a ride</h1>
+    <p class="text-muted">Typing the places is enough. Marking them on the map adds the route, distance and time.</p>
 
-          <div class="mb-4">
-            <label for="origin" class="form-label">From</label>
-            <input type="text" class="form-control" id="origin" name="origin" maxlength="255"
-                   value="{{ form.get('origin', '') }}" placeholder="Pickup address or area" required>
-            <details class="mt-2" {% if form.get('origin_lat') %}open{% endif %}>
-              <summary class="small">Mark the start on the map (optional)</summary>
-              {{ picker('origin', 'origin', 'Start point') }}
-            </details>
-          </div>
+    <form method="post" action="{{ url_for('rides.new') }}" novalidate class="mt-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ coordinate_fields('origin', form) }}
+      {{ coordinate_fields('destination', form) }}
 
-          <div class="mb-4">
-            <label for="destination" class="form-label">To</label>
-            <input type="text" class="form-control" id="destination" name="destination" maxlength="255"
-                   value="{{ form.get('destination', '') }}" placeholder="Destination address or area" required>
-            <details class="mt-2" {% if form.get('destination_lat') %}open{% endif %}>
-              <summary class="small">Mark the destination on the map (optional)</summary>
-              {{ picker('destination', 'destination', 'Destination') }}
-            </details>
-          </div>
+      <section class="wn-form-section" aria-labelledby="where-title">
+        <h2 class="h4" id="where-title">Where</h2>
+        {{ field('origin', 'From', value=form.get('origin', ''), required=true,
+                 placeholder='For example Arkan Plaza, Sheikh Zayed', attrs={'maxlength': '255', 'autocomplete': 'off'}) }}
+        <details class="mt-2" {% if form.get('origin_lat') %}open{% endif %}>
+          <summary>Mark the start on the map <span class="text-muted">(optional)</span></summary>
+          {{ picker('origin', 'origin', 'Start point') }}
+        </details>
 
-          <div class="mb-3">
-            <label for="departure_time" class="form-label">Departure date and time</label>
-            <input type="datetime-local" class="form-control" id="departure_time" name="departure_time"
-                   min="{{ min_departure }}" value="{{ form.get('departure_time', '') }}" required>
-          </div>
+        <div class="mt-4">
+          {{ field('destination', 'To', value=form.get('destination', ''), required=true,
+                   placeholder='For example Badya University', attrs={'maxlength': '255', 'autocomplete': 'off'}) }}
+          <details class="mt-2" {% if form.get('destination_lat') %}open{% endif %}>
+            <summary>Mark the destination on the map <span class="text-muted">(optional)</span></summary>
+            {{ picker('destination', 'destination', 'Destination') }}
+          </details>
+        </div>
+      </section>
 
-          <div class="mb-4">
-            <label for="notes" class="form-label">Notes <span class="text-muted small">(optional)</span></label>
-            <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="500"
-                      placeholder="e.g. meeting point, luggage space, music in the car">{{ form.get('notes', '') }}</textarea>
-          </div>
+      <section class="wn-form-section" aria-labelledby="when-title">
+        <h2 class="h4" id="when-title">When</h2>
+        {{ field('departure_time', 'Departure date and time', value=form.get('departure_time', ''), type='datetime-local',
+                 required=true, attrs={'min': '' ~ min_departure ~ ''}) }}
+      </section>
 
-          <p class="small text-muted">When both points are on the map, we draw the route and estimate the distance
-            and time. Typing the addresses is always enough.</p>
-          <button type="submit" class="btn btn-primary w-100">Publish ride</button>
-        </form>
-      </div>
-    </div>
+      <section class="wn-form-section">
+        {{ textarea_field('notes', 'Notes for passengers', value=form.get('notes', ''), maxlength=500,
+                          placeholder='For example: meeting point, luggage space, music in the car') }}
+      </section>
+
+      {# Live preview of the route strip, built by js/ride_preview.js with textContent only. #}
+      <section class="wn-panel mb-4" id="route-preview" aria-labelledby="preview-title" hidden>
+        <h2 class="h6 text-muted mb-2" id="preview-title">How your ride will look</h2>
+        <p class="small mb-2" id="route-preview-date"></p>
+        <div id="route-preview-strip" aria-live="polite"></div>
+      </section>
+      <template id="tpl-route-preview">{{ route_strip('', '', size='lg') }}</template>
+
+      <button type="submit" class="btn btn-primary btn-lg w-100">Publish ride</button>
+    </form>
   </div>
 </div>
 {% endblock %}
 
-{% block scripts %}{{ leaflet_scripts() }}{% endblock %}
+{% block scripts %}
+{{ leaflet_scripts() }}
+<script src="{{ url_for('static', filename='js/ride_preview.js') }}"></script>
+{% endblock %}

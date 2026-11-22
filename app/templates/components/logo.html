@@ -1,0 +1,14 @@
+{# The Wnesny logo: the W route (the letter W drawn as a road from a pickup ring to a drop-off stop) followed by
+   "nesny" in Overpass 800. The mark replaces the letter, so it sits on the baseline at cap height. Colours come
+   from theme tokens (.wn-mark__* in theme.css). The wordmark is one image named "Wnesny" for screen readers. #}
+{% macro brand_mark() -%}
+  <svg class="wn-mark" viewBox="0 2 50 39" aria-hidden="true" focusable="false">
+    <path class="wn-mark__route" d="M6 9 L14.5 37 L25 17 L35.5 37 L44 9"/>
+    <circle class="wn-mark__start" cx="6" cy="9" r="4.6"/>
+    <circle class="wn-mark__end" cx="44" cy="9" r="6.3"/>
+  </svg>
+{%- endmacro %}
+
+{% macro wordmark() -%}
+  <span class="wn-wordmark" role="img" aria-label="Wnesny">{{ brand_mark() }}<span aria-hidden="true">nesny</span></span>
+{%- endmacro %}

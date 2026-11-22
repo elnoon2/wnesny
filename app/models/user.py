@@ -44,6 +44,10 @@ class User(UserMixin, db.Model):
     academic_year: Mapped[int | None] = mapped_column(Integer)
     graduation_year: Mapped[int | None] = mapped_column(Integer)
     education_visibility: Mapped[str] = mapped_column(String(20), default="private")
+    # Optional, for drivers. Shown ONLY to the passenger whose request is accepted (people_service.person_card).
+    vehicle_model: Mapped[str | None] = mapped_column(String(60))
+    vehicle_color: Mapped[str | None] = mapped_column(String(30))
+    vehicle_plate: Mapped[str | None] = mapped_column(String(20))
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set at registration

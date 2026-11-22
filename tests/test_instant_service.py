@@ -281,7 +281,7 @@ def test_request_now_creates_pending_instant_request_and_notifies_driver(app):
     assert request.offer_expires_at == START + timedelta(seconds=30)
     assert (request.pickup_text, request.pickup_lat, request.dropoff_lng) == ("Arkan gate", 30.0, 31.09)
     [notification] = db.session.scalars(select(Notification).where(Notification.user_id == driver.id)).all()
-    assert notification.type == "instant_request" and notification.link == "/requests/incoming"
+    assert notification.type == "instant_request" and notification.link == "/instant/drive"
     assert "Passenger Pat" in notification.text
 
 

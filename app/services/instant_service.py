@@ -14,7 +14,8 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Ride, RideRequest, User
 from app.models.base import local_now
-from app.services import geo_service, matching_service, request_service, ride_service, safety_service, validation
+from app.services import (geo_service, links, matching_service, people_service, request_service, ride_service,
+                          safety_service, validation)
 
 NOT_ONLINE_MESSAGE = "You are not online."
 NO_DRIVERS_MESSAGE = "No drivers are available near you right now."
@@ -36,6 +37,24 @@ def _seconds_left(expires_at) -> int:
     if expires_at is None:
         return 0
     return max(0, int((expires_at - local_now()).total_seconds()))
+
+
+def _age_s(timestamp) -> int | None:
+    if timestamp is None:
+        return None
+    return max(0, int((local_now() - timestamp).total_seconds()))
+
+
+def _points_of(request: RideRequest) -> tuple:
+    pickup = (request.pickup_lat, request.pickup_lng) if request.pickup_lat is not None else None
+    dropoff = (request.dropoff_lat, request.dropoff_lng) if request.dropoff_lat is not None else None
+    return pickup, dropoff
+
+
+def match_for(request: RideRequest, viewer: str) -> dict:
+    """{score, reasons} for this request's passenger and ride, worded for "passenger" or "driver"."""
+    pickup, dropoff = _points_of(request)
+    return matching_service.score_instant_pair(request.passenger, request.ride, pickup, dropoff, viewer=viewer)
 
 
 def _required_point(text, lat, lng, label: str, default_text: str, missing_message: str):
@@ -111,7 +130,9 @@ def list_incoming_instant(driver: User) -> list[dict]:
         RideRequest.offer_expires_at > local_now(),
     ).order_by(RideRequest.offer_expires_at.asc())).all()
     return [{"request_id": r.id, "passenger_name": r.passenger.name, "seconds_left": _seconds_left(r.offer_expires_at),
-             "points": request_service.private_points(r, driver)} for r in requests]
+             "points": request_service.private_points(r, driver),
+             "passenger": people_service.person_card(driver, r.passenger),   # never the vehicle: that is the driver's
+             "match": match_for(r, "driver")} for r in requests]
 
 
 # ---- Passenger side ------------------------------------------------------------------------------
@@ -230,11 +251,14 @@ def get_instant_status(request_id: int, passenger: User) -> dict:
     current = advance_dispatch(request_id, passenger)
     ride = current.ride
     status = {"request_id": current.id, "state": None, "seconds_left": 0, "driver_name": ride.driver.name,
-              "driver_location": None, "ride_id": ride.id}
+              "driver_location": None, "location_age_s": None, "ride_id": ride.id}
     if current.status == "pending":
         left = _seconds_left(current.offer_expires_at)
         status["state"] = "waiting" if left > 0 else "no_driver"
         status["seconds_left"] = left
+        if left > 0:  # the CURRENT offer only; the car stays hidden until the driver accepts
+            status["driver"] = people_service.person_card(passenger, ride.driver)
+            status["match"] = match_for(current, "passenger")
     elif current.status == "rejected" or _driver_went_offline(current):
         status["state"] = "no_driver"
     elif current.status == "accepted":
@@ -244,6 +268,10 @@ def get_instant_status(request_id: int, passenger: User) -> dict:
                 "lat": ride.current_lat, "lng": ride.current_lng,
                 "updated_at": ride.location_updated_at.isoformat() if ride.location_updated_at else None,
             }
+            status["location_age_s"] = _age_s(ride.location_updated_at)  # server-side, so the browser clock never matters
+            status["driver"] = people_service.person_card(
+                passenger, ride.driver, include_vehicle=people_service.vehicle_visible(current, passenger))
+            status["match"] = match_for(current, "passenger")
         else:
             status["state"] = "completed" if ride.status == "completed" else "cancelled"
     else:
@@ -256,3 +284,55 @@ def cancel_instant(request_id: int, passenger: User) -> RideRequest:
     current = _latest_in_chain(_own_instant_request(request_id, passenger))
     return request_service.cancel_request(current.id, passenger)
 
+
+
+# ---- Page state (a reload restores the right screen) ---------------------------------------------
+
+
+def driver_state(driver: User) -> dict:
+    """The driver's open instant ride and its accepted request, or nulls. Points only through private_points()."""
+    ride = open_instant_ride(driver)
+    if ride is None:
+        return {"ride": None, "accepted": None}
+    position = None
+    if ride.current_lat is not None:
+        position = {"lat": ride.current_lat, "lng": ride.current_lng}
+    map_data = ride_service.map_data(ride) or {}
+    state = {"ride": {
+        "id": ride.id, "destination": ride.destination, "position": position,
+        "updated_at": ride.location_updated_at.isoformat() if ride.location_updated_at else None,
+        "fresh": ride_service.is_location_fresh(ride), "route": map_data.get("route"),
+        "destination_point": {"lat": ride.destination_lat, "lng": ride.destination_lng}
+        if ride.destination_lat is not None else None,
+    }, "accepted": None}
+    accepted = db.session.scalar(select(RideRequest).where(
+        RideRequest.ride_id == ride.id, RideRequest.status == "accepted"))
+    if accepted is not None:
+        state["accepted"] = {"request_id": accepted.id, "passenger_name": accepted.passenger.name,
+                             "points": request_service.private_points(accepted, driver),
+                             "chat_url": links.chat(accepted.id),
+                             "passenger": people_service.person_card(driver, accepted.passenger),
+                             "match": match_for(accepted, "driver")}
+    return state
+
+
+def passenger_state(passenger: User) -> dict | None:
+    """The passenger's current "Ride now": {"request_id", "status" (as get_instant_status), "points"}, or None.
+
+    None when there is no instant request, when the passenger withdrew the last one, or when a finished one is
+    old: "no driver" is kept for the search window, completed or cancelled rides for INSTANT_STATE_KEEP_MIN.
+    May advance the dispatch, exactly like the status endpoint.
+    """
+    latest = db.session.scalar(select(RideRequest).where(
+        RideRequest.passenger_id == passenger.id, RideRequest.is_instant.is_(True)).order_by(RideRequest.id.desc()))
+    if latest is None or (latest.status == "cancelled" and latest.offer_expires_at is None):
+        return None
+    status = get_instant_status(latest.id, passenger)
+    current = db.session.get(RideRequest, status["request_id"])
+    age = local_now() - current.created_at
+    if status["state"] == "no_driver" and age > timedelta(minutes=_cfg("INSTANT_SEARCH_WINDOW_MIN")):
+        return None
+    if status["state"] in ("completed", "cancelled") and age > timedelta(minutes=_cfg("INSTANT_STATE_KEEP_MIN")):
+        return None
+    return {"request_id": current.id, "status": status,
+            "points": request_service.private_points(current, passenger)}

@@ -84,7 +84,7 @@ def create_request(ride_id: int, passenger: User,
     if offer_expires_at is not None:
         notification_service.create_notification(
             ride.driver_id, "instant_request", f"{passenger.name} wants a ride now. Answer quickly!",
-            link=links.INCOMING_REQUESTS,
+            link=links.INSTANT_DRIVE,
         )
     else:
         notification_service.create_notification(

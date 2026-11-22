@@ -19,6 +19,7 @@ bp = Blueprint("profile", __name__)
 PROFILE_FIELDS = (
     "name", "bio", "conversation_preference", "education_level", "institution",
     "field_of_study", "academic_year", "graduation_year", "education_visibility",
+    "vehicle_model", "vehicle_color", "vehicle_plate",
 )
 
 
