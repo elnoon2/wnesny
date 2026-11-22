@@ -5,8 +5,7 @@ from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
 from app.routes.auth import is_safe_next_url
-from app.services import profile_service, request_service, review_service
-from app.services.validation import CONVERSATION_PREFERENCE_LABELS, EDUCATION_LEVEL_LABELS
+from app.services import people_service, request_service, review_service
 
 bp = Blueprint("requests", __name__)
 
@@ -44,20 +43,17 @@ def incoming():
     for ride_request in request_service.list_incoming_requests(current_user):
         groups.setdefault(ride_request.ride_id, {"ride": ride_request.ride, "requests": []})["requests"].append(ride_request)
     all_requests = [r for group in groups.values() for r in group["requests"]]
-    show_education = {r.id: profile_service.can_view_education(r.passenger, current_user) for r in all_requests}
-    ratings = {r.passenger_id: review_service.get_rating_summary(r.passenger) for r in all_requests}
+    # Person cards: rating, shared interests first, short bio, education only where allowed (fixed query count).
+    people = people_service.person_cards(current_user, (r.passenger for r in all_requests))
     # Private pickup/drop-off: the page is driver-only, and private_points() checks the viewer again.
     points = {r.id: request_service.private_points(r, current_user) for r in all_requests}
     maps = {r.id: request_service.request_map_data(r, current_user) for r in all_requests}
     return render_template(
         "requests/incoming.html",
         groups=list(groups.values()),
-        show_education=show_education,
-        ratings=ratings,
+        people=people,
         points=points,
         maps=maps,
-        preferences=CONVERSATION_PREFERENCE_LABELS,
-        education_levels=EDUCATION_LEVEL_LABELS,
     )
 
 
@@ -83,8 +79,11 @@ def mine():
     cancellable = {r.id for r in my_requests if request_service.can_cancel(r, current_user)}
     points = {r.id: request_service.private_points(r, current_user) for r in my_requests}
     maps = {r.id: request_service.request_map_data(r, current_user) for r in my_requests}
-    return render_template("requests/mine.html", requests=my_requests, cancellable=cancellable,
-                           points=points, maps=maps)
+    return render_template(
+        "requests/mine.html", requests=my_requests, cancellable=cancellable, points=points, maps=maps,
+        ratings=review_service.get_rating_summaries(r.ride.driver_id for r in my_requests),  # one query
+        to_rate={ride.id for ride in review_service.list_pending_reviews(current_user)},  # the existing rule
+    )
 
 
 @bp.route("/requests/<int:request_id>/cancel", methods=["POST"])

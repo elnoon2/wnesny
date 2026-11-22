@@ -70,7 +70,15 @@ def new():
 @bp.route("/mine")
 @login_required
 def mine():
-    return render_template("rides/mine.html", rides=ride_service.list_driver_rides(current_user))
+    rides = ride_service.list_driver_rides(current_user)
+    return render_template(
+        "rides/mine.html",
+        rides=rides,
+        pending_counts=request_service.pending_counts_by_ride(current_user),  # one query
+        # Instant rides that are open with a fresh driver position (the same rule as Drive now).
+        online_ids={r.id for r in rides if r.mode == "instant" and r.status == "open"
+                    and ride_service.is_location_fresh(r)},
+    )
 
 
 def _match_for(ride, viewer):

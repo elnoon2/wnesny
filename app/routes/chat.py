@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
 from app.models import Message
-from app.services import chat_service
+from app.services import chat_service, links, notification_service, review_service, safety_service
 from app.services.chat_service import ChatNotFound
 
 bp = Blueprint("chat", __name__)
@@ -24,7 +24,12 @@ def message_json(message: Message) -> dict:
 @bp.route("/chats")
 @login_required
 def index():
-    return render_template("chat/list.html", chats=chat_service.list_my_chats(current_user))
+    return render_template(
+        "chat/list.html",
+        chats=chat_service.list_my_chats(current_user),
+        # The user's own unread "new message" notifications, as chat links (one query). Matched exactly.
+        unread_links=notification_service.unread_links(current_user, "new_message"),
+    )
 
 
 @bp.route("/requests/<int:request_id>/chat")
@@ -35,11 +40,16 @@ def detail(request_id: int):
         messages = chat_service.list_messages(request_id, current_user)
     except ChatNotFound:
         abort(404)
+    # The page (never the polling endpoint) marks this user's unread "new message" notifications for THIS chat read.
+    notification_service.mark_read_for_link(current_user, "new_message", links.chat(ride_request.id))
+    other = chat_service.other_participant(ride_request, current_user)
     return render_template(
         "chat/detail.html",
         ride_request=ride_request,
         ride=ride_request.ride,
-        other=chat_service.other_participant(ride_request, current_user),
+        other=other,
+        other_rating=review_service.get_rating_summary(other),
+        can_report=safety_service.can_report(current_user, other),  # the existing rule, for the More menu
         messages=messages,
         is_active=chat_service.is_chat_active(ride_request),
         max_length=chat_service.MESSAGE_MAX_LENGTH,

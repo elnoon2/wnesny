@@ -168,7 +168,7 @@ def test_navbar_shows_login_and_register_when_logged_out(client):
     html = client.get("/").get_data(as_text=True)
 
     assert "Log in" in html
-    assert "Sign up" in html
+    assert "Create an account" in html and "Sign up" not in html
     assert "Log out" not in html
 
 
@@ -178,7 +178,7 @@ def test_navbar_shows_name_profile_and_logout_when_logged_in(logged_in_client):
     assert "Sara Ali" in html
     assert "Profile" in html
     assert "Log out" in html
-    assert "Sign up" not in html
+    assert "Create an account" not in html
 
 
 # CSRF

@@ -118,12 +118,12 @@
         {% if ride.status == 'open' %}
           <div class="d-flex flex-wrap gap-2">
             <form method="post" action="{{ url_for('rides.complete', ride_id=ride.id) }}"
-                  onsubmit="return confirm('Mark this ride as completed?');">
+                  data-confirm="Mark this ride as completed?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-primary">{{ icon('circle-check') }} Mark as completed</button>
             </form>
             <form method="post" action="{{ url_for('rides.cancel', ride_id=ride.id) }}"
-                  onsubmit="return confirm('Cancel this ride? This cannot be undone.');">
+                  data-confirm="Cancel this ride? This cannot be undone.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-outline-danger">{{ icon('ban') }} Cancel ride</button>
             </form>
@@ -142,7 +142,7 @@
             <span>Your request:</span> {{ status_badge(requests.my_request.status) }}
             {% if can_cancel_my_request %}
               <form method="post" action="{{ url_for('requests.cancel', request_id=requests.my_request.id) }}"
-                    onsubmit="return confirm('Cancel your request for this ride?');" class="ms-auto">
+                    data-confirm="Cancel your request for this ride?" class="ms-auto">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="next" value="{{ url_for('rides.detail', ride_id=ride.id) }}">
                 <button type="submit" class="btn btn-outline-danger btn-sm">Cancel request</button>

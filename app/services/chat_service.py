@@ -6,7 +6,8 @@ A conversation is the accepted RideRequest itself (no separate table). See CLAUD
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import case, exists, func, or_, select
+from sqlalchemy.orm import contains_eager, selectinload
 
 from app.exceptions import BusinessRuleError
 from app.extensions import db
@@ -44,8 +45,11 @@ def chat_exists(request: RideRequest) -> bool:
 def is_chat_active(request: RideRequest) -> bool:
     """New messages are allowed only while the request is accepted, its ride is still open, and neither person
     has blocked the other (history stays readable; the page just says the conversation is closed)."""
-    return (request.status == "accepted" and request.ride.status == "open"
-            and not safety_service.is_blocked_between(request.passenger_id, request.ride.driver_id))
+    return _is_active(request, safety_service.is_blocked_between(request.passenger_id, request.ride.driver_id))
+
+
+def _is_active(request: RideRequest, blocked: bool) -> bool:
+    return request.status == "accepted" and request.ride.status == "open" and not blocked
 
 
 def other_participant(request: RideRequest, user: User) -> User:
@@ -118,21 +122,24 @@ def list_my_chats(user: User) -> list[ChatSummary]:
         .group_by(Message.ride_request_id)
         .subquery()
     )
+    other_id = case((RideRequest.passenger_id == user.id, Ride.driver_id), else_=RideRequest.passenger_id)
     rows = db.session.execute(
-        select(RideRequest, last.c.last_id)
+        # The block flag uses the one definition (blocked_between_clause), so is_active needs no query per row.
+        select(RideRequest, last.c.last_id, safety_service.blocked_between_clause(user.id, other_id).label("blocked"))
         .join(Ride, RideRequest.ride_id == Ride.id)
         .outerjoin(last, last.c.request_id == RideRequest.id)
         .where(
             or_(RideRequest.passenger_id == user.id, Ride.driver_id == user.id),
             or_(RideRequest.status == "accepted", last.c.last_id.is_not(None)),
         )
+        .options(contains_eager(RideRequest.ride).selectinload(Ride.driver), selectinload(RideRequest.passenger))
     ).all()
 
     last_messages = {
         m.id: m for m in db.session.scalars(select(Message).where(Message.id.in_([r.last_id for r in rows if r.last_id])))
     }
     chats = []
-    for request, last_id in rows:
+    for request, last_id, blocked in rows:
         message = last_messages.get(last_id)
         ride = request.ride
         chats.append(ChatSummary(
@@ -141,7 +148,7 @@ def list_my_chats(user: User) -> list[ChatSummary]:
             route=f"{ride.origin} → {ride.destination}",
             last_message=message,
             last_activity=message.created_at if message else request.created_at,
-            is_active=is_chat_active(request),
+            is_active=_is_active(request, bool(blocked)),
         ))
     chats.sort(key=lambda c: (c.last_activity, c.request.id), reverse=True)
     return chats

@@ -68,7 +68,7 @@ def test_block_asks_for_confirmation_and_blocks(app, client_for):
     db.session.commit()
     c = client_for(me)
 
-    assert "return confirm(" in html(c.get(f"/users/{other.id}"))
+    assert 'data-confirm="Block Omar?' in html(c.get(f"/users/{other.id}"))  # last batch: data-confirm
     response = post(c, f"/users/{other.id}/block", follow_redirects=True)
 
     assert "You blocked Omar." in html(response)

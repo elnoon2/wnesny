@@ -29,9 +29,10 @@ def body_of(page: str) -> str:
 # --- Bug 1: chat bubble whitespace -------------------------------------------------------------
 
 def test_chat_pre_wrap_is_on_the_text_element_only():
-    css = (TEMPLATES / "chat" / "detail.html").read_text(encoding="utf-8")
-    bubble = re.search(r"\.chat-bubble\s*\{([^}]*)\}", css).group(1)
-    text = re.search(r"\.chat-text\s*\{([^}]*)\}", css).group(1)
+    # Batch 3: the chat styles moved to theme.css; the bubble is .wn-msg, the text element .wn-msg__text.
+    css = (TEMPLATES.parent / "static" / "css" / "theme.css").read_text(encoding="utf-8")
+    bubble = re.search(r"\.wn-msg\s*\{([^}]*)\}", css).group(1)
+    text = re.search(r"\.wn-msg__text\s*\{([^}]*)\}", css).group(1)
     assert "pre-wrap" not in bubble
     assert "pre-wrap" in text
 
@@ -42,7 +43,7 @@ def test_chat_page_keeps_the_message_body_in_chat_text(app, client_for):
     make_message(req, passenger, body="line one\nline two")
     db.session.commit()
     page = html(client_for(driver).get(f"/requests/{req.id}/chat"))
-    assert '<div class="chat-text">line one\nline two</div>' in page
+    assert '<div class="wn-msg__text">line one\nline two</div>' in page  # batch 3 class name
 
 
 # --- Bug 2: the accepted passenger sees their own status ----------------------------------------
@@ -72,7 +73,7 @@ def test_public_profile_shows_the_name_once(app, client_for):
     page = body_of(html(client_for(viewer).get(f"/users/{person.id}")))
     # The name is shown once as text; the block button's confirm() dialog also names the person.
     assert page.count(">Laila Hassan<") == 1
-    assert page.count("Laila Hassan") == 2 and 'confirm("Block Laila Hassan?' in page
+    assert page.count("Laila Hassan") == 2 and 'data-confirm="Block Laila Hassan?' in page  # last batch: data-confirm
 
 
 # --- The visible safety note ----------------------------------------------------------------------

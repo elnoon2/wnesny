@@ -1,43 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Report {{ person.name }} · Wnesny{% endblock %}
-{% block content %}
-<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
-  <a href="{{ url_for('users.profile', user_id=person.id) }}" class="small">← Back to {{ person.name }}'s profile</a>
-  <div class="card shadow-sm mt-2"><div class="card-body p-4">
-    <h1 class="h4 mb-2">Report {{ person.name }}</h1>
-    <p class="small text-muted">Reports are reviewed by people. {{ person.name }} will not be told, and a report does
-      not change anyone's rating. In an emergency, contact your local emergency services.</p>
+{% from "components/forms.html" import textarea_field %}
+{% from "components/choices.html" import radio_list %}
+{% from "components/notice.html" import form_summary %}
 
-    <form method="post" action="{{ url_for('safety.report', user_id=person.id) }}" novalidate>
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="mb-3">
-        <label for="reason" class="form-label">Reason</label>
-        <select class="form-select" id="reason" name="reason" required>
-          <option value="">Choose a reason…</option>
-          {% for key, label in reasons.items() %}
-            <option value="{{ key }}" {% if form.get('reason') == key %}selected{% endif %}>{{ label }}</option>
+{% block title %}Report {{ person.name }} · Wnesny{% endblock %}
+{% block flashes %}{% endblock %}{# messages appear inside the form, as its summary #}
+
+{% block content %}
+<div class="wn-column">
+  <p class="small mb-2"><a href="{{ url_for('users.profile', user_id=person.id) }}">Back to {{ person.name }}'s profile</a></p>
+  <h1 class="mb-3">Report {{ person.name }}</h1>
+  <p class="wn-explain" id="report-explain">Reports are reviewed by people. The person you report is not told.</p>
+  <p class="text-muted small">A report does not change anyone's rating. In an emergency, contact your local emergency
+    services.</p>
+
+  <form method="post" action="{{ url_for('safety.report', user_id=person.id) }}" novalidate data-check class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ form_summary() }}
+    {{ radio_list('reason', 'Why are you reporting ' ~ person.name ~ '?', reasons.items()|list, chosen=form.get('reason'),
+                  required_message='Choose a reason for the report.') }}
+
+    {% if rides %}
+      {# The rides you shared: the same ride_id values as before; leaving it empty is allowed. #}
+      <fieldset class="wn-radios wn-field" id="ride_id-group">
+        <legend class="form-label">Which ride? <span class="fw-normal text-muted small">(optional)</span></legend>
+        <div class="wn-radios__list">
+          <div class="wn-radio">
+            <input type="radio" class="wn-radio__input" name="ride_id" id="ride_id-none" value=""
+                   {%- if not form.get('ride_id') %} checked{% endif %}>
+            <label class="wn-radio__label" for="ride_id-none">Not about one ride</label>
+          </div>
+          {% for ride in rides %}
+            <div class="wn-radio">
+              <input type="radio" class="wn-radio__input" name="ride_id" id="ride_id-{{ ride.id }}" value="{{ ride.id }}"
+                     {%- if form.get('ride_id') == ride.id|string %} checked{% endif %}>
+              <label class="wn-radio__label" for="ride_id-{{ ride.id }}">{{ ride.origin }} to {{ ride.destination }}, {{ ride.departure_time|datetime('%a %d %b %Y, %H:%M') }}</label>
+            </div>
           {% endfor %}
-        </select>
-      </div>
-      {% if rides %}
-        <div class="mb-3">
-          <label for="ride_id" class="form-label">Which ride? <span class="text-muted small">(optional)</span></label>
-          <select class="form-select" id="ride_id" name="ride_id">
-            <option value="">—</option>
-            {% for ride in rides %}
-              <option value="{{ ride.id }}" {% if form.get('ride_id') == ride.id|string %}selected{% endif %}>
-                {{ ride.origin }} → {{ ride.destination }} ({{ ride.departure_time|datetime }})
-              </option>
-            {% endfor %}
-          </select>
         </div>
-      {% endif %}
-      <div class="mb-3">
-        <label for="details" class="form-label">What happened? <span class="text-muted small">(optional)</span></label>
-        <textarea class="form-control" id="details" name="details" rows="4" maxlength="{{ max_length }}">{{ form.get('details', '') }}</textarea>
-      </div>
-      <button type="submit" class="btn btn-danger w-100">Send report</button>
-    </form>
-  </div></div>
-</div></div>
+      </fieldset>
+    {% endif %}
+
+    {{ textarea_field('details', 'What happened?', value=form.get('details', ''), rows=4, maxlength=max_length,
+                      count_from=max_length - 50) }}
+    <button type="submit" class="btn btn-danger btn-lg w-100">Send report</button>
+  </form>
+</div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

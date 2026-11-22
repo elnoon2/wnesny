@@ -71,3 +71,27 @@ def mark_all_read(user: User) -> int:
 def open_notification(notification_id: int, acting_user: User) -> str | None:
     """Mark the notification read and return its link (the route decides whether it is safe to follow)."""
     return mark_read(notification_id, acting_user).link
+
+
+def unread_links(user: User, type: str) -> set[str]:
+    """The links of the user's OWN unread notifications of this type, in ONE query (the chats list uses it)."""
+    return set(db.session.scalars(
+        select(Notification.link).where(
+            Notification.user_id == user.id, Notification.type == type,
+            Notification.is_read.is_(False), Notification.link.is_not(None),
+        )
+    ))
+
+
+def mark_read_for_link(user: User, type: str, link: str) -> int:
+    """Mark the user's OWN unread notifications of this type whose link is exactly `link` as read, and commit.
+
+    Opening a chat page uses it for "new_message", so the unread label and the bell stay honest."""
+    result = db.session.execute(
+        update(Notification)
+        .where(Notification.user_id == user.id, Notification.type == type,
+               Notification.link == link, Notification.is_read.is_(False))
+        .values(is_read=True)
+    )
+    db.session.commit()
+    return result.rowcount

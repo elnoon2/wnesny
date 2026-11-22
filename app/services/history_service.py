@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 from app.extensions import db
 from app.models import Review, Ride, RideRequest, User
 from app.models.base import local_now
-from app.services import chat_service, notification_service, review_service, ride_service
+from app.services import chat_service, instant_service, notification_service, review_service, ride_service
 
 
 @dataclass
@@ -17,6 +17,7 @@ class RideEntry:
     other_person: User | None  # the accepted passenger (for a driver) or the driver (for a passenger)
     status: str
     reviewed: bool = False
+    given_rating: int | None = None  # the stars THIS user gave on this ride (their own review only)
 
 
 def _rides_taken_part_in(user: User, *conditions):
@@ -46,13 +47,15 @@ def list_ride_history(user: User) -> list[RideEntry]:
         Ride.departure_time.desc(), Ride.id.desc()
     )
     rides = list(db.session.scalars(query))
-    reviewed_ids = set(db.session.scalars(
-        select(Review.ride_id).where(Review.reviewer_id == user.id, Review.ride_id.in_([r.id for r in rides]))
-    ))
+    given = dict(db.session.execute(
+        select(Review.ride_id, Review.rating).where(Review.reviewer_id == user.id,
+                                                    Review.ride_id.in_([r.id for r in rides]))
+    ).all())
     entries = []
     for ride in rides:
         entry = _entry(ride, user)
-        entry.reviewed = ride.id in reviewed_ids
+        entry.reviewed = ride.id in given
+        entry.given_rating = given.get(ride.id)
         entries.append(entry)
     return entries
 
@@ -79,4 +82,7 @@ def get_dashboard(user: User) -> dict:
         "active_chats": [chat for chat in chat_service.list_my_chats(user) if chat.is_active],
         "pending_reviews": review_service.list_pending_reviews(user),
         "rating": review_service.get_rating_summary(user),
+        # Read-only lookups: the dashboard never writes and never advances the instant dispatch.
+        "live_ride": instant_service.open_instant_ride(user),
+        "instant_request": instant_service.active_instant_request(user),
     }

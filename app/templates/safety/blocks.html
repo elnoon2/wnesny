@@ -1,26 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Blocked users · Wnesny{% endblock %}
-{% block content %}
-<h1 class="h3 mb-2">Blocked users</h1>
-<p class="text-muted small">You and the people below don't see each other's rides, can't send each other requests,
-  and any chat between you is closed. They are not told that you blocked them.</p>
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import post_button %}
 
-{% if blocks %}
-  <ul class="list-group shadow-sm">
-    {% for block in blocks %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <div>
-          <a href="{{ url_for('users.profile', user_id=block.blocked.id) }}">{{ block.blocked.name }}</a>
-          <div class="small text-muted">Blocked {{ block.created_at|datetime }}</div>
-        </div>
-        <form method="post" action="{{ url_for('safety.unblock', user_id=block.blocked.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-outline-secondary btn-sm">Unblock</button>
-        </form>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <div class="text-center text-muted py-5"><p class="lead mb-0">You haven't blocked anyone.</p></div>
-{% endif %}
+{% block title %}Blocked users · Wnesny{% endblock %}
+
+{% block content %}
+<div class="wn-column wn-column--wide">
+  <h1 class="mb-2">Blocked users</h1>
+  {% if blocks %}
+    <p class="text-muted">You and the people below don't see each other's rides, can't send each other requests, and any
+      chat between you is closed. They are not told that you blocked them.</p>
+    <ul class="wn-rows mt-4">
+      {% for block in blocks %}
+        <li class="wn-row wn-row--wide-actions" id="block-{{ block.blocked.id }}">
+          <div>
+            <a href="{{ url_for('users.profile', user_id=block.blocked.id) }}" class="fw-bold">{{ block.blocked.name }}</a>
+            <p class="small text-muted mb-0">Blocked {{ block.created_at|datetime('%a %d %b %Y') }}</p>
+          </div>
+          <div class="wn-row__actions">
+            {# Unblock had no confirmation before, and still has none. #}
+            {{ post_button(url_for('safety.unblock', user_id=block.blocked.id), 'Unblock') }}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("You haven't blocked anyone.",
+                   "If someone makes you uncomfortable, you can block them from their profile. They won't be told.",
+                   glyph='user-off') }}
+  {% endif %}
+</div>
 {% endblock %}

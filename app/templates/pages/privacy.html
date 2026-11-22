@@ -1,28 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Privacy Policy · Wnesny{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-8">
-  <h1 class="h3 mb-3">Privacy Policy</h1>
+<article class="wn-prose">
+  <h1>Privacy Policy</h1>
   {% include "pages/_draft.html" %}
 
-  <h2 class="h5 mt-4">What we store</h2>
+  {# Long enough to need a short contents list. #}
+  <nav class="wn-toc" aria-labelledby="toc-heading">
+    <h2 class="wn-toc__title" id="toc-heading">On this page</h2>
+    <ul>
+      <li><a href="#what-we-store">What we store</a></li>
+      <li><a href="#who-can-see">Who can see what</a></li>
+      <li><a href="#location">Location and Ride now</a></li>
+      <li><a href="#maps">Maps</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="what-we-store">What we store</h2>
   <ul>
     <li><strong>Account and profile:</strong> name, email, a hashed password (never the password itself), bio,
       conversation preference and the date you accepted the terms.</li>
     <li><strong>Interests</strong> you choose.</li>
     <li><strong>Optional education</strong> (level, institution, field, year) and who may see it.</li>
+    <li><strong>Optional car details</strong> (model, colour and plate number), only if you are a driver and add them
+      to your profile.</li>
     <li><strong>Rides</strong> you offer: addresses, optional map points, the route, time and notes.</li>
     <li><strong>Requests</strong>, including optional pickup and drop-off points.</li>
     <li><strong>Chat messages</strong>, <strong>notifications</strong> and <strong>reviews</strong>.</li>
     <li><strong>Reports and blocks</strong> you make.</li>
   </ul>
 
-  <h2 class="h5 mt-4">Who can see what</h2>
+  <h2 id="who-can-see">Who can see what</h2>
   <ul>
     <li>Your name, bio, interests, conversation preference, reviews and the rides you offer are visible to other
       users. Your email is never shown.</li>
     <li>Your education is shown only as you choose: to everyone, only to people you share an accepted ride with, or
       to nobody.</li>
+    <li><strong>Car details</strong> are shown only to the passenger whose request on that ride is accepted. They are
+      never shown on your public profile, in search results or to other passengers.</li>
     <li><strong>Pickup and drop-off points</strong> on a request are visible <strong>only to the ride's driver and
       to you</strong>.</li>
     <li>A chat can be read only by the driver and the accepted passenger.</li>
@@ -30,12 +46,23 @@
       and the reported person is not told who reported them.</li>
   </ul>
 
-  <h2 class="h5 mt-4">Maps</h2>
+  <h2 id="location">Location and Ride now</h2>
+  <ul>
+    <li>When you offer a ride with <strong>Drive now</strong>, your live position is stored and updated while you are
+      online. It is shared with the matched passenger only while the ride is active, and never shown publicly.</li>
+    <li>A <strong>Ride now</strong> request uses the pickup and drop-off points you choose, to find a driver near you.
+      Those points follow the same rule as above: only the driver and you can see them.</li>
+    <li>Your browser asks for your permission before it shares your location. You can refuse and set your position on
+      the map instead.</li>
+    <li>Scheduled rides do not use your live location.</li>
+  </ul>
+
+  <h2 id="maps">Maps</h2>
   <p>When you search for a place or a route, the request goes <strong>through our server</strong> to the configured
     map services (by default OpenStreetMap's Nominatim and the OSRM routing service). Map images are loaded from the
-    configured tile server. We do not track your live location.</p>
+    configured tile server.</p>
 
-  <h2 class="h5 mt-4">Contact</h2>
+  <h2 id="contact">Contact</h2>
   <p>Questions about your data: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
-</div></div>
+</article>
 {% endblock %}

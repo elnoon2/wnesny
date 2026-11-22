@@ -16,7 +16,7 @@ from app.services import demo_service, evaluation_view
 from app.services.matching_service import MatchConfig
 from tests.factories import make_user
 
-NOTE = ("Results come from synthetic data. They are supporting evidence only and do not replace testing with real users. "
+NOTE = ("Results come from synthetic data. They support the design but do not replace testing with real users. "
         "The match score is a recommendation score, not a safety or trust rating.")
 
 

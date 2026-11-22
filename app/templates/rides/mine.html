@@ -1,24 +1,71 @@
 {% extends "base.html" %}
-{% from "rides/_macros.html" import ride_card %}
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import section_heading, ride_route, post_button %}
 
 {% block title %}My rides · Wnesny{% endblock %}
 
+{# One row per ride: the route, its status (Online/Offline for a live instant ride), pending requests and the
+   driver's actions. Cancel and Complete keep the ride page's routes, conditions and confirmations. #}
+{% macro ride_row(ride, quiet=false) %}
+  {% set pending = pending_counts.get(ride.id, 0) %}
+  {% set instant = ride.mode == 'instant' %}
+  <li class="wn-row{% if quiet %} wn-row--quiet{% endif %}" id="my-ride-{{ ride.id }}">
+    {{ ride_route(ride) }}
+    <div class="wn-row__side">
+      {% if instant and ride.status == 'open' %}
+        {{ status_badge('online' if ride.id in online_ids else 'offline') }}
+        <a href="{{ url_for('instant_pages.drive') }}">Open Drive now</a>
+      {% else %}
+        {{ status_badge(ride.status) }}
+      {% endif %}
+      {% if pending %}
+        <a href="{{ url_for('requests.incoming') }}#ride-{{ ride.id }}" data-pending-link>
+          {{ pending }} pending request{{ '' if pending == 1 else 's' }}</a>
+      {% elif not quiet %}
+        <span class="text-muted small">No pending requests</span>
+      {% endif %}
+    </div>
+    {% if ride.status == 'open' %}
+      <div class="wn-row__actions">
+        {{ post_button(url_for('rides.complete', ride_id=ride.id), 'Mark as completed',
+                       confirm='Mark this ride as completed?') }}
+        {{ post_button(url_for('rides.cancel', ride_id=ride.id), 'Cancel ride',
+                       confirm='Cancel this ride? This cannot be undone.', style='btn-outline-danger') }}
+      </div>
+    {% endif %}
+  </li>
+{% endmacro %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">My rides</h1>
-  <a href="{{ url_for('rides.new') }}" class="btn btn-primary btn-sm">Offer a ride</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="mb-0">My rides</h1>
+  <a href="{{ url_for('rides.new') }}" class="btn btn-primary">Offer a ride</a>
 </div>
 
+{# Display order only: upcoming soonest first, past most recent first. #}
+{% set upcoming = rides|selectattr('status', 'equalto', 'open')|sort(attribute='departure_time')|list %}
+{% set past = rides|rejectattr('status', 'equalto', 'open')|sort(attribute='departure_time', reverse=true)|list %}
+
 {% if rides %}
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-    {% for ride in rides %}
-      <div class="col">{{ ride_card(ride, show_status=true, show_driver=false) }}</div>
-    {% endfor %}
-  </div>
+  <section aria-labelledby="upcoming-heading" id="upcoming">
+    {{ section_heading('Upcoming', upcoming|length, 'rides', id='upcoming-heading') }}
+    {% if upcoming %}
+      <ul class="wn-rows">{% for ride in upcoming %}{{ ride_row(ride) }}{% endfor %}</ul>
+    {% else %}
+      <p class="text-muted">No upcoming rides. <a href="{{ url_for('rides.new') }}">Offer a ride</a> when you next travel.</p>
+    {% endif %}
+  </section>
+  {% if past %}
+    <section aria-labelledby="past-heading" id="past">
+      {{ section_heading('Past', past|length, 'rides', id='past-heading') }}
+      <ul class="wn-rows">{% for ride in past %}{{ ride_row(ride, quiet=true) }}{% endfor %}</ul>
+    </section>
+  {% endif %}
 {% else %}
-  <div class="text-center text-muted py-5">
-    <p class="lead mb-1">You haven't offered any rides yet.</p>
-    <p class="mb-0"><a href="{{ url_for('rides.new') }}">Offer your first ride</a>.</p>
-  </div>
+  {{ empty_state("You haven't offered any rides yet.",
+                 "Offer a ride and passengers going your way can ask to join.",
+                 url_for('rides.new'), 'Offer a ride', glyph='route') }}
 {% endif %}
 {% endblock %}

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from "components/icon.html" import icon %}
-{% from "rides/_macros.html" import status_badge %}
-{% from "_people.html" import public_profile %}
+{% from "components/badges.html" import status_badge, instant_badge %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import ride_route, post_button, interest_tags %}
+{% from "_people.html" import rating_stars %}
 {% from "_map.html" import leaflet_head, leaflet_scripts, route_map with context %}
 {% set needs_map = maps.values()|select|list %}
 {% block head %}{% if needs_map %}{{ leaflet_head() }}{% endif %}{% endblock %}
@@ -10,77 +12,77 @@
 {% block title %}Requests · Wnesny{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-3">Requests on my rides</h1>
+<h1 class="mb-4">Requests on my rides</h1>
 
 {% if groups %}
   {% for group in groups %}
     {% set ride = group.ride %}
-    <section class="card shadow-sm mb-4" id="ride-{{ ride.id }}">
-      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-          <a href="{{ url_for('rides.detail', ride_id=ride.id) }}" class="fw-semibold text-decoration-none">
-            {{ ride.origin }} → {{ ride.destination }}
-          </a>
-          <span class="text-muted small ms-2">{{ ride.departure_time|datetime }}</span>
-        </div>
+    {# One group per ride, the route strip as its heading. Requests come pending first (request_service order). #}
+    <section class="wn-group" id="ride-{{ ride.id }}" aria-labelledby="ride-{{ ride.id }}-heading">
+      <div class="wn-group__head">
+        <h2 class="visually-hidden" id="ride-{{ ride.id }}-heading">Requests for the ride from {{ ride.origin }} to {{ ride.destination }}, {{ ride.departure_time|datetime('%a %d %b') }}</h2>
+        {{ ride_route(ride) }}
         {{ status_badge(ride.status) }}
       </div>
-      <ul class="list-group list-group-flush">
+      <ul class="wn-rows">
         {% for req in group.requests %}
-          <li class="list-group-item py-3">
-            <div class="row g-3">
-              <div class="col-md-8">
-                {{ public_profile(req.passenger, show_education[req.id], preferences, education_levels, 'h3',
-                                  rating=ratings[req.passenger_id], link=true) }}
-                {% if points[req.id] %}
-                  <div class="small mt-2 w-100" data-private-points>
-                    {% if points[req.id].pickup %}<div>{{ icon('map-pin', size='sm') }} Pickup: {{ points[req.id].pickup.label }}</div>{% endif %}
-                    {% if points[req.id].dropoff %}<div>{{ icon('flag', size='sm') }} Drop-off: {{ points[req.id].dropoff.label }}</div>{% endif %}
-                  </div>
-                {% endif %}
-                {% if maps[req.id] %}
-                  <button class="btn btn-outline-secondary btn-sm mt-2" type="button" data-bs-toggle="collapse"
+          {% set card = people[req.passenger_id] %}
+          <li class="wn-row" id="request-{{ req.id }}">
+            <div class="wn-row__person">
+              <h3 class="wn-row__name"><a href="{{ card.profile_url }}">{{ card.name }}</a></h3>
+              <p>{{ rating_stars(card.rating) }}</p>
+              {{ interest_tags(card.shared_interests, card.other_interests) }}
+              {% if card.bio %}<p class="wn-person__bio">{{ card.bio }}</p>{% endif %}
+              {% if card.education %}
+                <p class="small text-muted" data-education>{{ [card.education.level, card.education.institution, card.education.field_of_study]|select|join(', ') }}</p>
+              {% endif %}
+              {# Pickup and drop-off only through private_points() (the ride's driver and this passenger). #}
+              {% if points[req.id] %}
+                <div class="wn-row__private" data-private-points>
+                  {% if points[req.id].pickup %}<div>{{ icon('map-pin', size='sm') }}<span>Pickup: {{ points[req.id].pickup.label }}</span></div>{% endif %}
+                  {% if points[req.id].dropoff %}<div>{{ icon('flag', size='sm') }}<span>Drop-off: {{ points[req.id].dropoff.label }}</span></div>{% endif %}
+                </div>
+              {% endif %}
+              {% if maps[req.id] %}
+                <div>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
                           data-bs-target="#req-map-{{ req.id }}" aria-expanded="false" aria-controls="req-map-{{ req.id }}">
                     View on map
                   </button>
-                  <div class="collapse mt-2 w-100" id="req-map-{{ req.id }}">
-                    {{ route_map('req-map-canvas-' ~ req.id, maps[req.id], 240) }}
-                  </div>
-                {% endif %}
-              </div>
-              <div class="col-md-4 d-flex flex-column align-items-md-end gap-2">
-                <div>{{ status_badge(req.status) }}</div>
-                <div class="text-muted small">Sent {{ req.created_at|datetime }}</div>
-                {% if req.status == 'accepted' %}
-                  <a href="{{ url_for('chat.detail', request_id=req.id) }}" class="btn btn-primary btn-sm">Open chat</a>
-                {% endif %}
-                {% if req.status == 'pending' %}
-                  <div class="d-flex gap-2">
-                    <form method="post" action="{{ url_for('requests.accept', request_id=req.id) }}"
-                          {# tojson escapes quotes and <>&, so a user-chosen name cannot break out of the JS string. #}
-                          onsubmit='return confirm({{ ("Accept " ~ req.passenger.name ~ "? All other pending requests for this ride will be declined.")|tojson }});'>
-                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      <button type="submit" class="btn btn-success btn-sm">Accept</button>
-                    </form>
-                    <form method="post" action="{{ url_for('requests.reject', request_id=req.id) }}"
-                          onsubmit="return confirm('Decline this request?');">
-                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      <button type="submit" class="btn btn-outline-secondary btn-sm">Reject</button>
-                    </form>
-                  </div>
-                {% endif %}
-              </div>
+                </div>
+                <div class="collapse w-100" id="req-map-{{ req.id }}">
+                  {{ route_map('req-map-canvas-' ~ req.id, maps[req.id], 240) }}
+                </div>
+              {% endif %}
             </div>
+            <div class="wn-row__side">
+              {{ status_badge(req.status) }}
+              {% if req.is_instant %}
+                {{ instant_badge(live=req.status == 'pending') }}
+                <a href="{{ url_for('instant_pages.drive') }}">Open Drive now</a>
+              {% endif %}
+              <span class="text-muted small">Sent {{ req.created_at|datetime('%a %d %b, %H:%M') }}</span>
+            </div>
+            {% if req.status == 'pending' %}
+              <div class="wn-row__actions">
+                {{ post_button(url_for('requests.accept', request_id=req.id), 'Accept',
+                               confirm='Accept ' ~ card.name ~ '? All other pending requests for this ride will be declined.',
+                               style='btn-primary') }}
+                {{ post_button(url_for('requests.reject', request_id=req.id), 'Reject', confirm='Decline this request?') }}
+              </div>
+            {% elif req.status == 'accepted' %}
+              <div class="wn-row__actions">
+                <a href="{{ url_for('chat.detail', request_id=req.id) }}" class="btn btn-primary btn-sm">Open chat</a>
+              </div>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>
     </section>
   {% endfor %}
 {% else %}
-  <div class="text-center text-muted py-5">
-    <p class="lead mb-1">No requests yet.</p>
-    <p class="mb-0">When passengers ask to join your rides, they will appear here.
-      <a href="{{ url_for('rides.mine') }}">See my rides</a>.</p>
-  </div>
+  {{ empty_state('No requests yet.',
+                 'Requests appear here once someone asks to join one of your rides.',
+                 url_for('rides.mine'), 'See my rides', glyph='inbox') }}
 {% endif %}
 {% endblock %}

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable, Mapping
 
-from sqlalchemy import and_, exists, or_, select
+from sqlalchemy import select
 
 from app.exceptions import BusinessRuleError
 from app.extensions import db
@@ -126,21 +126,21 @@ def can_view_education(owner: User, viewer: User | None) -> bool:
     public: everyone. private: only the owner. matches: the owner, plus anyone who shares
     an accepted ride with them (either as driver or as passenger).
     """
-    if viewer is not None and getattr(viewer, "id", None) == owner.id:
-        return True
-    if owner.education_visibility == "public":
-        return True
-    if owner.education_visibility != "matches" or viewer is None or getattr(viewer, "id", None) is None:
-        return False
-    shared_accepted_ride = exists().where(
-        RideRequest.ride_id == Ride.id,
-        RideRequest.status == "accepted",
-        or_(
-            and_(Ride.driver_id == owner.id, RideRequest.passenger_id == viewer.id),
-            and_(Ride.driver_id == viewer.id, RideRequest.passenger_id == owner.id),
-        ),
-    )
-    return bool(db.session.scalar(select(shared_accepted_ride)))
+    return owner.id in education_visible_ids([owner], viewer)
+
+
+def education_visible_ids(owners, viewer: User | None) -> set[int]:
+    """The ids of `owners` whose education `viewer` may see (the rule of can_view_education), in at most ONE query."""
+    viewer_id = getattr(viewer, "id", None)
+    visible = {o.id for o in owners if o.id == viewer_id or o.education_visibility == "public"}
+    matches = {o.id for o in owners if o.id not in visible and o.education_visibility == "matches"}
+    if not matches or viewer_id is None:
+        return visible
+    as_driver = select(RideRequest.passenger_id).join(Ride, RideRequest.ride_id == Ride.id).where(
+        RideRequest.status == "accepted", Ride.driver_id == viewer_id, RideRequest.passenger_id.in_(matches))
+    as_passenger = select(Ride.driver_id).join(RideRequest, RideRequest.ride_id == Ride.id).where(
+        RideRequest.status == "accepted", RideRequest.passenger_id == viewer_id, Ride.driver_id.in_(matches))
+    return visible | set(db.session.scalars(as_driver.union(as_passenger)))
 
 
 def get_user(user_id: int) -> User:
