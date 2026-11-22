@@ -1,10 +1,41 @@
 {% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import section_heading %}
 
 {% block title %}Notifications · Wnesny{% endblock %}
 
+{# An icon only where it encodes the type: a request, a chat message, a review or a ride. #}
+{% set TYPE_ICON = {
+  'request_received': ('inbox', 'Request'), 'request_accepted': ('inbox', 'Request'),
+  'request_rejected': ('inbox', 'Request'), 'request_cancelled': ('inbox', 'Request'),
+  'instant_request': ('inbox', 'Request'),
+  'new_message': ('message', 'Chat'),
+  'review_received': ('star', 'Review'),
+  'ride_cancelled': ('route', 'Ride'), 'ride_completed': ('route', 'Ride'),
+} %}
+
+{% macro note_row(n) %}
+  {% set kind = TYPE_ICON.get(n.type) %}
+  <li class="wn-row wn-notif{% if not n.is_read %} wn-notif--unread{% endif %}" id="notification-{{ n.id }}">
+    {# Opening goes through the POST route: it marks the notification read and follows only safe relative links. #}
+    <form method="post" action="{{ url_for('notifications.open', notification_id=n.id) }}" class="wn-notif__form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="wn-notif__btn">
+        <span class="wn-notif__icon">{% if kind %}{{ icon(kind[0], label=kind[1]) }}{% endif %}</span>
+        <span class="wn-notif__body">
+          <span class="wn-notif__text">{% if not n.is_read %}<span class="visually-hidden">Unread: </span>{% endif %}{{ n.text }}</span>
+          <time class="wn-meta" datetime="{{ n.created_at.isoformat() }}">{{ n.created_at|datetime('%H:%M' if n.created_at.date() == today else '%a %d %b, %H:%M') }}</time>
+        </span>
+        {% if not n.is_read %}<span class="wn-unread__dot" aria-hidden="true" data-unread-dot></span>{% endif %}
+      </button>
+    </form>
+  </li>
+{% endmacro %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Notifications</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="mb-0">Notifications</h1>
   {% if unread_notification_count %}
     <form method="post" action="{{ url_for('notifications.read_all') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -14,26 +45,24 @@
 </div>
 
 {% if notifications %}
-  <div class="list-group shadow-sm">
-    {% for n in notifications %}
-      <form method="post" action="{{ url_for('notifications.open', notification_id=n.id) }}" class="m-0">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit"
-                class="list-group-item list-group-item-action text-start w-100 py-3 {{ 'list-group-item-primary' if not n.is_read }}"
-                {% if not n.is_read %}aria-label="Unread: {{ n.text }}"{% endif %}>
-          <div class="d-flex justify-content-between gap-2">
-            <span class="{{ 'fw-semibold' if not n.is_read }}">{{ n.text }}</span>
-            {% if not n.is_read %}<span class="badge text-bg-primary align-self-start">New</span>{% endif %}
-          </div>
-          <div class="small text-muted mt-1">{{ n.created_at|datetime }}</div>
-        </button>
-      </form>
-    {% endfor %}
-  </div>
+  {# Grouping only compares dates; "today" comes from the route (local_now). #}
+  {% set ns = namespace(today=[], earlier=[]) %}
+  {% for n in notifications %}
+    {% if n.created_at.date() == today %}{% set ns.today = ns.today + [n] %}{% else %}{% set ns.earlier = ns.earlier + [n] %}{% endif %}
+  {% endfor %}
+  {% if ns.today %}
+    <section aria-labelledby="today-heading" data-group="today">
+      {{ section_heading('Today', id='today-heading') }}
+      <ul class="wn-rows">{% for n in ns.today %}{{ note_row(n) }}{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if ns.earlier %}
+    <section aria-labelledby="earlier-heading" data-group="earlier">
+      {{ section_heading('Earlier', id='earlier-heading') }}
+      <ul class="wn-rows">{% for n in ns.earlier %}{{ note_row(n) }}{% endfor %}</ul>
+    </section>
+  {% endif %}
 {% else %}
-  <div class="text-center text-muted py-5">
-    <p class="lead mb-1">No notifications yet.</p>
-    <p class="mb-0">You'll be notified about requests, accepted rides, messages and cancellations.</p>
-  </div>
+  {{ empty_state('No notifications yet.', 'Updates about your rides and requests will appear here.', glyph='bell') }}
 {% endif %}
 {% endblock %}

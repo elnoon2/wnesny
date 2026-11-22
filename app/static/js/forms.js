@@ -4,6 +4,8 @@
 //    minlength). Each message is tied to its field with aria-describedby and listed in the form summary.
 //    The server still checks everything; its messages appear in the same summary.
 // 3. "N selected" counts for groups of checkboxes (data-selected-count).
+// 4. "N characters left" under textareas with data-count-from (shown only near the limit).
+// Required radio groups (fieldset[data-required-group]) get their message linked to the fieldset.
 (function () {
   "use strict";
 
@@ -123,6 +125,22 @@
     summary.focus();
   }
 
+  // A required radio group: the message goes after the legend and is tied to the fieldset; focus goes to the first radio.
+  function groupProblem(group) {
+    const id = group.id + "-client-error";
+    const old = document.getElementById(id);
+    if (old) old.remove();
+    describedBy(group, id, false);
+    if (group.querySelector("input:checked")) return null;
+    const box = document.createElement("p");
+    box.className = "invalid-feedback d-block";
+    box.id = id;
+    box.textContent = group.dataset.requiredGroup;
+    group.querySelector("legend").after(box);
+    describedBy(group, id, true);
+    return { el: group.querySelector("input"), message: group.dataset.requiredGroup };
+  }
+
   document.querySelectorAll("form[data-check]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       const problems = [];
@@ -131,6 +149,10 @@
         const message = problemFor(el);
         if (message) { showError(el, message); problems.push({ el: el, message: message }); }
       });
+      form.querySelectorAll("fieldset[data-required-group]").forEach(function (group) {
+        const problem = groupProblem(group);
+        if (problem) problems.push(problem);
+      });
       if (problems.length) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -138,7 +160,11 @@
       }
     });
     form.addEventListener("input", function (event) { if (event.target.getAttribute("aria-invalid")) clearError(event.target); });
-    form.addEventListener("change", function (event) { if (event.target.getAttribute("aria-invalid")) clearError(event.target); });
+    form.addEventListener("change", function (event) {
+      if (event.target.getAttribute("aria-invalid")) clearError(event.target);
+      const group = event.target.closest("fieldset[data-required-group]");
+      if (group && document.getElementById(group.id + "-client-error")) groupProblem(group);
+    });
   });
 
   // A server error after a submit: move focus to the summary so it is read first.
@@ -151,6 +177,21 @@
     if (!group) return;
     function update() { out.textContent = group.querySelectorAll("input:checked").length + " selected"; }
     group.addEventListener("change", update);
+    update();
+  });
+
+  // ---- 4. Characters left ------------------------------------------------------------------------------
+  document.querySelectorAll("textarea[data-count-from]").forEach(function (area) {
+    const out = document.getElementById(area.id + "-count");
+    const from = Number(area.dataset.countFrom);
+    const max = Number(area.getAttribute("maxlength"));
+    if (!out || !from || !max) return;
+    function update() {
+      const left = max - area.value.length;
+      out.hidden = area.value.length < from;
+      out.textContent = left === 1 ? "1 character left" : left + " characters left";
+    }
+    area.addEventListener("input", update);
     update();
   });
 })();

@@ -1,4 +1,3 @@
-import re
 from datetime import timedelta
 
 from app.extensions import db
@@ -78,7 +77,7 @@ def test_dashboard_page_shows_counts_and_links(app, client_for):
     assert "Hi, Dash Dana" in html
     assert "Upcoming Origin" in html
     assert "Waiting Origin" in html and f'href="/rides/{waiting.id}/review"' in html
-    assert re.search(r'display-6 text-primary">1</div>\s*<div class="small text-body">request waiting for your answer', html)
+    assert "1 request is waiting for your answer." in html  # a "Needs your attention" row (batch 2)
     assert 'href="/requests/incoming"' in html
     assert "No reviews yet" in html
 
@@ -86,9 +85,10 @@ def test_dashboard_page_shows_counts_and_links(app, client_for):
 def test_empty_dashboard_page(app, client_for):
     html = client_for(make_user()).get("/dashboard").get_data(as_text=True)
 
-    assert "No upcoming rides." in html
-    assert "You're all caught up." in html
-    assert "No active chats." in html
+    # Batch 2: one calm empty state with two actions instead of three empty sections.
+    assert "Nothing needs you right now." in html
+    assert 'href="/rides"' in html and 'href="/rides/new"' in html
+    assert "Needs your attention" not in html and "Active chats" not in html
 
 
 def test_navbar_has_dashboard_and_history_links(app, client_for):

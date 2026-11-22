@@ -226,7 +226,7 @@ def test_report_and_block_live_in_the_more_menu_with_the_same_rules(app, client_
     partner_page = html(c.get(f"/users/{partner.id}"))
     menu = partner_page.split('id="profile-actions"', 1)[1].split("</ul>", 1)[0]
     assert f'/users/{partner.id}/report"' in menu and f'/users/{partner.id}/block"' in menu
-    assert "return confirm(" in menu and 'name="csrf_token"' in menu
+    assert 'data-confirm="Block ' in menu and 'name="csrf_token"' in menu  # last batch: data-confirm
     stranger_menu = html(c.get(f"/users/{stranger.id}")).split('id="profile-actions"', 1)[1].split("</ul>", 1)[0]
     assert "/report" not in stranger_menu and f'/users/{stranger.id}/block"' in stranger_menu
     own = html(c.get(f"/users/{me.id}"))

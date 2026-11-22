@@ -161,6 +161,13 @@ def find_candidates(passenger: User, pickup: tuple, dropoff: tuple, exclude_driv
     return [result["ride"] for result in ranked][: _cfg("INSTANT_MAX_ATTEMPTS")]
 
 
+def active_instant_request(passenger: User) -> RideRequest | None:
+    """The passenger's live "Ride now": a pending offer that has not expired, or an accepted one on an open ride.
+
+    A plain lookup: it never advances the dispatch and never writes (the dashboard uses it)."""
+    return _active_instant_request(passenger)
+
+
 def _active_instant_request(passenger: User) -> RideRequest | None:
     return db.session.scalar(select(RideRequest).join(Ride, RideRequest.ride_id == Ride.id).where(
         RideRequest.passenger_id == passenger.id, RideRequest.is_instant.is_(True),

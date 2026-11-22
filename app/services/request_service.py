@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import contains_eager, selectinload
 
 from app.exceptions import BusinessRuleError
 from app.extensions import db
@@ -214,6 +215,8 @@ def list_incoming_requests(driver: User) -> list[RideRequest]:
         .join(Ride, RideRequest.ride_id == Ride.id)
         .where(Ride.driver_id == driver.id)
         .order_by(pending_first, RideRequest.created_at.desc(), RideRequest.id.desc())
+        # Read-only eager loading, so the page does not run a query per row.
+        .options(contains_eager(RideRequest.ride), selectinload(RideRequest.passenger))
     )
     return list(db.session.scalars(query))
 
@@ -221,7 +224,7 @@ def list_incoming_requests(driver: User) -> list[RideRequest]:
 def list_my_requests(passenger: User) -> list[RideRequest]:
     query = select(RideRequest).where(RideRequest.passenger_id == passenger.id).order_by(
         RideRequest.created_at.desc(), RideRequest.id.desc()
-    )
+    ).options(selectinload(RideRequest.ride).selectinload(Ride.driver))  # read-only: no query per row
     return list(db.session.scalars(query))
 
 
@@ -309,3 +312,12 @@ def count_pending_incoming(driver: User) -> int:
         select(func.count()).select_from(RideRequest).join(Ride, RideRequest.ride_id == Ride.id)
         .where(Ride.driver_id == driver.id, RideRequest.status == "pending")
     )
+
+
+def pending_counts_by_ride(driver: User) -> dict[int, int]:
+    """{ride_id: pending request count} for the driver's rides, in ONE query (rides with none are left out)."""
+    rows = db.session.execute(
+        select(RideRequest.ride_id, func.count()).join(Ride, RideRequest.ride_id == Ride.id)
+        .where(Ride.driver_id == driver.id, RideRequest.status == "pending").group_by(RideRequest.ride_id)
+    ).all()
+    return {ride_id: count for ride_id, count in rows}

@@ -161,7 +161,7 @@ def test_page_lists_newest_first_with_unread_highlighted(app, client_for):
     html = client_for(user).get("/notifications").get_data(as_text=True)
 
     assert html.index("Unread one") < html.index("Read one")
-    assert html.count("list-group-item-primary") == 1
+    assert html.count("wn-notif--unread") == 1 and html.count("Unread: ") == 1  # batch 3 unread marker
     assert "Mark all as read" in html
 
 
@@ -238,7 +238,7 @@ def test_navbar_badge_shows_unread_count_and_disappears_at_zero(app, client_for)
     c = client_for(user)
 
     html = c.get("/").get_data(as_text=True)
-    assert 'id="unread-count">2<' in html
+    assert 'id="unread-count"><span aria-hidden="true">2</span>' in html and "2 unread notifications" in html
     assert 'href="/chats"' in html and 'href="/notifications"' in html
 
     notification_service.mark_all_read(user)

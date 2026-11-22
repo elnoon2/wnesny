@@ -1,4 +1,3 @@
-<div class="alert alert-warning" role="note" id="draft-notice">
-  <strong>Draft:</strong> this page is a draft for a student project and must be reviewed by a legal professional
-  before Wnesny is used by real people.
-</div>
+{% from "components/notice.html" import notice %}
+{# Visible at the top of Terms, Privacy and Safety until a legal professional has reviewed them. #}
+<div id="draft-notice">{{ notice('warning', 'Draft: this text must be reviewed by a legal professional before real use.') }}</div>

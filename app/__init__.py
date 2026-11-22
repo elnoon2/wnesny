@@ -16,6 +16,7 @@ def create_app(config_name: str = "development") -> Flask:
 
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
+    app.config["CONFIG_NAME"] = config_name  # the demo commands refuse to run under "production"
     # Written by `python -m evaluation.run_evaluation`; tests point this at a temporary file.
     app.config.setdefault("EVALUATION_SUMMARY_PATH", os.path.join(app.static_folder, "evaluation", "summary.json"))
 

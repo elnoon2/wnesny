@@ -1,30 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Safety tips · Wnesny{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-8">
-  <h1 class="h3 mb-3">Safety tips</h1>
+<article class="wn-prose">
+  <h1>Safety tips</h1>
   {% include "pages/_draft.html" %}
 
-  <div class="alert alert-danger"><strong>In an emergency, contact your local emergency services right away.</strong></div>
+  <h2>In an emergency</h2>
+  <p><strong>Contact your local emergency services right away.</strong> Wnesny cannot send help.</p>
 
-  <ul class="list-group mb-4">
-    <li class="list-group-item"><strong>Meet in a public place.</strong> Choose a busy, well-lit meeting point such
-      as a station, a mall entrance or a university gate, never your home address.</li>
-    <li class="list-group-item"><strong>Share your trip details</strong> (the ride, the other person's name and the
-      time) with someone you trust.</li>
-    <li class="list-group-item"><strong>Trust your instincts.</strong> If something feels wrong, you can cancel
-      your request or the ride at any time.</li>
-    <li class="list-group-item"><strong>Keep the conversation in the app</strong> until you feel comfortable.</li>
-  </ul>
+  <h2>Meet in a public place</h2>
+  <p>Choose a busy, well-lit meeting point such as a station, a mall entrance or a university gate, never your home
+    address.</p>
 
-  <h2 class="h5">Blocking and reporting</h2>
-  <ul>
-    <li><strong>Block:</strong> open the person's profile and choose <em>Block</em>. You will stop seeing each
-      other's rides, they can't send you requests, and any chat between you closes. They are not told. You can
-      unblock people from your <em>Blocked users</em> list.</li>
-    <li><strong>Report:</strong> if you shared a ride request with someone who behaved badly, open their profile and
-      choose <em>Report</em>. Reports are reviewed by people; the reported person is not told.</li>
-  </ul>
-  <p class="text-muted small">The match score and reviews are not safety or trust ratings.</p>
-</div></div>
+  <h2>Share your trip details</h2>
+  <p>Tell someone you trust about the ride: the other person's name, the route and the time.</p>
+
+  <h2>Trust your instincts</h2>
+  <p>If something feels wrong, you can cancel your request or the ride at any time. Keep the conversation in the app
+    until you feel comfortable.</p>
+
+  <h2>Block someone</h2>
+  <p>Open the person's profile, choose <em>More</em>, then <em>Block</em>. You will stop seeing each other's rides, they
+    can't send you requests, and any chat between you closes. They are not told. You can unblock people from your
+    <em>Blocked users</em> list.</p>
+
+  <h2>Report someone</h2>
+  <p>If you shared a ride request with someone who behaved badly, open their profile, choose <em>More</em>, then
+    <em>Report</em>. Reports are reviewed by people; the reported person is not told.</p>
+
+  <p class="text-muted small mt-4">The match score and reviews are not safety or trust ratings.</p>
+</article>
 {% endblock %}

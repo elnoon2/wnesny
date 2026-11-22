@@ -71,6 +71,14 @@ Request details (in `request_service`):
   notification for the same chat.
 - Notifications store a relative `link`, and the paths are defined in `app/services/links.py`. Opening a notification
   only follows links that pass `is_safe_next_url`.
+- **Opening the chat PAGE marks it read:** `notification_service.mark_read_for_link(user, "new_message", link)` marks
+  that user's own unread `new_message` notifications for exactly this chat link as read, in the same request.
+  - It runs only after `get_chat` succeeds, so a non-participant gets a 404 and changes nothing.
+  - The `/messages` polling endpoint never marks anything read.
+  - A message that arrives while the page is open creates a new unread notification until the page is opened
+    again. That is the existing de-duplication rule.
+- **Unread on the chats list** comes from the user's own unread `new_message` notifications, matched exactly by
+  chat link (`notification_service.unread_links`, one query). Messages have no read flag.
 
 ## Reviews (in `review_service`)
 
@@ -350,10 +358,97 @@ Request details (in `request_service`):
   - The shared error page (`errors/error.html`) shows a plain heading, one sentence and one action (Go to home, or
     Log in for 401 or 403 when signed out). Werkzeug's generic texts are replaced. Custom 400 and 429 descriptions
     are kept.
-- **Restyled pages:** home, Find a ride, ride detail, the instant pages, Register, Log in, Edit profile, Public
-  profile, Offer a ride and the error pages.
-  - Still to restyle: dashboard, history, My rides, incoming requests, My requests, chat list and detail,
-    notifications, review form, the safety pages (blocks, report, terms, privacy, safety tips) and the matching demo.
+- **List components** (added with restyle batch 2):
+  - Lists are **rows, not cards**: `.wn-rows` / `.wn-row`, separated by Rule lines and spacing. Past or cancelled
+    rows use `.wn-row--quiet`.
+  - `rows.html` has:
+    - `section_heading`: a heading with an optional count, shown as text.
+    - `ride_route`: the date line plus the route strip, timed or untimed for instant rides. Its link covers only
+      the route, so the row's buttons stay clickable.
+    - `post_button`: a POST form with CSRF and an optional `data-confirm`.
+    - `interest_tags`: shared interests first, then the rest.
+  - `badges.html` has `instant_badge`: amber only while the request is live (pending).
+  - `empty_state` takes an optional second action.
+  - **Confirmations:** the question is a `data-confirm` attribute with normal Jinja escaping, and `js/confirm.js`
+    (loaded on every page) asks it. Never build JavaScript strings from user data. No template uses `onsubmit`
+    any more (the Block menu and the ride page moved over in the last batch), and a test checks this.
+  - Row buttons carry no icons; icons stay where they carry meaning (status badges, pickup and drop-off).
+  - Signed out on phones (420 px or narrower), the header links wrap onto a second line so "Create an account"
+    fits.
+  - The register action is called "Create an account" everywhere: the header, the Log in link, and the page and
+    its button.
+- **Read-only data added for batch 2.** Nothing writes, and no rule, route, form field or column changed. The
+  query count is fixed and never grows per row; tests check this.
+  - `request_service.pending_counts_by_ride(driver)` runs one grouped query for My rides.
+  - My rides also gets `online_ids`: open instant rides with `ride_service.is_location_fresh`.
+  - `list_incoming_requests` and `list_my_requests` eager-load the ride, driver and passenger.
+  - `people_service.person_cards(viewer, others)` builds many cards with a fixed number of queries: interests,
+    ratings, and at most one for education.
+  - `person_card` also carries `other_interests` (names).
+  - `profile_service.education_visible_ids(owners, viewer)` holds the one education rule, in set form.
+    `can_view_education` calls it.
+  - My requests gets `ratings` (`get_rating_summaries`) and `to_rate` (ride ids from `list_pending_reviews`).
+  - `get_dashboard` adds `live_ride` (`instant_service.open_instant_ride`) and `instant_request`
+    (`instant_service.active_instant_request`). That is a plain lookup: the dashboard never writes and never
+    advances the dispatch.
+  - `RideEntry.given_rating` is the stars that user gave, from their own review only.
+- **Read-only data added for batch 3.** No rule, route, form field, JSON key or column changed. The only
+  behaviour change is the chat-page mark-read described under Chat.
+  - `chat.detail` passes `other_rating` (`review_service.get_rating_summary`) and `can_report`
+    (`safety_service.can_report`, the existing rule) for the header's More menu.
+  - `chat.index` passes `unread_links`.
+  - `notifications.index` passes `today = local_now().date()`. The template only compares dates (Today and
+    Earlier).
+  - `chat_service.list_my_chats` now runs a fixed number of queries. The block flag comes from
+    `blocked_between_clause` in the same query, and `is_chat_active` and the list share `_is_active()`.
+- **Chat page** (`chat/detail.html`, `js/chat.js`):
+  - **Messages:** a flat list built the same way by Jinja and by the JavaScript. A date separator appears when
+    the day changes, then a sender line ("You" or the other person's name, plus the time) when a group starts.
+    A group is the same sender, the same day, at most 10 minutes apart. Then the bubble.
+  - **Whitespace:** `pre-wrap` is on `.wn-msg__text` only.
+  - **Composer:** at the bottom of a `100dvh` column, clear of the tab bar and `env(safe-area-inset-bottom)`.
+    The viewport meta has `interactive-widget=resizes-content`, and the footer is hidden on phones.
+  - **Sending:** Enter sends and Shift+Enter adds a new line. A counter appears from 900 characters. Errors show in
+    a notice above the composer, and the typed text is kept, including text typed while a message is sending.
+  - **Scrolling:** auto-scroll only near the bottom. Otherwise a "New messages" button appears.
+  - **Polling:** every 3 s. It pauses while the tab is hidden, stops on `pagehide`/`beforeunload`, and stops for
+    good once the chat is closed.
+- **Badges and the bell:** `status_badge` adds `active` and `closed` for chats. Unread uses a text label (or
+  hidden "Unread:" text) plus a heavier weight and a dot. The bell link reads "Notifications, 3 unread
+  notifications", with no badge at zero.
+- **Notification icons:** an icon appears only where it encodes the type: request (inbox), chat (message),
+  review (star) or ride (route). Unknown types get none.
+- **Restyled pages:**
+  - Batch 1: home, Find a ride, ride detail, the instant pages, Register, Log in, Edit profile, Public profile,
+    Offer a ride and the error pages.
+  - Batch 2: My rides, Incoming requests, My requests, Dashboard and History.
+  - Batch 3: the chats list, the chat page, Notifications and the bell.
+  - Last batch: the review form, the report form, Blocked users, Terms, Privacy, Safety tips and Matching Results.
+    The `_people.html` interest pills and stars were also restyled.
+  - **The design system now covers every page.** Nothing is left to restyle. New pages start from the shared
+    components and `theme.css`.
+  - The dashboard shows a "Needs your attention" list first, with only the items that exist and never a zero
+    count. When there is nothing at all, it shows one empty state with two actions.
+- **Last-batch components:**
+  - `choices.html` has:
+    - `star_input`: five real radios, 1 to 5, in order so the arrow keys work. Each has a visible word (Poor,
+      Fair, Good, Very good, Excellent). Stars fill up to the chosen one through `:has`, and the chosen one gets a
+      border and bold text.
+    - `radio_list`: a plain radio group with a filled dot and a heavier border when chosen.
+    - `name_chips`: chips for plain names.
+  - `textarea_field(count_from=…)` shows "N characters left" near `maxlength`.
+  - `forms.js` checks `fieldset[data-required-group]` and links the message to the fieldset with
+    `aria-describedby`.
+  - `.wn-column` is the narrow form column. `.wn-prose` is the reading layout for Terms, Privacy and Safety. The
+    draft notice is `pages/_draft.html`.
+  - `.wn-report`, `.wn-table` and `.wn-figure` lay out Matching Results. Charts get descriptive alt text.
+  - The rating-star colour is the token `--wn-star`.
+- **Still needs Python (the sweep found these):** three texts built in Python join places with "→":
+  - `request_service._route()`, used in request notifications.
+  - The `review_received` notification text in `review_service`.
+  - `ChatSummary.route` in `chat_service`. No template shows it any more.
+
+  Templates can't change them. Use "Origin to Destination" when that Python is next touched.
 - **Maps:** `map-theme.css` plus the marker factories in `map.js` (`WnesnyMap.markers`: stop, pickup, dropoff,
   driver, picker). They are built with DOM calls and `textContent` only, and there are no default Leaflet pins.
 - **Navigation:**
@@ -377,6 +472,49 @@ Request details (in `request_service`):
   - No hover effects on cards.
   - Never join meta strings with middle dots, and never add arrows to buttons.
   - Check every change at 375 px and 1280 px.
+
+## Demo data (`app/services/demo_seed.py`, commands in `app/cli.py`)
+
+- **Commands:**
+  - `flask --app run seed-demo [--password TEXT]` removes the old demo data, then creates it again. Running it
+    twice never duplicates anything. It also makes sure the interest list exists.
+  - `flask --app run refresh-demo` makes the two instant drivers' `location_updated_at` fresh, keeping their
+    positions. A driver who went offline goes online again. Run it just before a presentation, because a
+    position counts as fresh only for `INSTANT_LOCATION_FRESH_S`. It fails with a clear message when there is no
+    demo data.
+  - `flask --app run clear-demo` removes every demo user and everything that belongs to the demo, then prints the
+    counts. It is safe to run when there is no demo data.
+- **What gets created:**
+  - 12 users, including the main passenger (`mariam@…`), the main driver (`karim@…`), two instant drivers
+    (`omar@…`, `nour@…`) and a user with no interests (`hana@…`).
+  - 14 open scheduled rides over the next 7 days, including one in the opposite direction to show the
+    wrong-direction filter.
+  - Pending, accepted and rejected requests, one with private points, and an active chat.
+  - Two completed rides with reviews in both directions, and one cancelled ride.
+  - Two drivers online for Ride now.
+  - Notifications, all made by the services themselves.
+  - The command prints the accounts, the password, a Ride now trip to try and a five-step guide.
+- **Safety rules:**
+  - Demo users are recognised **only** by the email domain `@demo.wnesny.test`. `clear_demo` deletes, in
+    foreign-key order:
+    - messages in demo requests or sent by demo users
+    - reviews on demo rides or involving demo users
+    - reports and blocks involving demo users
+    - demo users' notifications
+    - requests by demo users or on demo rides
+    - demo rides, then the demo users' interest links, then the demo users
+  - It never touches anything else, and a test proves it with real users, rides, requests, messages, reviews,
+    notifications and blocks present.
+  - The commands refuse to run when `CONFIG_NAME` is `production` (`create_app` sets it) and print why.
+  - Every row goes through the normal services, so every rule applies. Exceptions:
+    - The two completed rides are created for tomorrow, completed and reviewed through the services, and only
+      then have their departure moved into the past (a commented direct write, demo rows only).
+    - `refresh-demo` writes the fresh timestamp directly.
+  - **No network:** while seeding, `_offline_routes()` swaps `geo_service.get_route` for `offline_route()`, a
+    straight line with a slight bend, a distance from the points and about 30 km/h. The real function is restored
+    afterwards. Never call the seed inside the running web process.
+- **The demo password** (`DEMO_PASSWORD`, printed by the command) is public and hashed like any other password.
+  **Never use it, or any demo account, on a real deployment.** Always run `clear-demo` before real users join.
 
 ## Privacy
 

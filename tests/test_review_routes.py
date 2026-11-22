@@ -45,7 +45,7 @@ def test_participant_sees_form_and_submits(completed, client_for):
     c = client_for(passenger)
 
     form = c.get(f"/rides/{ride.id}/review").get_data(as_text=True)
-    assert "Rate your driver: Driver Dina" in form
+    assert "Rate your driver</h1>" in form and '<p class="lead mb-1" id="reviewee">Driver Dina</p>' in form
     assert form.count('name="rating"') == 5
 
     response = post_review(c, ride.id, rating="4", comment="Great music.")

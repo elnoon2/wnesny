@@ -1,4 +1,5 @@
 {% from "components/icon.html" import icon %}
+{% from "components/choices.html" import tag %}
 {# Ratings are shown only as "a rating from other riders". Never call them safety, trust or personality scores. #}
 {% macro rating_summary(summary) -%}
   {%- if summary is none or summary.average is none -%}
@@ -14,7 +15,7 @@
 {%- endmacro %}
 
 {% macro stars(rating) -%}
-  <span aria-hidden="true">{% for n in range(5) %}<span class="{{ 'wn-star' if n < rating else 'text-body-tertiary' }}">{{ icon('star-filled', size="sm") }}</span>{% endfor %}</span>
+  <span aria-hidden="true">{% for n in range(5) %}<span class="{{ 'wn-star' if n < rating else 'wn-icon--off' }}">{{ icon('star-filled' if n < rating else 'star', size="sm") }}</span>{% endfor %}</span>
   <span class="visually-hidden">{{ rating }} out of 5 stars</span>
 {%- endmacro %}
 
@@ -33,11 +34,9 @@
 
   <{{ heading_level }} class="h6 mt-2">Interests</{{ heading_level }}>
   {% if person.interests %}
-    <div class="d-flex flex-wrap gap-1">
-      {% for interest in person.interests|sort(attribute='name') %}
-        <span class="badge rounded-pill text-bg-light border">{{ interest.name }}</span>
-      {% endfor %}
-    </div>
+    <ul class="wn-tags">
+      {% for interest in person.interests|sort(attribute='name') %}<li>{{ tag(interest.name) }}</li>{% endfor %}
+    </ul>
   {% else %}
     <p class="text-muted small mb-0">No interests added yet.</p>
   {% endif %}

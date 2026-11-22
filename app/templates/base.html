@@ -8,7 +8,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>{% block title %}Wnesny{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='brand/favicon.svg') }}" type="image/svg+xml">
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -23,7 +23,7 @@
   <a class="wn-skip" href="#content">Skip to content</a>
 
   <header class="wn-topbar">
-    <div class="container wn-topbar__inner">
+    <div class="container wn-topbar__inner{% if not signed_in %} wn-topbar__inner--guest{% endif %}">
       <a class="wn-brand" href="{{ url_for('main.home') }}">{{ wordmark() }}</a>
 
       {# Desktop: the same four destinations as the phone tab bar #}
@@ -41,10 +41,14 @@
 
       <div class="wn-topbar__actions">
         {% if signed_in %}
-          <a class="wn-iconbtn" href="{{ url_for('notifications.index') }}"{{ current(('notifications.index',)) }}
-             aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}">
-            {{ icon('bell') }}
-            {% if unread_notification_count %}<span class="wn-count" id="unread-count">{{ unread_notification_count }}</span>{% endif %}
+          {# The link's name comes from its text: "Notifications" plus, when there are any, "3 unread notifications".
+             No badge at zero. #}
+          <a class="wn-iconbtn" href="{{ url_for('notifications.index') }}"{{ current(('notifications.index',)) }}>
+            {{ icon('bell') }}<span class="visually-hidden">Notifications</span>
+            {%- if unread_notification_count %}
+              {%- set n = unread_notification_count %}
+              <span class="wn-count" id="unread-count"><span aria-hidden="true">{{ n }}</span><span class="visually-hidden">, {{ n }} unread notification{{ '' if n == 1 else 's' }}</span></span>
+            {%- endif %}
           </a>
           <div class="dropdown">
             <button class="wn-iconbtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
@@ -74,7 +78,7 @@
         {% else %}
           <a class="wn-nav__link d-lg-none" href="{{ url_for('rides.browse') }}"{{ current(('rides.browse',)) }}>Find a ride</a>
           <a class="wn-nav__link" href="{{ url_for('auth.login') }}"{{ current(('auth.login',)) }}>Log in</a>
-          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Sign up</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create an account</a>
         {% endif %}
       </div>
     </div>
@@ -114,6 +118,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
           crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/confirm.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
