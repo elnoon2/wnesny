@@ -101,7 +101,11 @@ def test_generated_points_moved_at_most_150_m():
 
 
 def test_data_folder_holds_only_json_files():
-    assert sorted(p.suffix for p in DATA_DIR.iterdir()) == [".json"] * 3
+    # Step D added the Naive Bayes parameter file (nb_params_v1.json) to this folder, so the rule is now:
+    # only JSON files, and the three v2 travel-time files are among them.
+    assert {p.suffix for p in DATA_DIR.iterdir()} == {".json"}
+    names = {p.name for p in DATA_DIR.iterdir()}
+    assert {"travel_points_v2.json", "travel_matrix_v2.json", "travel_matrix_v2.meta.json"} <= names
 
 
 # ---- The snap limit lives only in Limits ----------------------------------------------------------------------
@@ -114,7 +118,7 @@ def test_v2_snapping_still_refuses_beyond_the_limit(v2):
 
 def test_the_snap_limit_comes_only_from_limits(v2):
     assert not hasattr(v2, "max_snap_km")
-    assert c.Limits(now=datetime(2030, 1, 1)).max_snap_km == c.DEFAULT_MAX_SNAP_KM == 1.0
+    assert c.Limits(now=datetime(2030, 1, 1)).max_snap_km == c.DEFAULT_MAX_SNAP_KM == 1.5
     tahrir = next(p for p in v2.points if p.id == "downtown:0")
     pickup = (30.0664, 31.23575)                    # north of Tahrir, about 1.11 km from Ramses Station
     nearest_km = v2.nearest(*pickup).snap_km

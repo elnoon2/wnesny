@@ -42,7 +42,7 @@ Read this with the code open: `app/ai/travel_time.py` and `app/ai/constraints.py
 | Decision | Rejected alternative | Why |
 |---|---|---|
 | One stored matrix, offline | live OSRM per request | OSRM can fail or change; constraints must be deterministic and testable |
-| Snap to the nearest point within 1.0 km | snap at any distance | a far snap would give a time for a different place |
+| Snap to the nearest point within 1.5 km (1.0 km before step C) | snap at any distance | a far snap would give a time for a different place |
 | Refuse unsupported places | accept as "unverified" (what the app does today) | an unchecked constraint is not a constraint |
 | Free-flow minutes as stored | apply a traffic factor | your decision: one unit everywhere; the limits are model units |
 | Direction by comparing two orders | project points on the route polyline (old engine) | the matrix has no polyline; comparing orders uses only the same T values |
@@ -65,9 +65,9 @@ Read this with the code open: `app/ai/travel_time.py` and `app/ai/constraints.py
 2. **Why snapping?** Users click anywhere, but we only know road times between 23 stored points. Snapping maps a
    click to the stored point it stands for, and refuses it if no point is close enough.
 3. **What does the approximation cost?** Measured on the real matrix (`COVERAGE.md`): two stored points under
-   1 km apart differ by 1.8 minutes typically and up to 5.8 minutes to some destination. So with 1.0 km the
-   arrival time is typically off by about 3.6 minutes and the detour by about 7, and the rare worst cases are much
-   larger. With the 66 points, 1.0 km covers half of the populated areas (14% of the whole box).
+   1 km apart differ by 1.8 minutes typically and up to 5.8 minutes to some destination. So with the 1.5 km
+   limit the arrival time is typically off by about 3.7 minutes and the detour by about 7.4, and the rare worst cases
+   are much larger. With the 66 points, 1.5 km covers three quarters of the populated areas (22% of the whole box).
 4. **Why does the detour use the matrix, not a straight line?** Roads are not straight. The old straight-line
    estimate accepted a real 31-minute detour and refused a real 1-minute one (`CONSTRAINTS_VS_CURRENT.md`, cases 3
    and 4).

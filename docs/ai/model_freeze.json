@@ -1,0 +1,15 @@
+{
+ "protocol_version": "1.2",
+ "protocol_sha256": "1a218296a1a5330d1b406f4a3c47fc317e19959e6205d543cb31a9d78632d2a8",
+ "config_sha256": "6cf891fb8f6ab1f6bd1528e8e8239a26f568f9fcce6edc28e00b39920d5f8d66",
+ "date": "2026-11-28",
+ "nb_params_file": "app/ai/data/nb_params_v1.json",
+ "nb_params_fnv1a": "eaa3a055b7d16739",
+ "logistic_models_file": "ai_lab/results/logistic_models_v1.json",
+ "logistic_models_fnv1a": "7603f75cff1dd1c0",
+ "platt": {
+  "a": 1.0235746450663277,
+  "b": 0.003252220298995679,
+  "fitted_on": "whole validation split"
+ }
+}

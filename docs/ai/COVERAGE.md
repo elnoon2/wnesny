@@ -78,5 +78,5 @@ populated areas (96%), but the typical error starts to grow and the worst case r
 **What it means for a user:** with 1.5 km, a pickup or drop-off up to 1.5 km from one of the 66 points is accepted,
 and the rest is refused with "This location is X km from the nearest supported point". The trip is still door to
 door: the rider does not walk to the stored point. The stored point is only used to look up the travel times, which
-are free-flow model times with an error of a few minutes. The default stays 1.0 km until you decide
+are free-flow model times with an error of a few minutes. Decision taken in step C: the default is now 1.5 km
 (`app/ai/constraints.py`, `DEFAULT_MAX_SNAP_KM`).

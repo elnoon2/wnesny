@@ -39,9 +39,9 @@ GENDERS = ("female", "male")
 # rounding error in the 15th decimal. One millionth of a minute is far below anything that matters.
 EPSILON_MIN = 1e-6
 
-# The single place where the snap limit is set (Limits.max_snap_km uses it as its default). 1.0 km keeps the snap
-# error small next to the 10- and 15-minute limits; docs/ai/COVERAGE.md measures 1.0, 1.5 and 2.0 km.
-DEFAULT_MAX_SNAP_KM = 1.0
+# The single place where the snap limit is set (Limits.max_snap_km uses it as its default). 1.5 km covers about three
+# quarters of the populated areas with the 66 points, with the same typical error as 1.0 km (docs/ai/COVERAGE.md).
+DEFAULT_MAX_SNAP_KM = 1.5
 
 # Reason texts that must never reveal anything private about the other person.
 NOT_AVAILABLE_REASON = "This ride is not available for this request."
