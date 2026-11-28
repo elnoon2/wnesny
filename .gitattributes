@@ -1,0 +1,3 @@
+# The AI travel-time files are checked byte for byte against the SHA-256 sums in travel_matrix_v2.meta.json.
+# Keep their line endings exactly as committed (LF) on every system, so a fresh clone still matches.
+app/ai/data/*.json text eol=lf
