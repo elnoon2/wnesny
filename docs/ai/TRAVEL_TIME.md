@@ -24,7 +24,7 @@ the code on the stored files.
 - API changes: `TravelTimeModel.from_files()` now loads v2; `from_v1_file()` loads the old 23 points (still used by
   the /zones page, unchanged). **The model no longer has a snap limit**: `snap(lat, lng, max_snap_km)` and
   `leg_minutes(..., max_snap_km)` take it as an argument, and `Limits.max_snap_km` in `constraints.py` is the only
-  place it is set (default still 1.0 km).
+  place it is set (default 1.5 km since step C).
 - Coverage and the measured snap error for both point sets are in `COVERAGE.md`. **Section 4 below is corrected
   there**: measured on the real matrix, the snap error is larger than the speed-based estimate.
 
@@ -107,7 +107,8 @@ all stored points (latitude 29.95 to 30.11, longitude 30.92 to 31.52, which incl
 | 3.0 | 35.2% |
 | 5.0 | 61.2% |
 
-**Default chosen: 1.0 km** (`DEFAULT_MAX_SNAP_KM`). Reasons:
+**Default chosen in step B: 1.0 km** (`DEFAULT_MAX_SNAP_KM`; changed to 1.5 km in step C with the 66 points, see
+`COVERAGE.md`). Reasons:
 
 1. It is about half the median spacing (1.95 km). A click is snapped only to a point that is clearly "its" point, not
    to one of two neighbours at similar distance.

@@ -15,7 +15,7 @@ sentence.
 - Driver busy: `[departure, departure + T(A,B) + T(B,C) + T(C,D))`. Rider busy:
   `[min(wanted, arrival at B), arrival at C)` (since step B2; without a wanted time it starts at the arrival).
   Intervals are **half-open**: touching intervals do not overlap, and an empty interval overlaps nothing.
-- Limits: `max_detour_min = 10`, `max_time_gap_min = 15`, `max_snap_km = 1.0`. `now` is passed in. `Limits` is the
+- Limits: `max_detour_min = 10`, `max_time_gap_min = 15`, `max_snap_km = 1.5` (1.0 before step C). `now` is passed in. `Limits` is the
   only place the snap limit is set (since step B2 the travel-time model has none).
 - "Equal to the limit passes." Comparisons allow 0.000001 minutes for floating-point rounding.
 
@@ -32,7 +32,7 @@ Cheap checks first; the travel-time checks run only when all four points are sup
 | 3 | `not_own_ride` | `driver_id != rider_id` | "You cannot request your own ride." |
 | 4 | `not_blocked` | neither `(driver, rider)` nor `(rider, driver)` is in `blocked` | "This ride is not available for this request." |
 | 5 | `gender_preference_ok` | the app's same-gender rule (below) | "This ride is not available for this request." |
-| 6 | `locations_supported` | A, B, C, D each snap within `max_snap_km` | "The pickup: this location is 4.9 km from the nearest supported point; the limit is 1.0 km." |
+| 6 | `locations_supported` | A, B, C, D each snap within `max_snap_km` | "The pickup: this location is 4.9 km from the nearest supported point; the limit is 1.5 km." |
 | 7 | `pickup_dropoff_distinct` | B and C snap to different stored points | "Pickup and drop-off are too close together." |
 | 8 | `direction_valid` | `detour_min <= reverse_detour_min` (a tie is valid) | "The rider is travelling the opposite way to the driver." |
 | 9 | `detour_within_limit` | `detour_min <= 10` | "The driver would detour 14 minutes; the limit is 10." |
@@ -136,7 +136,7 @@ asked for is the wrong way along this driver's trip.
 | Example 1, rider booked 08:27:58 to 09:00 | accepted | touching intervals do not overlap |
 | Example 3 | rejected | "The driver would detour 31.15 minutes; the limit is 10." |
 | Example 4 | rejected | "The rider is travelling the opposite way to the driver." |
-| Pickup halfway between Sheikh Zayed and Mohandessin | rejected | "The pickup: this location is 4.9 km from the nearest supported point; the limit is 1.0 km." |
+| Pickup halfway between Sheikh Zayed and Mohandessin | rejected | "The pickup: this location is 4.9 km from the nearest supported point; the limit is 1.5 km." |
 | Driver with the same-gender preference, rider of the other gender | rejected | "This ride is not available for this request." |
 | Rider is the driver | rejected | "You cannot request your own ride." |
 | Pickup and drop-off both snap to Tahrir Square | rejected | "Pickup and drop-off are too close together." |

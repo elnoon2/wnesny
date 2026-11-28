@@ -470,3 +470,9 @@ def test_flask_app_starts_without_pandas_numpy_or_scipy():
     finished = subprocess.run([sys.executable, "-c", code], cwd=project, capture_output=True, text=True, timeout=120)
     assert finished.returncode == 0, finished.stderr
     assert finished.stdout.strip().endswith("ok")
+
+
+def test_default_snap_limit_is_one_point_five_km():
+    # Decision of step C (docs/ai/COVERAGE.md): 1.5 km with the 66 stored points.
+    assert c.Limits(now=NOW).max_snap_km == 1.5
+    assert c.DEFAULT_MAX_SNAP_KM == 1.5
