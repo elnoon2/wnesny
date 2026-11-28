@@ -1,0 +1,3 @@
+# Cached OSRM responses from tools/build_travel_matrix.py: local only, never committed (this file is kept).
+*
+!.gitignore

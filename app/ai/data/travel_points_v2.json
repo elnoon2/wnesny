@@ -1,0 +1,533 @@
+{
+ "version": 2,
+ "points": [
+  {
+   "id": "downtown:0",
+   "zone": "downtown",
+   "lat": 30.04439,
+   "lng": 31.23575,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "downtown:1",
+   "zone": "downtown",
+   "lat": 30.06185,
+   "lng": 31.24602,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "zamalek:0",
+   "zone": "zamalek",
+   "lat": 30.04258,
+   "lng": 31.22407,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "dokki:0",
+   "zone": "dokki",
+   "lat": 30.03823,
+   "lng": 31.21136,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "mohandessin:0",
+   "zone": "mohandessin",
+   "lat": 30.05326,
+   "lng": 31.20186,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "giza_square:0",
+   "zone": "giza_square",
+   "lat": 30.02681,
+   "lng": 31.20592,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "haram:0",
+   "zone": "haram",
+   "lat": 29.97916,
+   "lng": 31.13421,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "haram:1",
+   "zone": "haram",
+   "lat": 29.99458,
+   "lng": 31.11907,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "maadi:0",
+   "zone": "maadi",
+   "lat": 29.97018,
+   "lng": 31.25056,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "maadi:1",
+   "zone": "maadi",
+   "lat": 29.96557,
+   "lng": 31.27012,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "nasr_city:0",
+   "zone": "nasr_city",
+   "lat": 30.07327,
+   "lng": 31.34587,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "nasr_city:1",
+   "zone": "nasr_city",
+   "lat": 30.05375,
+   "lng": 31.32475,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "heliopolis:0",
+   "zone": "heliopolis",
+   "lat": 30.08665,
+   "lng": 31.33024,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "heliopolis:1",
+   "zone": "heliopolis",
+   "lat": 30.09079,
+   "lng": 31.32405,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "abbassia:0",
+   "zone": "abbassia",
+   "lat": 30.07547,
+   "lng": 31.29041,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "mokattam:0",
+   "zone": "mokattam",
+   "lat": 29.99967,
+   "lng": 31.29245,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "new_cairo:0",
+   "zone": "new_cairo",
+   "lat": 30.01917,
+   "lng": 31.50374,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "new_cairo:1",
+   "zone": "new_cairo",
+   "lat": 30.02026,
+   "lng": 31.49472,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "sixth_october:0",
+   "zone": "sixth_october",
+   "lat": 29.99728,
+   "lng": 30.96498,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "sixth_october:1",
+   "zone": "sixth_october",
+   "lat": 29.97245,
+   "lng": 30.94481,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "sixth_october:2",
+   "zone": "sixth_october",
+   "lat": 29.97213,
+   "lng": 31.01706,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "sheikh_zayed:0",
+   "zone": "sheikh_zayed",
+   "lat": 30.02022,
+   "lng": 31.0033,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "sheikh_zayed:1",
+   "zone": "sheikh_zayed",
+   "lat": 30.03088,
+   "lng": 30.99735,
+   "source": "existing",
+   "moved_m": 0.0
+  },
+  {
+   "id": "downtown:E",
+   "zone": "downtown",
+   "lat": 30.05314,
+   "lng": 31.2544,
+   "source": "generated",
+   "moved_m": 2.0
+  },
+  {
+   "id": "downtown:W",
+   "zone": "downtown",
+   "lat": 30.053,
+   "lng": 31.22666,
+   "source": "generated",
+   "moved_m": 70.5
+  },
+  {
+   "id": "zamalek:S",
+   "zone": "zamalek",
+   "lat": 30.03096,
+   "lng": 31.22472,
+   "source": "generated",
+   "moved_m": 63.4
+  },
+  {
+   "id": "dokki:N",
+   "zone": "dokki",
+   "lat": 30.04979,
+   "lng": 31.21136,
+   "source": "generated",
+   "moved_m": 13.9
+  },
+  {
+   "id": "dokki:W",
+   "zone": "dokki",
+   "lat": 30.03847,
+   "lng": 31.19779,
+   "source": "generated",
+   "moved_m": 27.4
+  },
+  {
+   "id": "mohandessin:N",
+   "zone": "mohandessin",
+   "lat": 30.06495,
+   "lng": 31.20185,
+   "source": "generated",
+   "moved_m": 0.7
+  },
+  {
+   "id": "mohandessin:W",
+   "zone": "mohandessin",
+   "lat": 30.05326,
+   "lng": 31.18835,
+   "source": "generated",
+   "moved_m": 0.2
+  },
+  {
+   "id": "giza_square:E",
+   "zone": "giza_square",
+   "lat": 30.02684,
+   "lng": 31.21801,
+   "source": "generated",
+   "moved_m": 136.2
+  },
+  {
+   "id": "giza_square:S",
+   "zone": "giza_square",
+   "lat": 30.01512,
+   "lng": 31.20594,
+   "source": "generated",
+   "moved_m": 2.0
+  },
+  {
+   "id": "giza_square:W",
+   "zone": "giza_square",
+   "lat": 30.02697,
+   "lng": 31.19332,
+   "source": "generated",
+   "moved_m": 88.3
+  },
+  {
+   "id": "haram:N",
+   "zone": "haram",
+   "lat": 29.99851,
+   "lng": 31.12651,
+   "source": "generated",
+   "moved_m": 13.9
+  },
+  {
+   "id": "haram:E",
+   "zone": "haram",
+   "lat": 29.98729,
+   "lng": 31.14022,
+   "source": "generated",
+   "moved_m": 47.2
+  },
+  {
+   "id": "haram:S",
+   "zone": "haram",
+   "lat": 29.97519,
+   "lng": 31.12665,
+   "source": "generated",
+   "moved_m": 2.1
+  },
+  {
+   "id": "haram:W",
+   "zone": "haram",
+   "lat": 29.98683,
+   "lng": 31.11318,
+   "source": "generated",
+   "moved_m": 5.6
+  },
+  {
+   "id": "maadi:N",
+   "zone": "maadi",
+   "lat": 29.97959,
+   "lng": 31.26043,
+   "source": "generated",
+   "moved_m": 8.7
+  },
+  {
+   "id": "maadi:S",
+   "zone": "maadi",
+   "lat": 29.95611,
+   "lng": 31.2602,
+   "source": "generated",
+   "moved_m": 15.8
+  },
+  {
+   "id": "nasr_city:N",
+   "zone": "nasr_city",
+   "lat": 30.07496,
+   "lng": 31.33527,
+   "source": "generated",
+   "moved_m": 26.5
+  },
+  {
+   "id": "nasr_city:E",
+   "zone": "nasr_city",
+   "lat": 30.06351,
+   "lng": 31.34882,
+   "source": "generated",
+   "moved_m": 0.3
+  },
+  {
+   "id": "nasr_city:S",
+   "zone": "nasr_city",
+   "lat": 30.0516,
+   "lng": 31.33534,
+   "source": "generated",
+   "moved_m": 25.1
+  },
+  {
+   "id": "nasr_city:W",
+   "zone": "nasr_city",
+   "lat": 30.06355,
+   "lng": 31.3219,
+   "source": "generated",
+   "moved_m": 10.3
+  },
+  {
+   "id": "heliopolis:N",
+   "zone": "heliopolis",
+   "lat": 30.10068,
+   "lng": 31.32679,
+   "source": "generated",
+   "moved_m": 45.6
+  },
+  {
+   "id": "heliopolis:E",
+   "zone": "heliopolis",
+   "lat": 30.08835,
+   "lng": 31.34078,
+   "source": "generated",
+   "moved_m": 43.2
+  },
+  {
+   "id": "heliopolis:S",
+   "zone": "heliopolis",
+   "lat": 30.07696,
+   "lng": 31.32669,
+   "source": "generated",
+   "moved_m": 45.3
+  },
+  {
+   "id": "heliopolis:W",
+   "zone": "heliopolis",
+   "lat": 30.0884,
+   "lng": 31.31345,
+   "source": "generated",
+   "moved_m": 39.7
+  },
+  {
+   "id": "abbassia:N",
+   "zone": "abbassia",
+   "lat": 30.08709,
+   "lng": 31.29043,
+   "source": "generated",
+   "moved_m": 7.7
+  },
+  {
+   "id": "abbassia:E",
+   "zone": "abbassia",
+   "lat": 30.07553,
+   "lng": 31.30409,
+   "source": "generated",
+   "moved_m": 17.5
+  },
+  {
+   "id": "abbassia:S",
+   "zone": "abbassia",
+   "lat": 30.06394,
+   "lng": 31.28989,
+   "source": "generated",
+   "moved_m": 53.4
+  },
+  {
+   "id": "abbassia:W",
+   "zone": "abbassia",
+   "lat": 30.07547,
+   "lng": 31.27692,
+   "source": "generated",
+   "moved_m": 1.9
+  },
+  {
+   "id": "mokattam:N",
+   "zone": "mokattam",
+   "lat": 30.01136,
+   "lng": 31.29245,
+   "source": "generated",
+   "moved_m": 0.3
+  },
+  {
+   "id": "mokattam:S",
+   "zone": "mokattam",
+   "lat": 29.98798,
+   "lng": 31.29246,
+   "source": "generated",
+   "moved_m": 0.7
+  },
+  {
+   "id": "mokattam:W",
+   "zone": "mokattam",
+   "lat": 29.99935,
+   "lng": 31.27845,
+   "source": "generated",
+   "moved_m": 60.0
+  },
+  {
+   "id": "new_cairo:N",
+   "zone": "new_cairo",
+   "lat": 30.03132,
+   "lng": 31.49909,
+   "source": "generated",
+   "moved_m": 16.8
+  },
+  {
+   "id": "new_cairo:E",
+   "zone": "new_cairo",
+   "lat": 30.01888,
+   "lng": 31.51202,
+   "source": "generated",
+   "moved_m": 114.8
+  },
+  {
+   "id": "new_cairo:S",
+   "zone": "new_cairo",
+   "lat": 30.00807,
+   "lng": 31.49923,
+   "source": "generated",
+   "moved_m": 6.0
+  },
+  {
+   "id": "new_cairo:W",
+   "zone": "new_cairo",
+   "lat": 30.01974,
+   "lng": 31.48573,
+   "source": "generated",
+   "moved_m": 3.1
+  },
+  {
+   "id": "sixth_october:N",
+   "zone": "sixth_october",
+   "lat": 29.99224,
+   "lng": 30.97609,
+   "source": "generated",
+   "moved_m": 46.4
+  },
+  {
+   "id": "sixth_october:E",
+   "zone": "sixth_october",
+   "lat": 29.98059,
+   "lng": 30.98916,
+   "source": "generated",
+   "moved_m": 5.5
+  },
+  {
+   "id": "sixth_october:S",
+   "zone": "sixth_october",
+   "lat": 29.96868,
+   "lng": 30.97584,
+   "source": "generated",
+   "moved_m": 34.4
+  },
+  {
+   "id": "sixth_october:W",
+   "zone": "sixth_october",
+   "lat": 29.98086,
+   "lng": 30.96191,
+   "source": "generated",
+   "moved_m": 34.1
+  },
+  {
+   "id": "sheikh_zayed:N",
+   "zone": "sheikh_zayed",
+   "lat": 30.03682,
+   "lng": 31.00069,
+   "source": "generated",
+   "moved_m": 58.5
+  },
+  {
+   "id": "sheikh_zayed:E",
+   "zone": "sheikh_zayed",
+   "lat": 30.02521,
+   "lng": 31.01413,
+   "source": "generated",
+   "moved_m": 47.3
+  },
+  {
+   "id": "sheikh_zayed:S",
+   "zone": "sheikh_zayed",
+   "lat": 30.01387,
+   "lng": 31.00032,
+   "source": "generated",
+   "moved_m": 1.6
+  },
+  {
+   "id": "sheikh_zayed:W",
+   "zone": "sheikh_zayed",
+   "lat": 30.02562,
+   "lng": 30.98684,
+   "source": "generated",
+   "moved_m": 8.3
+  }
+ ]
+}
