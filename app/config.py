@@ -30,7 +30,7 @@ class BaseConfig:
     INSTANT_STATE_KEEP_MIN = int(os.environ.get("INSTANT_STATE_KEEP_MIN", "180"))  # reload shows a finished ride this long
     INSTANT_RATE_LIMIT_ENABLED = True
     INSTANT_LOCATION_LIMIT = (1, 3)        # location updates: 1 per 3 seconds per user
-    INSTANT_REQUEST_LIMIT = (6, 3600)      # "Ride now" requests: 6 per hour per user
+    INSTANT_REQUEST_LIMIT = (6, 3600)      # "Ride now" requests: 6 created per hour per user (refused tries do not count)
 
     # Simulated payments (a course project: no real money). The suggested contribution is
     # distance_km * FARE_COST_PER_KM_EGP / FARE_SHARE_COUNT, rounded to FARE_ROUND_TO_EGP, never below FARE_MIN_EGP.
