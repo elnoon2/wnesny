@@ -4,6 +4,23 @@ Every travel time used by the AI constraints comes from **one deterministic, off
 point-to-point road matrix. No network, no clock, no randomness. Numbers below were computed on 2026-11-28 by running
 the code on the stored files.
 
+## 00. The site reads v3; the evaluation keeps v2
+
+| What | Path | Used by |
+|---|---|---|
+| 231 points: the 66 v2 points first (same ids, order and coordinates), then 165 points for 41 more Cairo and Giza areas | `app/ai/data/travel_points_v3.json` | the site |
+| Directed minutes and km, 231 × 231; the 66 × 66 part copied unchanged from v2 | `app/ai/data/travel_matrix_v3.json` | the site |
+| Date, server, the areas, validation, SHA-256 checksums | `app/ai/data/travel_matrix_v3.meta.json` | tests |
+
+- Built by `tools/build_travel_matrix_v3.py` (`EXTRA_AREAS`): each area's centre and a ring of four points at
+  1.3 km, with the v2 spacing (0.6 km) and road (150 m) rules. Only the new rows and columns were fetched from OSRM.
+  A new point that no route reaches or leaves is removed (one: `shubra_el_kheima:W`). Validation: no missing pair,
+  no negative time, 2 triangle triples over 5% out of 12.2 million checked.
+- `TravelTimeModel.for_site()` loads v3 (`app/services/ai_matching.travel_model`); `TravelTimeModel.from_files()`
+  still loads v2, so `ai_lab` and the frozen results are unchanged. `tests/test_ai_matrix_v3.py` checks that the v2
+  part of v3 is identical, the checksums, and that every listed area centre is covered.
+- The area centres are approximate district centres, not surveyed points. Coverage is in `COVERAGE.md`, section v3.
+
 ## 0. Step B2 update: the v2 matrix is now the default
 
 | What | Path | Size | Tracked by git? |

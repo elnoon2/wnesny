@@ -80,3 +80,19 @@ and the rest is refused with "This location is X km from the nearest supported p
 door: the rider does not walk to the stored point. The stored point is only used to look up the travel times, which
 are free-flow model times with an error of a few minutes. Decision taken in step C: the default is now 1.5 km
 (`app/ai/constraints.py`, `DEFAULT_MAX_SNAP_KM`).
+
+## v3 for the site: 66 versus 231 points (2026-11-29)
+
+Same method, on a wider box over Cairo and Giza (latitude 29.83 to 30.20, longitude 30.92 to 31.67, every 0.005
+degrees: 11,325 grid points). **Populated areas** are the 3,109 grid points within 3 km of one of 55 centres: the 14
+v2 zone centres (mean of each zone's v2 points) and the 41 area centres of `tools/build_travel_matrix_v3.py`. Snap
+limit 1.5 km.
+
+| Points | Populated points supported | Snap p50 (km) | p90 | max |
+|---|---|---|---|---|
+| v2, 66 | 843 of 3,109 = 27.1% | 0.81 | 1.34 | 1.50 |
+| **v3, 231** | **2,521 of 3,109 = 81.1%** | 0.73 | 1.30 | 1.50 |
+
+The 19% still outside are mostly the outer edge of each 3 km circle and the gaps between the new areas. The site
+shades the covered area on every map and warns at once when a point is outside it. The frozen evaluation keeps the
+v2 numbers above.

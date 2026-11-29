@@ -164,17 +164,34 @@ def test_location_updates_are_limited_to_one_per_three_seconds(app, client_for):
     assert api(d, "POST", "/api/instant/location", {"lat": 30.0, "lng": 31.0}).status_code == 200
 
 
-def test_instant_requests_are_limited_to_six_per_hour(app, client_for):
+def test_refused_instant_requests_do_not_use_up_the_limit(app, client_for):
     app.config["INSTANT_RATE_LIMIT_ENABLED"] = True
-    mono = Fake(1000.0)
-    app.extensions["instant_request_limiter"].clock = mono
+    app.extensions["instant_request_limiter"].clock = Fake(1000.0)
     p = client_for(make_user())
 
-    codes = [api(p, "POST", "/api/instant/request", RIDE_NOW).status_code for _ in range(7)]
+    codes = [api(p, "POST", "/api/instant/request", RIDE_NOW).status_code for _ in range(10)]
 
-    assert codes == [400] * 6 + [429]  # no drivers (400) six times, then limited
+    assert codes == [400] * 10  # no drivers: refused every time, never limited
+
+
+def test_created_instant_requests_are_limited_to_six_per_hour(app, client_for):
+    app.config["INSTANT_RATE_LIMIT_ENABLED"] = True
+    mono = Fake(1000.0)
+    limiter = app.extensions["instant_request_limiter"]
+    limiter.clock = mono
+    driver, passenger = make_user(), make_user()
+    d, p = client_for(driver), client_for(passenger)
+    api(d, "POST", "/api/instant/online", ONLINE)
+    for _ in range(5):                     # five requests already created this hour
+        limiter.hit(f"user:{passenger.id}")
+
+    asked = api(p, "POST", "/api/instant/request", RIDE_NOW)
+    assert asked.status_code == 201        # the sixth is created and counted
+    api(p, "POST", f"/api/instant/requests/{asked.get_json()['request_id']}/cancel")
+    limited = api(p, "POST", "/api/instant/request", RIDE_NOW)
+    assert limited.status_code == 429 and "Too many Ride now requests" in limited.get_json()["error"]
     mono.value += 3601
-    assert api(p, "POST", "/api/instant/request", RIDE_NOW).status_code == 400
+    assert api(p, "POST", "/api/instant/request", RIDE_NOW).status_code != 429   # the window has passed
 
 
 def test_rate_limits_are_off_by_default_in_testing(app):

@@ -164,7 +164,8 @@ Request details (in `request_service`):
   only** (`INSTANT_SEARCH_RADIUS_M`), not along the route. Direction is checked with the existing wrong-direction
   filter, but only when the instant ride has a route.
 - **Limits:** location updates 1 per 3 seconds per user, and Ride now requests 6 per hour per user (`rate_limit.py`,
-  in memory, per process). They are off in Testing, and the tests enable them.
+  in memory, per process). Only Ride now requests that are created count: a try the app refuses (no driver near, a place
+  outside the covered area) does not use up the limit. They are off in Testing, and the tests enable them.
 - **Testing time:** always use `local_now()`. Tests control it with `app.models.base.set_clock()`, and nothing ever
   sleeps.
 - **SQLite migrations:** `migrations/env.py` turns foreign keys off for the migration connection, because batch

@@ -6,7 +6,7 @@ Errors: {"error": "..."} with 400 (rule broken), 404 (not your request) or 429 (
 
 from functools import wraps
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, make_response, request
 from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
@@ -31,19 +31,29 @@ def json_api(fn):
     return wrapper
 
 
-def rate_limited(limiter_name: str, message: str):
-    """Per-user sliding-window limit (in memory, per process)."""
+def rate_limited(limiter_name: str, message: str, count_refused: bool = True):
+    """Per-user sliding-window limit (in memory, per process).
+
+    With count_refused=False only calls that succeed (2xx) use up the limit: an attempt the app refuses (no driver
+    near, a place outside the covered area) does not count, so a passenger is never locked out by refusals alone.
+    """
 
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
-            if current_app.config["INSTANT_RATE_LIMIT_ENABLED"]:
-                limiter = current_app.extensions[limiter_name]
-                key = f"user:{current_user.id}"
-                if limiter.is_limited(key):
-                    return jsonify(error=message), 429
+            if not current_app.config["INSTANT_RATE_LIMIT_ENABLED"]:
+                return fn(*args, **kwargs)
+            limiter = current_app.extensions[limiter_name]
+            key = f"user:{current_user.id}"
+            if limiter.is_limited(key):
+                return jsonify(error=message), 429
+            if count_refused:
                 limiter.hit(key)
-            return fn(*args, **kwargs)
+                return fn(*args, **kwargs)
+            response = make_response(fn(*args, **kwargs))
+            if response.status_code < 400:
+                limiter.hit(key)
+            return response
 
         return wrapper
 
@@ -123,7 +133,7 @@ def reject(request_id: int):
 
 @bp.route("/request", methods=["POST"])
 @login_required
-@rate_limited("instant_request_limiter", "Too many Ride now requests. Please try again later.")
+@rate_limited("instant_request_limiter", "Too many Ride now requests. Please try again later.", count_refused=False)
 @json_api
 def request_now():
     data = body()

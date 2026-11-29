@@ -77,9 +77,10 @@ venv-analysis\Scripts\python -m evaluation.interests.run_interests          # ad
 venv-analysis\Scripts\python -m ai_lab.export_dashboard                     # copy the final matching results to the site
 ```
 
-The old OSRM matrix and the zone catalog (`simulation/`) have never been committed: they exist only in this working
-copy, and all of this works offline only while they are present (except `profile_boston`, which needs the Kaggle CSV).
-The AI travel-time files in `app/ai/data/` (66 points, small JSON files) are meant to be committed with the code. Re-fetch them with `simulation.build_zones` and `simulation.routes` (network, 1
+The old OSRM matrix and the zone catalog (`simulation/`) are committed, so all of this works offline (except
+`profile_boston`, which needs the Kaggle CSV). The AI travel-time files in `app/ai/data/` are committed too: v2 (66
+points) for the frozen evaluation and v3 (231 points over Cairo and Giza, `tools/build_travel_matrix_v3.py`) for the
+site. Re-fetch the zone catalog and the old matrix with `simulation.build_zones` and `simulation.routes` (network, 1
 request per second). Generated data goes to `data/raw/` and `data/cleaned/`, experiment results to `evaluation/output/` (all git-ignored). The small summaries are copied to
 `app/static/evaluation/` for the AI demo page. Results and limitations are in `evaluation/README.md` and
 `simulation/README.md`.

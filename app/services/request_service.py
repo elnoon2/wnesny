@@ -114,6 +114,11 @@ def create_request(ride_id: int, passenger: User,
     elif unpriced:
         price_status = "unpriced"
 
+    if cancel_previous is not None:
+        # Retire the previous offer first, so the one-pending-offer index sees it gone. This flush runs before the
+        # new request is built: building it links it to the ride, and a flush in between warns and skips that link.
+        cancel_previous.status = "cancelled"
+        db.session.flush()
     request = RideRequest(
         ride=ride, passenger=passenger, status="pending",
         pickup_text=pickup_text or None, pickup_lat=pickup_lat, pickup_lng=pickup_lng,
@@ -123,9 +128,6 @@ def create_request(ride_id: int, passenger: User,
         confirmed_amount_piasters=amount, price_status=price_status,
         detour_s=detour_s, detour_status=detour_status,
     )
-    if cancel_previous is not None:
-        cancel_previous.status = "cancelled"
-        db.session.flush()  # retire the previous offer first, so the one-pending-offer index sees it gone
     db.session.add(request)
     if offer_expires_at is not None:
         notification_service.create_notification(

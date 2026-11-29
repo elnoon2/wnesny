@@ -1,5 +1,7 @@
 """Trip stages after acceptance: on the way, arrived, started with a one-time pickup PIN, completed."""
 
+import re
+
 import pytest
 from sqlalchemy import select
 
@@ -148,7 +150,10 @@ def test_trip_routes_and_pin_on_page(app, client_for, booked):
     ride, driver, passenger, request = booked
     d, p = client_for(driver), client_for(passenger)
     assert request.pickup_pin in p.get(f"/rides/{ride.id}").get_data(as_text=True)
-    assert request.pickup_pin not in d.get(f"/rides/{ride.id}").get_data(as_text=True)
+    # The public map settings (the covered area's coordinates) are left out: a 4-digit PIN can occur inside them.
+    driver_page = re.sub(r'<script type="application/json" id="map-config">.*?</script>', "",
+                         d.get(f"/rides/{ride.id}").get_data(as_text=True), flags=re.S)
+    assert request.pickup_pin not in driver_page
     for path in ("en-route", "arrived"):
         assert d.post(f"/rides/{ride.id}/trip/{path}", data={"csrf_token": d.csrf_token}).status_code == 302
     # The passenger cannot start their own ride.
