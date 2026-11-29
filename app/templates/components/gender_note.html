@@ -1,0 +1,10 @@
+{% from "components/icon.html" import icon %}
+{# Reminds the signed-in user that their same-gender preference is on (gender_service), with a link to change it. #}
+{% macro same_gender_note(role) %}
+  {% if current_user.is_authenticated and current_user.same_gender_only %}
+    <p class="wn-note mb-4">{{ icon('info-circle', size='sm') }}
+      {%- if role == 'driver' %}Only passengers of your gender can find and request your rides.
+      {%- else %}You are matched only with drivers of your gender.{% endif %}
+      <a href="{{ url_for('profile.edit') }}#gender-title">Change this on your profile</a>.</p>
+  {% endif %}
+{% endmacro %}

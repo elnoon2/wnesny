@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import EDUCATION_VISIBILITIES, Interest, Ride, RideRequest, User
+from app.services import gender_service
 from app.services.validation import EDUCATION_LEVEL_LABELS, clean_conversation_preference, clean_name
 
 BIO_MAX_LENGTH = 500
@@ -103,7 +104,13 @@ def update_profile(user: User, data: Mapping[str, str], interest_ids: Iterable[s
 
     interests = _interests_by_ids(interest_ids)
 
+    # Gender can be set or changed here, never cleared (a blank field keeps the saved one).
+    gender = gender_service.clean_gender(data.get("gender"), required=False) or user.gender
+    same_gender_only = gender_service.clean_preference(data.get("same_gender_only") == "yes", gender)
+
     user.name = name
+    user.gender = gender
+    user.same_gender_only = same_gender_only
     user.bio = bio or None
     user.conversation_preference = conversation_preference
     user.education_level = education_level

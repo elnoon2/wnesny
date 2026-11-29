@@ -39,7 +39,7 @@
     <div class="list-group small mb-2" data-results role="listbox" aria-label="Search results"></div>
     <div class="map-canvas border" data-map role="application" aria-label="Map for the {{ label|lower }}"></div>
     <div class="d-flex justify-content-between align-items-start gap-2 mt-1">
-      <small class="text-muted">Click the map or drag the marker to adjust it.</small>
+      <small class="text-muted">Click the map or drag the marker to adjust it. The shaded circles are the area Wnesny covers.</small>
       <button type="button" class="btn btn-link btn-sm p-0" data-clear>Clear point</button>
     </div>
     <div class="small text-danger" data-error role="status" aria-live="polite"></div>
@@ -50,13 +50,13 @@
 {% endmacro %}
 
 {# Read-only map. `data` = {"points": [{kind, label, lat, lng}], "route": [[lat, lng], ...] | null} #}
-{% macro route_map(element_id, data, height=280) %}
+{% macro route_map(element_id, data, height=280, route_label="Driver's route") %}
 <div class="map-only">
   <div class="map-canvas border" id="{{ element_id }}" data-route-map="{{ element_id }}-data"
        style="height: {{ height }}px" role="img" aria-label="Map of the route"></div>
   <ul class="wn-legend" aria-label="Map legend">
     <li><span class="wn-marker wn-marker--stop" aria-hidden="true"><span></span></span>Start and destination</li>
-    {% if data.route %}<li><span class="wn-marker wn-marker--route" aria-hidden="true"><span></span></span>Driver's route</li>{% endif %}
+    {% if data.route %}<li><span class="wn-marker wn-marker--route" aria-hidden="true"><span></span></span>{{ route_label }}</li>{% endif %}
     {% if data.points|selectattr('kind', 'in', ['pickup', 'dropoff'])|list %}
       <li><span class="wn-marker wn-marker--pickup" aria-hidden="true"><span></span></span>Pickup</li>
       <li><span class="wn-marker wn-marker--dropoff" aria-hidden="true"><span></span></span>Drop-off</li>

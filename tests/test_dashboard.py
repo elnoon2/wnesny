@@ -3,7 +3,7 @@ from datetime import timedelta
 from app.extensions import db
 from app.models.base import local_now
 from app.services import history_service, notification_service
-from tests.factories import make_completed_ride, make_message, make_request, make_review, make_ride, make_user
+from tests.factories import start_trip, make_completed_ride, make_message, make_request, make_review, make_ride, make_user
 
 
 def test_dashboard_counts_and_lists(app):
@@ -112,6 +112,7 @@ def test_completed_ride_notification_invites_rating(app):
     make_request(ride, passenger, status="accepted")
     db.session.commit()
 
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(ride.id, driver)
 
     n = db.session.query(Notification).filter_by(user_id=passenger.id, type="ride_completed").one()

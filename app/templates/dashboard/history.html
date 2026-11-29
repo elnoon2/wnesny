@@ -2,6 +2,7 @@
 {% from "components/badges.html" import status_badge %}
 {% from "components/empty.html" import empty_state %}
 {% from "components/rows.html" import ride_route %}
+{% from "components/payment.html" import payment_badge %}
 {% from "_people.html" import stars %}
 
 {% block title %}Ride history · Wnesny{% endblock %}
@@ -27,6 +28,7 @@
               </div>
               <div class="wn-row__side">
                 {{ status_badge(entry.status) }}
+                {{ payment_badge(payments.get(entry.ride.id)) }}
                 {% if entry.status == 'completed' and entry.other_person %}
                   {% if entry.reviewed %}
                     <span class="wn-meta" data-rated>Rated

@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask_login import UserMixin
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
@@ -9,6 +9,7 @@ from app.models.base import local_now
 
 CONVERSATION_PREFERENCES = ("talkative", "quiet", "depends")
 EDUCATION_VISIBILITIES = ("public", "matches", "private")
+GENDERS = ("female", "male")  # self-declared; used only for the optional same-gender preference
 
 user_interests = db.Table(
     "user_interests",
@@ -28,6 +29,7 @@ class User(UserMixin, db.Model):
             "education_visibility IN ('public', 'matches', 'private')",
             name="education_visibility_valid",
         ),
+        CheckConstraint("gender IS NULL OR gender IN ('female', 'male')", name="gender_valid"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -51,6 +53,15 @@ class User(UserMixin, db.Model):
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set at registration
+    # Server-side admin flag (admin_service checks it; granted only with `flask make-admin`).
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Self-declared at registration (NULL for accounts made before it was asked). Never shown to other users.
+    gender: Mapped[str | None] = mapped_column(String(10))
+    # "Only ride with people of my gender": as a driver, only same-gender passengers; as a passenger, only
+    # same-gender drivers (gender_service). Needs a gender. A preference, not a verified safety guarantee.
+    same_gender_only: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Optional interest questionnaire: None = not answered yet, "skipped" or "completed".
+    onboarding_status: Mapped[str | None] = mapped_column(String(20))
 
     interests: Mapped[list["Interest"]] = relationship(secondary=user_interests, back_populates="users")
     rides: Mapped[list["Ride"]] = relationship(back_populates="driver")
@@ -66,6 +77,8 @@ class Interest(db.Model):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(80), unique=True)
+    # A name a user added themselves (not in the predefined list).
+    is_custom: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     users: Mapped[list[User]] = relationship(secondary=user_interests, back_populates="interests")
 

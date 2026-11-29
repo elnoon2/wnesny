@@ -19,13 +19,17 @@ from app.services import (
     safety_service,
 )
 from app.services.instant_service import InstantRequestNotFound
-from app.services.matching_service import MatchQuery
-from tests.factories import make_request, make_ride, make_user
+from app.services.ai_matching import SearchQuery as MatchQuery
+from tests.factories import start_trip, make_request, make_ride, make_user
 
 START = datetime(2030, 3, 1, 8, 0, 0)
-# Passenger trip going east along latitude 30.0 (about 5.8 km).
-PICKUP = ("Arkan gate", 30.0, 31.03)
-DROPOFF = ("Badya gate", 30.0, 31.09)
+# Supported map points (app/ai/data/travel_points_v2.json). Drivers start in Downtown and drive east to Nasr City;
+# the passenger's trip goes east between them (Downtown east -> Nasr City west).
+DRIVER_AT, DRIVER_DEST = (30.04439, 31.23575), (30.07327, 31.34587)
+PICKUP = ("Downtown gate", 30.05314, 31.2544)
+DROPOFF = ("Nasr City gate", 30.06355, 31.3219)
+FAR_AT, FAR_DEST = (30.01917, 31.50374), (30.01888, 31.51202)   # New Cairo: well over 15 minutes from the pickup
+WEST_AT, WEST_DEST = (30.06394, 31.28989), (30.04258, 31.22407)  # Abbassia -> Zamalek: the other way
 
 
 class FakeNow:
@@ -62,7 +66,7 @@ def straight_routes(monkeypatch):
     return calls
 
 
-def online(driver, at=(30.0, 31.0), dest=(30.0, 31.12), dest_text="Smart Village"):
+def online(driver, at=DRIVER_AT, dest=DRIVER_DEST, dest_text="Nasr City"):
     return instant_service.go_online(driver, dest_text, dest[0], dest[1], at[0], at[1])
 
 
@@ -83,11 +87,11 @@ def test_go_online_creates_instant_ride_with_route(app, straight_routes):
 
     ride = online(driver)
 
-    assert (ride.mode, ride.status, ride.origin, ride.destination) == ("instant", "open", "Current location", "Smart Village")
-    assert (ride.current_lat, ride.current_lng, ride.location_updated_at) == (30.0, 31.0, START)
+    assert (ride.mode, ride.status, ride.origin, ride.destination) == ("instant", "open", "Current location", "Nasr City")
+    assert (ride.current_lat, ride.current_lng, ride.location_updated_at) == (*DRIVER_AT, START)
     assert ride.departure_time == START
-    assert ride_service.route_points(ride)[0] == [30.0, 31.0] and ride.distance_m == 10000
-    assert straight_routes == [(30.0, 31.0, 30.0, 31.12)]
+    assert ride_service.route_points(ride)[0] == list(DRIVER_AT) and ride.distance_m == 10000
+    assert straight_routes == [(*DRIVER_AT, *DRIVER_DEST)]
 
 
 @pytest.mark.parametrize(("args", "message"), [
@@ -204,8 +208,8 @@ def test_find_candidates_excludes_stale_locations(app, now):
 
 def test_find_candidates_excludes_drivers_beyond_radius(app):
     near, far, passenger = make_user(), make_user(), make_user()
-    near_ride = online(near, at=(30.0, 31.0))
-    online(far, at=(30.0, 31.2), dest=(30.0, 31.3))  # ~16 km from the pickup
+    near_ride = online(near)
+    online(far, at=FAR_AT, dest=FAR_DEST)
 
     assert candidates(passenger) == [near_ride]
 
@@ -230,8 +234,8 @@ def test_find_candidates_excludes_full_own_blocked_and_already_requested(app):
 
 def test_find_candidates_excludes_wrong_direction(app):
     eastbound, westbound, passenger = make_user(), make_user(), make_user()
-    east = online(eastbound, at=(30.0, 31.0), dest=(30.0, 31.12))
-    online(westbound, at=(30.0, 31.06), dest=(30.0, 30.98))       # within radius but driving the other way
+    east = online(eastbound)
+    online(westbound, at=WEST_AT, dest=WEST_DEST)                  # close by but driving the other way
 
     assert candidates(passenger) == [east]
 
@@ -279,7 +283,7 @@ def test_request_now_creates_pending_instant_request_and_notifies_driver(app):
 
     assert (request.ride_id, request.status, request.is_instant) == (ride.id, "pending", True)
     assert request.offer_expires_at == START + timedelta(seconds=30)
-    assert (request.pickup_text, request.pickup_lat, request.dropoff_lng) == ("Arkan gate", 30.0, 31.09)
+    assert (request.pickup_text, request.pickup_lat, request.dropoff_lng) == ("Downtown gate", PICKUP[1], DROPOFF[2])
     [notification] = db.session.scalars(select(Notification).where(Notification.user_id == driver.id)).all()
     assert notification.type == "instant_request" and notification.link == "/instant/drive"
     assert "Passenger Pat" in notification.text
@@ -319,11 +323,13 @@ def test_second_active_instant_request_is_rejected(app):
 @pytest.fixture
 def two_drivers(app):
     """A preferred driver (shares the passenger's interest) and a second one."""
-    music = Interest(name="Music")
-    db.session.add(music)
-    passenger, first, second = make_user(), make_user(name="First Driver"), make_user(name="Second Driver")
-    passenger.interests = [music]
-    first.interests = [music]
+    shared = [Interest(name=n) for n in ("Music", "Travel", "Reading")]
+    db.session.add_all(shared)
+    passenger = make_user(conversation_preference="quiet")
+    first = make_user(name="First Driver", conversation_preference="quiet")
+    second = make_user(name="Second Driver", conversation_preference="talkative")
+    passenger.interests = shared
+    first.interests = shared            # three shared interests and the same conversation style: the better match
     db.session.commit()
     return passenger, online(first), online(second)
 
@@ -480,6 +486,7 @@ def test_live_location_only_for_the_accepted_passenger(app, now):
         with pytest.raises(InstantRequestNotFound):
             instant_service.get_instant_status(offer.id, intruder)
 
+    start_trip(offer.ride_id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(offer.ride_id, driver)
     done = instant_service.get_instant_status(offer.id, passenger)
     assert done["state"] == "completed" and done["driver_location"] is None
@@ -492,7 +499,7 @@ def test_pickup_and_dropoff_stay_private(app):
 
     [incoming] = instant_service.list_incoming_instant(driver)
     assert incoming["request_id"] == offer.id and incoming["seconds_left"] == 30
-    assert incoming["points"]["pickup"]["label"] == "Arkan gate"
+    assert incoming["points"]["pickup"]["label"] == "Downtown gate"
     assert request_service.private_points(offer, stranger) is None
     assert instant_service.list_incoming_instant(stranger) == []
 
@@ -541,6 +548,7 @@ def test_chat_completion_and_reviews_work_for_an_instant_ride(app, now):
     assert [m.body for m in chat_service.list_messages(offer.id, driver)] == ["I'm at the gate.", "Two minutes away."]
 
     now.advance(15 * 60)
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(ride.id, driver)
     assert chat_service.is_chat_active(reload(offer)) is False
 

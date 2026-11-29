@@ -1,0 +1,133 @@
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/choices.html" import segmented %}
+{% from "components/forms.html" import field %}
+{% from "components/notice.html" import notice %}
+{# Simulated payments (a course project: no real money). Every payment screen shows the demo notice.
+   Card fields are never filled back except the expiry date, and nothing here ever stores them. #}
+
+{% set DEMO_NOTICE = "Demo payment. No real money is charged and no card details are stored." %}
+{% set PAY_OPTIONS = [
+  ('cash', 'Cash', 'Pay the driver in person. The driver confirms it.'),
+  ('demo_card', 'Demo card', 'A test card. No real money is charged.'),
+  ('demo_wallet', 'Demo wallet', 'A pretend wallet that always works.'),
+] %}
+
+{# A plain sentence (no box, no icon): always visible, never decoration. #}
+{% macro demo_notice() %}<p class="wn-demo-note" data-demo-notice>{{ DEMO_NOTICE }}</p>{% endmacro %}
+
+{# The badge for a payment (always icon and text): Pending cash, Paid, Failed, Refunded. #}
+{% macro payment_badge(payment) -%}
+  {%- if payment %}{{ status_badge('pay_' ~ payment.status) }}{% endif -%}
+{%- endmacro %}
+
+{# The pay form. js/payment.js shows the card fields only for Demo card and switches the button label. The amount is
+   never sent: the server computes it. #}
+{% macro pay_form(action, amount_label, chosen=none, expiry='', prefix='pay') %}
+<form method="post" action="{{ action }}" class="wn-pay" data-pay-form novalidate autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ segmented('method', 'How do you want to pay?', PAY_OPTIONS, chosen=chosen, id_prefix=prefix ~ '-method') }}
+  <div class="wn-pay__card" data-card-fields{% if chosen != 'demo_card' %} hidden{% endif %}>
+    {{ field('card_number', 'Card number', required=true, id=prefix ~ '-card-number',
+             attrs={'autocomplete': 'off', 'inputmode': 'numeric', 'maxlength': 23, 'spellcheck': 'false'}) }}
+    <div class="wn-pay__row">
+      {{ field('card_expiry', 'Expiry (MM/YY)', value=expiry, required=true, id=prefix ~ '-card-expiry', placeholder='MM/YY',
+               attrs={'autocomplete': 'off', 'inputmode': 'numeric', 'maxlength': 7}) }}
+      {{ field('card_cvv', 'CVV', required=true, id=prefix ~ '-card-cvv',
+               attrs={'autocomplete': 'off', 'inputmode': 'numeric', 'maxlength': 3}) }}
+    </div>
+    <p class="form-text" data-test-cards>Test cards: 4242 4242 4242 4242 works. 4000 0000 0000 0002 is always declined.
+      Use any future date and any 3 digits.</p>
+  </div>
+  <button type="submit" class="btn btn-primary" data-pay-button
+          data-label-pay="Pay {{ amount_label }}" data-label-cash="Choose cash">
+    {{- 'Choose cash' if chosen == 'cash' else 'Pay ' ~ amount_label -}}
+  </button>
+</form>
+{% endmacro %}
+
+{# The Contribution section on the ride page, for the accepted passenger and the driver (payment_service.payment_box).
+   pay_form_values: {method, card_expiry} kept after an error (never the number or the CVV). #}
+{% macro contribution_section(box, pay_form_values=none, pay_error=none) %}
+  {% set payment = box.payment %}
+  {% set values = pay_form_values or {} %}
+  <section class="wn-contribution" id="contribution" aria-labelledby="contribution-heading">
+    <h2 class="h5" id="contribution-heading">Contribution</h2>
+    {% if box.amount is none %}
+      <p class="mb-2">Agree on the contribution in the chat.</p>
+    {% else %}
+      <p class="wn-contribution__amount mb-0">{% if (payment and payment.status != 'failed') or box.from_quote %}{{ box.amount_label }}{% else %}About {{ box.amount_label }}{% endif %}</p>
+      {% if box.from_quote %}
+        <p class="text-muted small">The contribution confirmed with the pre-booking quote for this trip.</p>
+      {% else %}
+        <p class="text-muted small">Based on the distance, shared between you and {{ 'the driver' if box.role == 'passenger' else 'your passenger' }}.</p>
+      {% endif %}
+    {% endif %}
+    {{ demo_notice() }}
+
+    {% if payment and payment.status != 'failed' %}
+      <p class="wn-contribution__status">{{ payment_badge(payment) }}
+        <span>{{ payment.method_label }}</span>
+        <a href="{{ url_for('payments.receipt', payment_id=payment.id) }}">View receipt</a></p>
+    {% endif %}
+
+    {% if box.role == 'passenger' %}
+      {% if pay_error %}
+        {{ notice('error', pay_error) }}
+      {% elif payment and payment.status == 'failed' %}
+        {{ notice('error', payment_failure_help(payment)) }}
+      {% endif %}
+      {% if box.can_pay %}
+        {# The #contribution anchor brings the reader back to this section (and its error) after the POST. #}
+        {{ pay_form(url_for('payments.pay', request_id=box.request.id, _anchor='contribution'), box.amount_label, chosen=values.get('method'),
+                    expiry=values.get('card_expiry', '')) }}
+      {% elif payment and payment.status == 'pending' %}
+        <p class="text-muted small mb-0">Pay the driver in cash. They confirm it here when they receive it.</p>
+      {% endif %}
+    {% else %}
+      {% if not payment %}
+        <p class="text-muted small mb-0">{% if box.amount is none %}No payment yet.{% else %}Not paid yet.{% endif %}</p>
+      {% elif payment.status == 'failed' %}
+        <p class="text-muted small mb-0">The last payment attempt did not go through.</p>
+      {% endif %}
+      {% if box.can_confirm %}
+        <form method="post" action="{{ url_for('payments.confirm_cash', payment_id=payment.id) }}" class="mt-2"
+              data-confirm="Confirm that you received {{ box.amount_label }} in cash?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary">Confirm cash received</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endmacro %}
+
+{# The failure text: what happened and how to fix it. #}
+{% macro payment_failure_help(payment) -%}
+  {%- if payment.failure_reason == 'Card declined' -%}Card declined. Try another card or choose cash.
+  {%- elif payment.failure_reason -%}{{ payment.failure_reason }} Try again or choose cash.
+  {%- else -%}The payment did not go through. Try again or choose cash.{%- endif -%}
+{%- endmacro %}
+
+{# Pieces the instant pages clone (instant_common.js paymentBox) and fill with textContent only. #}
+{% macro payment_templates(prefix='live-pay') %}
+<template id="tpl-pay-box">
+  <section class="wn-contribution" aria-label="Contribution">
+    <h3 class="h6 mb-1">Contribution</h3>
+    <p class="wn-contribution__amount mb-0" data-amount hidden></p>
+    <p class="text-muted small" data-explain hidden></p>
+    <p class="mb-2" data-none hidden>Agree on the contribution in the chat.</p>
+    {{ demo_notice() }}
+    <p class="wn-contribution__status" data-status hidden><span data-badge></span> <span data-method></span>
+      <a href="#" data-receipt hidden>View receipt</a></p>
+    <p class="text-muted small mb-0" data-waiting hidden></p>
+    <div data-error hidden>{{ notice('error', '') }}</div>
+    <div data-form-slot></div>
+    <div data-confirm-slot></div>
+  </section>
+</template>
+<template id="tpl-pay-form">{{ pay_form('#', '0 EGP', prefix=prefix) }}</template>
+<template id="tpl-pay-confirm"><button type="button" class="btn btn-primary mt-2">Confirm cash received</button></template>
+{% for status in ('pending', 'paid', 'failed', 'refunded') %}
+  <template id="tpl-pay-badge-pay_{{ status }}">{{ status_badge('pay_' ~ status) }}</template>
+{% endfor %}
+{% endmacro %}

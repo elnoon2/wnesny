@@ -1,6 +1,6 @@
 """Demo data for presentations and manual testing: `flask seed-demo`, `flask refresh-demo`, `flask clear-demo`.
 
-Safety rules (see CLAUDE.md, "Demo data"):
+Safety rules (see docs/development-guide.md, "Demo data"):
 - Demo users are recognised ONLY by the email domain DEMO_DOMAIN. Nothing here reads, changes or deletes a user,
   ride, request or message that does not belong to a demo user or a demo ride.
 - The commands refuse to run under the Production config (checked in app/cli.py before anything touches the DB).
@@ -21,10 +21,14 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, func, or_, select, update
 
 from app.extensions import db
-from app.models import Block, Interest, Message, Notification, Report, Review, Ride, RideRequest, User, user_interests
+from app.models import (Block, Interest, Message, Notification, Payment, Report, Review, Ride, RideRequest, User,
+                        user_interests)
+from app.models import FareQuote, InterestSuggestion, OnboardingAnswer
+from app.models.ride import ride_preferred_interests
 from app.models.base import local_now
-from app.services import (auth_service, chat_service, geo_service, instant_service, profile_service, request_service,
-                          review_service, ride_service)
+from app.services import (trip_service, zone_service, safety_service, auth_service, chat_service, geo_service, instant_service, payment_service, profile_service,
+                          request_service, review_service, ride_service)
+from app.services.payment_gateway import WORKING_TEST_CARD
 from app.services.interest_service import seed_interests
 
 DEMO_DOMAIN = "demo.wnesny.test"
@@ -34,7 +38,7 @@ DEMO_PASSWORD = "wnesny-demo-2026"  # public demo value: never use it for a real
 PLACES = {
     "sheikh_zayed": ("Arkan Plaza, Sheikh Zayed", 30.02253, 30.97877),
     "october": ("Mall of Arabia, 6th of October", 30.00668, 30.97357),
-    "smart_village": ("Smart Village", 30.07150, 31.01700),
+    "zayed_north": ("Hyper One, Sheikh Zayed", 30.03650, 31.00050),
     "giza": ("Giza Square", 30.01310, 31.20890),
     "cairo_uni": ("Cairo University, Giza", 30.02760, 31.21010),
     "dokki": ("Dokki, Mesaha Square", 30.03840, 31.21220),
@@ -118,7 +122,7 @@ def clear_demo() -> dict:
     Touches nothing else. Safe to run when there is no demo data. Returns counts per table."""
     users = _demo_user_ids()
     counts = {"users": 0, "rides": 0, "requests": 0, "messages": 0, "reviews": 0, "reports": 0, "blocks": 0,
-              "notifications": 0}
+              "notifications": 0, "payments": 0}
     if not users:
         return counts
     rides = list(db.session.scalars(select(Ride.id).where(Ride.driver_id.in_(users))))
@@ -135,8 +139,17 @@ def clear_demo() -> dict:
     counts["reports"] = run(delete(Report).where(
         or_(Report.reporter_id.in_(users), Report.reported_id.in_(users), Report.ride_id.in_(rides))))
     counts["blocks"] = run(delete(Block).where(or_(Block.blocker_id.in_(users), Block.blocked_id.in_(users))))
+    # A demo admin may have resolved a real user's report: keep that report, forget who resolved it.
+    run(update(Report).where(Report.resolved_by_id.in_(users)).values(resolved_by_id=None))
     counts["notifications"] = run(delete(Notification).where(Notification.user_id.in_(users)))
+    counts["payments"] = run(delete(Payment).where(
+        or_(Payment.request_id.in_(requests), Payment.payer_id.in_(users), Payment.payee_id.in_(users))))
     counts["requests"] = run(delete(RideRequest).where(RideRequest.id.in_(requests)))
+    # Quotes (after the requests that point to them), questionnaire answers and suggestions of demo users or rides.
+    run(delete(FareQuote).where(or_(FareQuote.user_id.in_(users), FareQuote.ride_id.in_(rides))))
+    run(delete(OnboardingAnswer).where(OnboardingAnswer.user_id.in_(users)))
+    run(delete(InterestSuggestion).where(InterestSuggestion.user_id.in_(users)))
+    run(delete(ride_preferred_interests).where(ride_preferred_interests.c.ride_id.in_(rides)))
     counts["rides"] = run(delete(Ride).where(Ride.id.in_(rides)))
     run(delete(user_interests).where(user_interests.c.user_id.in_(users)))
     counts["users"] = run(delete(User).where(User.id.in_(users)))
@@ -168,7 +181,7 @@ PEOPLE = (
     ("youssef", "Youssef Mahmoud", "talkative", ["Football", "Gaming", "Fitness"],
      "Sales manager, driving Downtown to Sheikh Zayed after work.", {}, ("Nissan Sunny", "Black", "YSF 207")),
     ("salma", "Salma Ibrahim", "talkative", ["Music", "Movies", "Art & drawing", "Travel"],
-     "Graphic designer working in Smart Village.",
+     "Graphic designer working in Sheikh Zayed.",
      {"education_visibility": "public", "education_level": "bachelor", "institution": "Helwan University",
       "field_of_study": "Applied Arts"}, None),
     ("ahmed", "Ahmed Mostafa", "quiet", ["History", "Reading", "Science"],
@@ -194,8 +207,8 @@ PEOPLE = (
 )
 
 ROLES = {
-    "mariam": "Main passenger (matches, a chat, a completed ride with reviews, notifications)",
-    "karim": "Main driver (incoming requests, a chat, a completed ride with reviews)",
+    "mariam": "Main passenger (matches, a chat, reviews, a paid and a pending demo payment)",
+    "karim": "Main driver (incoming requests, a chat, reviews, a cash payment to confirm)",
     "omar": "Instant driver, online for Ride now",
     "nour": "Instant driver, online for Ride now",
     "hana": "Passenger with no interests (shows the complete-your-profile hint)",
@@ -216,21 +229,44 @@ def _at(days: int, hour: int, minute: int = 0) -> datetime:
     return (local_now() + timedelta(days=days)).replace(hour=hour, minute=minute, second=0, microsecond=0)
 
 
-def _ride(driver: User, start: str, end: str, departure: datetime, notes: str | None = None) -> Ride:
+def _ride(driver: User, start: str, end: str, departure: datetime, notes: str | None = None, **preferences) -> Ride:
     o, d = PLACES[start], PLACES[end]
     return ride_service.create_ride(driver, o[0], d[0], departure, notes=notes,
-                                    origin_lat=o[1], origin_lng=o[2], dest_lat=d[1], dest_lng=d[2])
+                                    origin_lat=o[1], origin_lng=o[2], dest_lat=d[1], dest_lng=d[2], **preferences)
+
+
+ADMIN_KEY = "admin"
+
+
+def _seed_admin_and_report(p: dict[str, User], password: str) -> None:
+    """A demo admin and one open report for the admin dashboard (the report goes through safety_service)."""
+    admin = auth_service.register_user("Aya Admin", demo_email(ADMIN_KEY), password, "depends", accepted_terms=True,
+                                       gender="female")
+    admin.is_admin = True  # direct write, demo row only: there is no web form that grants admin rights
+    admin.onboarding_status = "skipped"
+    admin.bio = "Demo administrator account for the report dashboard."
+    db.session.commit()
+    p[ADMIN_KEY] = admin
+    safety_service.report_user(p["salma"], p["tarek"].id, "other", "Played music very loud and would not turn it down.")
+
+
+# Self-declared genders of the demo people (the same-gender preference stays off, so every demo flow still works;
+# turn it on from a profile to try it).
+FEMALE = {"mariam", "nour", "salma", "hana", "laila", "dina"}
 
 
 def _make_people(password: str) -> dict[str, User]:
     interest_ids = {i.name: i.id for i in db.session.scalars(select(Interest))}
     people = {}
     for key, name, preference, interests, bio, education, car in PEOPLE:
-        user = auth_service.register_user(name, demo_email(key), password, preference, accepted_terms=True)
+        user = auth_service.register_user(name, demo_email(key), password, preference, accepted_terms=True,
+                                          gender="female" if key in FEMALE else "male")
         data = {"name": name, "conversation_preference": preference, "bio": bio, **education}
         if car:
             data.update(vehicle_model=car[0], vehicle_color=car[1], vehicle_plate=car[2])
         profile_service.update_profile(user, data, [interest_ids[i] for i in interests])
+        # Demo profiles already have interests; "hana" (no interests) is left to try the questionnaire.
+        user.onboarding_status = None if key == "hana" else "completed"
         people[key] = user
     return people
 
@@ -244,8 +280,15 @@ def seed_demo(password: str = DEMO_PASSWORD) -> SeedResult:
         _seed_scheduled(p)
         _seed_history(p)
         _seed_instant(p)
+        _seed_admin_and_report(p, password)
+    zone_service.load_zones()  # shared reference data (Cairo and Giza zones), replaced, never duplicated
     accounts = [(demo_email(key), name, ROLES.get(key, "Rider")) for key, name, *_ in PEOPLE]
+    accounts.append((demo_email(ADMIN_KEY), "Aya Admin", "Admin: reviews user reports at /admin/reports"))
     return SeedResult(counts=demo_counts(), accounts=accounts, password=password)
+
+
+def _interest_id(name: str) -> int:
+    return db.session.scalar(select(Interest.id).where(Interest.name == name))
 
 
 def _seed_scheduled(p: dict[str, User]) -> None:
@@ -254,18 +297,19 @@ def _seed_scheduled(p: dict[str, User]) -> None:
         "zayed_downtown": _ride(p["karim"], "sheikh_zayed", "downtown", _at(1, 7, 30), "Leaving from the main gate."),
         # The same corridor in the OPPOSITE direction: hidden by the wrong-direction filter for Mariam's trip.
         "downtown_zayed": _ride(p["youssef"], "downtown", "sheikh_zayed", _at(1, 17, 30)),
-        "october_smart": _ride(p["karim"], "october", "smart_village", _at(2, 8, 0)),
-        "dokki_smart": _ride(p["karim"], "dokki", "smart_village", _at(3, 8, 15)),
+        "october_smart": _ride(p["karim"], "october", "zayed_north", _at(2, 8, 0)),
+        "dokki_smart": _ride(p["karim"], "dokki", "zayed_north", _at(3, 8, 15), conversation_style="quiet",
+                             preferred_interest_ids=[_interest_id("Podcasts"), _interest_id("Music")]),
         "maadi_newcairo": _ride(p["ahmed"], "maadi", "new_cairo", _at(2, 8, 30)),
-        "nasr_newcairo": _ride(p["mostafa"], "nasr_city", "new_cairo", _at(3, 9, 0)),
+        "nasr_newcairo": _ride(p["mostafa"], "nasr_city", "new_cairo", _at(3, 9, 0), preferred_field="Business"),
         "giza_downtown": _ride(p["youssef"], "giza", "downtown", _at(4, 8, 0)),
         "mohandessin_cairouni": _ride(p["tarek"], "mohandessin", "cairo_uni", _at(1, 8, 45)),
         "heliopolis_downtown": _ride(p["nour"], "heliopolis", "downtown", _at(5, 9, 30)),
-        "zamalek_smart": _ride(p["omar"], "zamalek", "smart_village", _at(5, 7, 45)),
+        "zamalek_smart": _ride(p["omar"], "zamalek", "zayed_north", _at(5, 7, 45)),
         "newcairo_nasr": _ride(p["mostafa"], "new_cairo", "nasr_city", _at(6, 18, 0)),
         "october_giza": _ride(p["tarek"], "october", "giza", _at(6, 7, 15)),
         "maadi_downtown": _ride(p["ahmed"], "maadi", "downtown", _at(7, 8, 0)),
-        "zayed_smart": _ride(p["youssef"], "sheikh_zayed", "smart_village", _at(7, 9, 15)),
+        "zayed_smart": _ride(p["youssef"], "sheikh_zayed", "zayed_north", _at(7, 9, 15)),
     }
     # Incoming requests for the main driver (pending), one of them with private pickup and drop-off points.
     request_service.create_request(rides["october_smart"].id, p["salma"])
@@ -282,6 +326,8 @@ def _seed_scheduled(p: dict[str, User]) -> None:
                          ("mariam", "Great. I will wait at Mesaha Square at 8:10."),
                          ("karim", "Perfect, see you there. Grey Elantra.")):
         chat_service.send_message(chat_request.id, p[sender], body)
+    # Simulated payments: the accepted request has a pending cash payment (the driver can confirm it).
+    payment_service.create_payment(chat_request.id, p["mariam"], "cash")
     # A pending request from the main passenger, and a rejected one.
     request_service.create_request(rides["giza_downtown"].id, p["mariam"])
     request_service.create_request(rides["nasr_newcairo"].id, p["hana"])
@@ -291,7 +337,7 @@ def _seed_scheduled(p: dict[str, User]) -> None:
 
 def _seed_history(p: dict[str, User]) -> None:
     for driver, passenger, start, end, days_ago, reviews in (
-        ("karim", "mariam", "zamalek", "smart_village", 3,
+        ("karim", "mariam", "zamalek", "zayed_north", 3,
          (("mariam", 5, "Calm driver, on time, great music."), ("karim", 4, "Friendly and punctual."))),
         ("tarek", "salma", "mohandessin", "cairo_uni", 9,
          (("salma", 4, "Nice chat, a little late."), ("tarek", 5, "Great company."))),
@@ -302,7 +348,15 @@ def _seed_history(p: dict[str, User]) -> None:
         request = request_service.create_request(ride.id, p[passenger])
         request_service.accept_request(request.id, p[driver])
         chat_service.send_message(request.id, p[passenger], "Thanks, see you at the pickup point.")
+        # The full trip flow: on the way, arrived, started with the passenger's one-time PIN, then completed.
+        trip_service.mark_en_route(ride.id, p[driver])
+        trip_service.mark_arrived(ride.id, p[driver])
+        trip_service.start_trip(ride.id, p[driver], db.session.get(RideRequest, request.id).pickup_pin)
         ride_service.complete_ride(ride.id, p[driver])
+        if driver == "karim":
+            # Simulated payments: one paid demo-card payment, with the public TEST card number (never stored).
+            payment_service.create_payment(request.id, p[passenger], "demo_card",
+                                           {"card_number": WORKING_TEST_CARD, "card_expiry": "12/39", "card_cvv": "123"})
         for reviewer, rating, comment in reviews:
             review_service.create_review(ride.id, p[reviewer], rating, comment)
         ride.departure_time = _at(-days_ago, 8, 0)  # direct write, demo row only: history needs a past date
@@ -375,4 +429,6 @@ def demo_counts() -> dict:
         "reviews": count(select(Review).where(Review.reviewer_id.in_(users))),
         "unread_notifications": count(select(Notification).where(Notification.user_id.in_(users),
                                                                  Notification.is_read.is_(False))),
+        "payments_paid": count(select(Payment).where(Payment.payer_id.in_(users), Payment.status == "paid")),
+        "payments_pending": count(select(Payment).where(Payment.payer_id.in_(users), Payment.status == "pending")),
     }

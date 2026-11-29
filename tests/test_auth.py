@@ -19,7 +19,7 @@ def logged_in_user_id(client):
 
 
 def test_register_creates_user_with_hashed_password_and_normalized_email(app):
-    user = auth_service.register_user("  Omar  ", "  Omar@Example.COM ", "s3cret-pass", "quiet", accepted_terms=True)
+    user = auth_service.register_user("  Omar  ", "  Omar@Example.COM ", "s3cret-pass", "quiet", accepted_terms=True, gender="female")
 
     assert user.id is not None
     assert user.name == "Omar"
@@ -31,35 +31,35 @@ def test_register_creates_user_with_hashed_password_and_normalized_email(app):
 
 def test_register_rejects_duplicate_email_even_with_different_case(app, user):
     with pytest.raises(BusinessRuleError, match="already exists"):
-        auth_service.register_user("Other", "  SARA@example.com", PASSWORD, "quiet", accepted_terms=True)
+        auth_service.register_user("Other", "  SARA@example.com", PASSWORD, "quiet", accepted_terms=True, gender="female")
 
     assert db.session.query(User).count() == 1
 
 
 def test_register_rejects_short_password(app):
     with pytest.raises(BusinessRuleError, match="8"):
-        auth_service.register_user("Omar", "omar@example.com", "1234567", "quiet", accepted_terms=True)
+        auth_service.register_user("Omar", "omar@example.com", "1234567", "quiet", accepted_terms=True, gender="female")
 
 
 def test_register_accepts_password_of_exactly_minimum_length(app):
-    assert auth_service.register_user("Omar", "omar@example.com", "12345678", "quiet", accepted_terms=True).id
+    assert auth_service.register_user("Omar", "omar@example.com", "12345678", "quiet", accepted_terms=True, gender="female").id
 
 
 @pytest.mark.parametrize("preference", ["", "loud", "Talkative", None])
 def test_register_rejects_invalid_conversation_preference(app, preference):
     with pytest.raises(BusinessRuleError, match="valid conversation preference"):
-        auth_service.register_user("Omar", "omar@example.com", PASSWORD, preference, accepted_terms=True)
+        auth_service.register_user("Omar", "omar@example.com", PASSWORD, preference, accepted_terms=True, gender="female")
 
 
 @pytest.mark.parametrize("email", ["", "not-an-email", "a@b", "two@@example.com", "sp ace@example.com"])
 def test_register_rejects_invalid_email(app, email):
     with pytest.raises(BusinessRuleError, match="valid email address"):
-        auth_service.register_user("Omar", email, PASSWORD, "quiet", accepted_terms=True)
+        auth_service.register_user("Omar", email, PASSWORD, "quiet", accepted_terms=True, gender="female")
 
 
 def test_register_rejects_blank_name(app):
     with pytest.raises(BusinessRuleError, match="Name is required"):
-        auth_service.register_user("   ", "omar@example.com", PASSWORD, "quiet", accepted_terms=True)
+        auth_service.register_user("   ", "omar@example.com", PASSWORD, "quiet", accepted_terms=True, gender="female")
 
 
 # authenticate (service)
@@ -90,18 +90,19 @@ def test_register_page_renders(client):
 
 def test_register_route_creates_user_logs_in_and_goes_to_profile(client, csrf_post):
     response = csrf_post("/register", {
-        "name": "Omar", "email": "omar@example.com", "password": PASSWORD, "conversation_preference": "depends", "accept_terms": "yes",
+        "name": "Omar", "email": "omar@example.com", "password": PASSWORD, "conversation_preference": "depends", "accept_terms": "yes", "gender": "male",
     })
 
     assert response.status_code == 302
-    assert response.headers["Location"] == "/profile"
+    # The optional interest questionnaire comes first (it can be skipped), then the profile.
+    assert response.headers["Location"] == "/welcome/interests"
     user = db.session.scalar(select(User).where(User.email == "omar@example.com"))
     assert logged_in_user_id(client) == str(user.id)
 
 
 def test_register_route_flashes_error_and_keeps_input_on_duplicate_email(client, csrf_post, user):
     response = csrf_post("/register", {
-        "name": "Other", "email": "sara@example.com", "password": PASSWORD, "conversation_preference": "quiet", "accept_terms": "yes",
+        "name": "Other", "email": "sara@example.com", "password": PASSWORD, "conversation_preference": "quiet", "accept_terms": "yes", "gender": "male",
     })
 
     html = response.get_data(as_text=True)

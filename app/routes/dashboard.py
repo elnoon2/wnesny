@@ -3,7 +3,7 @@
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
-from app.services import history_service
+from app.services import history_service, payment_service
 
 bp = Blueprint("dashboard", __name__)
 
@@ -17,4 +17,6 @@ def index():
 @bp.route("/history")
 @login_required
 def history():
-    return render_template("dashboard/history.html", entries=history_service.list_ride_history(current_user))
+    entries = history_service.list_ride_history(current_user)
+    return render_template("dashboard/history.html", entries=entries,
+                           payments=payment_service.payments_by_ride(e.ride.id for e in entries))  # one query

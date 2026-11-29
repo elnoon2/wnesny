@@ -7,6 +7,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from app.exceptions import BusinessRuleError
 from app.services import auth_service
+from app.services.gender_service import GENDER_LABELS
 from app.services.validation import CONVERSATION_PREFERENCE_LABELS
 
 bp = Blueprint("auth", __name__)
@@ -33,17 +34,21 @@ def register():
                 password=request.form.get("password", ""),
                 conversation_preference=request.form.get("conversation_preference", ""),
                 accepted_terms=request.form.get("accept_terms") == "yes",
+                gender=request.form.get("gender", ""),
             )
         except BusinessRuleError as error:
             flash(error.message, "error")
             return render_template(
-                "auth/register.html", form=request.form, preferences=CONVERSATION_PREFERENCE_LABELS
+                "auth/register.html", form=request.form, preferences=CONVERSATION_PREFERENCE_LABELS,
+                genders=GENDER_LABELS,
             ), 400
         login_user(user)
-        flash("Your account has been created. Complete your profile and pick your interests.", "success")
-        return redirect(url_for("profile.edit"))
+        flash("Your account has been created. A few optional questions can suggest interests for you.", "success")
+        # The optional interest questionnaire comes first; it can be skipped.
+        return redirect(url_for("onboarding.questionnaire"))
 
-    return render_template("auth/register.html", form={}, preferences=CONVERSATION_PREFERENCE_LABELS)
+    return render_template("auth/register.html", form={}, preferences=CONVERSATION_PREFERENCE_LABELS,
+                           genders=GENDER_LABELS)
 
 
 @bp.route("/login", methods=["GET", "POST"])

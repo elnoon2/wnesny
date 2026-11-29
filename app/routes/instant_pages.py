@@ -34,13 +34,14 @@ def drive():
         acceptUrl=url_for("instant.accept", request_id=0),
         rejectUrl=url_for("instant.reject", request_id=0),
         completeUrl=url_for("rides.complete", ride_id=0),
-    ))
+    ))  # the accepted request's "payment" (with confirm_url for cash) comes from the state endpoint
 
 
 @bp.route("/ride")
 @login_required
 def ride():
     return render_template("instant/ride.html", config=_config(
+        quoteUrl=url_for("quotes.create"),
         stateUrl=url_for("instant.passenger_state"),
         requestUrl=url_for("instant.request_now"),
         statusUrl=url_for("instant.status", request_id=0),

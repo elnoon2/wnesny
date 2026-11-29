@@ -232,7 +232,7 @@ def test_footer_links_to_static_pages(client):
 
 def registration(**overrides):
     data = {"name": "New Nora", "email": "nora@example.com", "password": PASSWORD,
-            "conversation_preference": "quiet", "accept_terms": "yes"}
+            "conversation_preference": "quiet", "accept_terms": "yes", "gender": "female"}
     data.update(overrides)
     return {k: v for k, v in data.items() if v is not None}
 

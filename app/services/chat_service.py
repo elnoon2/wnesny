@@ -1,6 +1,6 @@
 """Chat between a driver and their accepted passenger.
 
-A conversation is the accepted RideRequest itself (no separate table). See CLAUDE.md, "Chat".
+A conversation is the accepted RideRequest itself (no separate table). See docs/development-guide.md, "Chat".
 """
 
 from dataclasses import dataclass

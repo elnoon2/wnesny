@@ -8,7 +8,7 @@ from app.extensions import db
 from app.models import Notification, Ride, RideRequest
 from app.models.base import local_now
 from app.services import notification_service, request_service, ride_service
-from tests.factories import make_request, make_ride, make_user
+from tests.factories import start_trip, make_request, make_ride, make_user
 
 
 def notifications_for(user):
@@ -308,7 +308,7 @@ def test_cancelling_accepted_request_reopens_ride_for_new_passenger(ride_with_dr
 
     db.session.expire_all()
     assert db.session.get(Ride, ride.id).status == "open"
-    # The competitor who was auto-rejected stays rejected (documented in CLAUDE.md).
+    # The competitor who was auto-rejected stays rejected (documented in docs/development-guide.md).
     assert statuses(competitor_req) == ["rejected"]
     # A new passenger can now request and be accepted.
     new_req = request_service.create_request(ride.id, newcomer)
@@ -324,6 +324,7 @@ def test_complete_ride_succeeds_after_accept(ride_with_driver):
     req = request_service.create_request(ride.id, make_user())
     request_service.accept_request(req.id, driver)
 
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     assert ride_service.complete_ride(ride.id, driver).status == "completed"
 
 
@@ -414,8 +415,11 @@ def test_list_my_requests_newest_first(app):
 # ---- Maps: private pickup and drop-off ------------------------------------------------------------
 
 
-def test_create_request_stores_pickup_and_dropoff_rounded(ride_with_driver):
-    ride, _ = ride_with_driver
+def test_create_request_stores_pickup_and_dropoff_rounded(app):
+    # A ride with map points (Sheikh Zayed -> 6th of October); the request's points are on the way.
+    ride = make_ride(make_user(), origin_lat=30.02562, origin_lng=30.98684, destination_lat=29.97245,
+                     destination_lng=30.94481)
+    db.session.commit()
 
     req = request_service.create_request(
         ride.id, make_user(),

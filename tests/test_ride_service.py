@@ -8,21 +8,40 @@ from app.extensions import db
 from app.models import Notification, Ride, RideRequest
 from app.models.base import local_now
 from app.services import profile_service, ride_service
-from tests.factories import make_request, make_ride, make_user
+from tests.factories import start_trip, make_request, make_ride, make_user
 
 
 def tomorrow() -> datetime:
     return local_now() + timedelta(days=1)
 
 
+# Supported map points (matching needs both): Sheikh Zayed -> 6th of October.
+POINTS = {"origin_lat": 30.02562, "origin_lng": 30.98684, "dest_lat": 29.97245, "dest_lng": 30.94481}
+
+
+def create(driver, origin, destination, when, notes=None, **kw):
+    return ride_service.create_ride(driver, origin, destination, when, notes, **{**POINTS, **kw})
+
+
+@pytest.fixture
+def no_routing(monkeypatch):
+    """The routing service is down: the ride is still created, without a drawn route (no network in tests)."""
+    from app.services import geo_service as geo
+
+    def unavailable(*coords):
+        raise BusinessRuleError(geo.UNAVAILABLE_MESSAGE)
+
+    monkeypatch.setattr(geo, "get_route", unavailable)
+
+
 # create_ride
 
 
-def test_create_ride_saves_open_ride_with_stripped_fields(app):
+def test_create_ride_saves_open_ride_with_stripped_fields(app, no_routing):
     driver = make_user()
     when = tomorrow()
 
-    ride = ride_service.create_ride(driver, "  Sheikh Zayed ", " Badya University  ", when, "  Leaving from the mall gate ")
+    ride = create(driver, "  Sheikh Zayed ", " Badya University  ", when, "  Leaving from the mall gate ")
 
     assert ride.id is not None
     assert (ride.origin, ride.destination) == ("Sheikh Zayed", "Badya University")
@@ -32,16 +51,16 @@ def test_create_ride_saves_open_ride_with_stripped_fields(app):
     assert ride.driver == driver
 
 
-def test_create_ride_accepts_datetime_local_string(app):
+def test_create_ride_accepts_datetime_local_string(app, no_routing):
     when = tomorrow().replace(second=0)
 
-    ride = ride_service.create_ride(make_user(), "A", "B", when.strftime("%Y-%m-%dT%H:%M"))
+    ride = create(make_user(), "A", "B", when.strftime("%Y-%m-%dT%H:%M"))
 
     assert ride.departure_time == when
 
 
-def test_create_ride_stores_empty_notes_as_none(app):
-    assert ride_service.create_ride(make_user(), "A", "B", tomorrow(), "   ").notes is None
+def test_create_ride_stores_empty_notes_as_none(app, no_routing):
+    assert create(make_user(), "A", "B", tomorrow(), "   ").notes is None
 
 
 @pytest.mark.parametrize("when", [lambda: local_now() - timedelta(minutes=1), lambda: local_now() - timedelta(days=3)])
@@ -280,6 +299,7 @@ def test_complete_ride_with_accepted_passenger(app):
     ride = make_ride(driver)
     make_request(ride, make_user(), status="accepted")
 
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     assert ride_service.complete_ride(ride.id, driver).status == "completed"
 
 
@@ -317,6 +337,7 @@ def test_completed_ride_cannot_be_cancelled(app):
     driver = make_user()
     ride = make_ride(driver)
     make_request(ride, make_user(), status="accepted")
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(ride.id, driver)
 
     with pytest.raises(BusinessRuleError, match="This ride is completed"):
@@ -395,31 +416,35 @@ def test_create_ride_when_routing_fails_still_creates_ride_without_route(app, mo
     monkeypatch.setattr(geo_service, "get_route", unavailable)
 
     ride = ride_service.create_ride(make_user(), "Arkan Plaza", "Badya University", tomorrow(),
-                                    origin_lat=30.02, origin_lng=30.97, dest_lat=29.98, dest_lng=30.94)
+                                    **POINTS)
 
     assert ride.id is not None
-    assert (ride.origin_lat, ride.destination_lat) == (30.02, 29.98)
+    assert (ride.origin_lat, ride.destination_lat) == (POINTS["origin_lat"], POINTS["dest_lat"])
     assert ride.route_geometry is None and ride.distance_m is None and ride.duration_s is None
 
 
-def test_create_ride_without_coordinates_behaves_as_before(app, monkeypatch):
+def test_create_ride_without_coordinates_is_refused(app, monkeypatch):
     monkeypatch.setattr(geo_service, "get_route", lambda *a: pytest.fail("routing must not be called"))
 
-    ride = ride_service.create_ride(make_user(), "Arkan Plaza", "Badya University", tomorrow())
-
-    assert ride.origin_lat is ride.origin_lng is ride.destination_lat is ride.destination_lng is None
-    assert ride.route_geometry is None and ride.distance_m is None
-    assert ride_service.map_data(ride) is None
+    with pytest.raises(BusinessRuleError, match="choose the start and the destination on the map"):
+        ride_service.create_ride(make_user(), "Arkan Plaza", "Badya University", tomorrow())
+    assert db.session.query(Ride).count() == 0
 
 
-def test_create_ride_with_only_origin_point_stores_it_without_route(app, monkeypatch):
+def test_create_ride_with_only_origin_point_is_refused(app, monkeypatch):
     monkeypatch.setattr(geo_service, "get_route", lambda *a: pytest.fail("routing needs both points"))
 
-    ride = ride_service.create_ride(make_user(), "Arkan Plaza", "Badya University", tomorrow(),
-                                    origin_lat=30.02, origin_lng=30.97)
+    with pytest.raises(BusinessRuleError, match="matching needs both points"):
+        ride_service.create_ride(make_user(), "Arkan Plaza", "Badya University", tomorrow(),
+                                 origin_lat=POINTS["origin_lat"], origin_lng=POINTS["origin_lng"])
 
-    assert ride_service.map_data(ride) == {
-        "points": [{"kind": "origin", "label": "Arkan Plaza", "lat": 30.02, "lng": 30.97}], "route": None}
+
+def test_create_ride_outside_the_supported_area_is_refused(app, monkeypatch):
+    monkeypatch.setattr(geo_service, "get_route", lambda *a: pytest.fail("routing must not be called"))
+
+    with pytest.raises(BusinessRuleError, match="supported point"):
+        create(make_user(), "Far Away", "Badya University", tomorrow(), origin_lat=30.5, origin_lng=31.5)
+    assert db.session.query(Ride).count() == 0
 
 
 @pytest.mark.parametrize("coords", [

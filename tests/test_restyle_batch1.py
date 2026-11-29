@@ -113,7 +113,7 @@ def test_password_toggle_is_a_type_button_with_aria(app, client, url):
 
 def test_register_keeps_input_but_never_the_password_and_shows_the_summary(app, client, csrf_post, user):
     response = csrf_post("/register", {"name": "Other", "email": "sara@example.com", "password": "secret-pass-99",
-                                       "conversation_preference": "quiet", "accept_terms": "yes"})
+                                       "conversation_preference": "quiet", "accept_terms": "yes", "gender": "male"})
     page = html(response, 400)
     assert 'value="Other"' in page and 'value="sara@example.com"' in page
     assert "secret-pass-99" not in page

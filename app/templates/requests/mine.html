@@ -2,6 +2,7 @@
 {% from "components/icon.html" import icon %}
 {% from "components/badges.html" import status_badge, instant_badge %}
 {% from "components/empty.html" import empty_state %}
+{% from "components/payment.html" import payment_badge %}
 {% from "components/rows.html" import ride_route, post_button %}
 {% from "_people.html" import rating_summary %}
 {% from "_map.html" import leaflet_head, leaflet_scripts, route_map with context %}
@@ -45,6 +46,7 @@
         </div>
         <div class="wn-row__side">
           {{ status_badge(req.status) }}
+          {{ payment_badge(payments.get(req.id)) }}
           {% if req.is_instant %}{{ instant_badge('Instant', live=req.status == 'pending') }}{% endif %}
         </div>
         {% set can_rate = req.status == 'accepted' and ride.id in to_rate %}

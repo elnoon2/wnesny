@@ -102,10 +102,8 @@ def test_positive_rate_is_inside_the_configured_range(quick):
     assert low <= quick["pairs"]["good"].mean() <= high
 
 
-def test_labels_do_not_depend_on_the_apps_matching_weights(quick, tmp_path, monkeypatch):
+def test_labels_do_not_depend_on_the_apps_matching_settings(quick, tmp_path, monkeypatch):
     from app.config import BaseConfig
-    monkeypatch.setattr(BaseConfig, "MATCH_WEIGHTS", {"interests": 0.0, "route": 1.0, "education": 0.0,
-                                                      "conversation": 0.0, "field": 0.0})
     monkeypatch.setattr(BaseConfig, "MATCH_TIME_WINDOW_MIN", 120)
     again = run_quick(tmp_path)
     assert again["pairs"].read_bytes() == quick["paths"]["pairs"].read_bytes()

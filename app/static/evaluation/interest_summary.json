@@ -1,0 +1,629 @@
+{
+  "generated_at": "2026-11-23T18:39:49+02:00",
+  "synthetic": true,
+  "dataset": {
+    "file": "labeled_answers.jsonl",
+    "validation": 80,
+    "test": 80,
+    "description": "160 SYNTHETIC Egyptian Arabic answers written for testing and labelled by hand with up to 3 of 12 interest categories (some with none)."
+  },
+  "method": "Threshold chosen on validation by F0.5 (precision weighted), reported on the test split.",
+  "models": [
+    {
+      "name": "keyword_baseline",
+      "label": "Keyword baseline",
+      "available": true,
+      "model": "keyword-baseline-v1",
+      "threshold": 0.7,
+      "validation": {
+        "precision": 0.875,
+        "recall": 0.7692,
+        "coverage": 0.8472,
+        "f0_5": 0.8516
+      },
+      "test": {
+        "precision": 0.9351,
+        "recall": 0.8675,
+        "coverage": 0.9324,
+        "f0_5": 0.9207,
+        "suggestions": 77,
+        "correct": 72,
+        "missed": 11
+      },
+      "validation_sweep": [
+        {
+          "threshold": 0.1,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.15,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.2,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.25,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.35,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.4,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.45,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.5,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.55,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.6,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.65,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.7,
+          "precision": 0.875,
+          "recall": 0.7692,
+          "coverage": 0.8472,
+          "f0_5": 0.8516,
+          "suggestions": 80,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.75,
+          "precision": 0.9429,
+          "recall": 0.3626,
+          "coverage": 0.4444,
+          "f0_5": 0.7143,
+          "suggestions": 35,
+          "correct": 33,
+          "missed": 58
+        },
+        {
+          "threshold": 0.8,
+          "precision": 0.9429,
+          "recall": 0.3626,
+          "coverage": 0.4444,
+          "f0_5": 0.7143,
+          "suggestions": 35,
+          "correct": 33,
+          "missed": 58
+        },
+        {
+          "threshold": 0.85,
+          "precision": 0.8,
+          "recall": 0.044,
+          "coverage": 0.0556,
+          "f0_5": 0.1802,
+          "suggestions": 5,
+          "correct": 4,
+          "missed": 87
+        },
+        {
+          "threshold": 0.9,
+          "precision": 1.0,
+          "recall": 0.022,
+          "coverage": 0.0278,
+          "f0_5": 0.101,
+          "suggestions": 2,
+          "correct": 2,
+          "missed": 89
+        },
+        {
+          "threshold": 0.95,
+          "precision": null,
+          "recall": 0.0,
+          "coverage": 0.0,
+          "f0_5": 0.0,
+          "suggestions": 0,
+          "correct": 0,
+          "missed": 91
+        }
+      ]
+    },
+    {
+      "name": "local_model",
+      "label": "Local model (app default)",
+      "available": true,
+      "model": "local-lexicon-ngram-v1",
+      "threshold": 0.7,
+      "validation": {
+        "precision": 0.9324,
+        "recall": 0.7582,
+        "coverage": 0.8472,
+        "f0_5": 0.8915
+      },
+      "test": {
+        "precision": 0.9726,
+        "recall": 0.8554,
+        "coverage": 0.9189,
+        "f0_5": 0.9467,
+        "suggestions": 73,
+        "correct": 71,
+        "missed": 12
+      },
+      "validation_sweep": [
+        {
+          "threshold": 0.1,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.15,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.2,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.25,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.35,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.4,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.45,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.5,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.55,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.6,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.65,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.7,
+          "precision": 0.9324,
+          "recall": 0.7582,
+          "coverage": 0.8472,
+          "f0_5": 0.8915,
+          "suggestions": 74,
+          "correct": 69,
+          "missed": 22
+        },
+        {
+          "threshold": 0.75,
+          "precision": 0.973,
+          "recall": 0.3956,
+          "coverage": 0.5,
+          "f0_5": 0.7531,
+          "suggestions": 37,
+          "correct": 36,
+          "missed": 55
+        },
+        {
+          "threshold": 0.8,
+          "precision": 0.9697,
+          "recall": 0.3516,
+          "coverage": 0.4444,
+          "f0_5": 0.7175,
+          "suggestions": 33,
+          "correct": 32,
+          "missed": 59
+        },
+        {
+          "threshold": 0.85,
+          "precision": 0.8889,
+          "recall": 0.0879,
+          "coverage": 0.1111,
+          "f0_5": 0.315,
+          "suggestions": 9,
+          "correct": 8,
+          "missed": 83
+        },
+        {
+          "threshold": 0.9,
+          "precision": 1.0,
+          "recall": 0.044,
+          "coverage": 0.0556,
+          "f0_5": 0.1869,
+          "suggestions": 4,
+          "correct": 4,
+          "missed": 87
+        },
+        {
+          "threshold": 0.95,
+          "precision": 1.0,
+          "recall": 0.011,
+          "coverage": 0.0139,
+          "f0_5": 0.0526,
+          "suggestions": 1,
+          "correct": 1,
+          "missed": 90
+        }
+      ]
+    },
+    {
+      "name": "embedding_model",
+      "label": "Multilingual embedding model (Arabic-capable)",
+      "available": true,
+      "model": "embedding:paraphrase-multilingual-MiniLM-L12-v2",
+      "threshold": 0.5,
+      "validation": {
+        "precision": 0.3205,
+        "recall": 0.5495,
+        "coverage": 0.8333,
+        "f0_5": 0.3497
+      },
+      "test": {
+        "precision": 0.325,
+        "recall": 0.6265,
+        "coverage": 0.8649,
+        "f0_5": 0.3596,
+        "suggestions": 160,
+        "correct": 52,
+        "missed": 31
+      },
+      "validation_sweep": [
+        {
+          "threshold": 0.1,
+          "precision": 0.1639,
+          "recall": 0.8791,
+          "coverage": 0.9861,
+          "f0_5": 0.1958,
+          "suggestions": 488,
+          "correct": 80,
+          "missed": 11
+        },
+        {
+          "threshold": 0.15,
+          "precision": 0.1801,
+          "recall": 0.8571,
+          "coverage": 0.9861,
+          "f0_5": 0.2139,
+          "suggestions": 433,
+          "correct": 78,
+          "missed": 13
+        },
+        {
+          "threshold": 0.2,
+          "precision": 0.1963,
+          "recall": 0.8242,
+          "coverage": 0.9722,
+          "f0_5": 0.2316,
+          "suggestions": 382,
+          "correct": 75,
+          "missed": 16
+        },
+        {
+          "threshold": 0.25,
+          "precision": 0.2147,
+          "recall": 0.7692,
+          "coverage": 0.9722,
+          "f0_5": 0.2509,
+          "suggestions": 326,
+          "correct": 70,
+          "missed": 21
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.2278,
+          "recall": 0.7033,
+          "coverage": 0.9722,
+          "f0_5": 0.2634,
+          "suggestions": 281,
+          "correct": 64,
+          "missed": 27
+        },
+        {
+          "threshold": 0.35,
+          "precision": 0.2664,
+          "recall": 0.6703,
+          "coverage": 0.9306,
+          "f0_5": 0.3029,
+          "suggestions": 229,
+          "correct": 61,
+          "missed": 30
+        },
+        {
+          "threshold": 0.4,
+          "precision": 0.297,
+          "recall": 0.6593,
+          "coverage": 0.9028,
+          "f0_5": 0.3337,
+          "suggestions": 202,
+          "correct": 60,
+          "missed": 31
+        },
+        {
+          "threshold": 0.45,
+          "precision": 0.3073,
+          "recall": 0.6044,
+          "coverage": 0.8889,
+          "f0_5": 0.3408,
+          "suggestions": 179,
+          "correct": 55,
+          "missed": 36
+        },
+        {
+          "threshold": 0.5,
+          "precision": 0.3205,
+          "recall": 0.5495,
+          "coverage": 0.8333,
+          "f0_5": 0.3497,
+          "suggestions": 156,
+          "correct": 50,
+          "missed": 41
+        },
+        {
+          "threshold": 0.55,
+          "precision": 0.3233,
+          "recall": 0.4725,
+          "coverage": 0.8056,
+          "f0_5": 0.3451,
+          "suggestions": 133,
+          "correct": 43,
+          "missed": 48
+        },
+        {
+          "threshold": 0.6,
+          "precision": 0.3186,
+          "recall": 0.3956,
+          "coverage": 0.6944,
+          "f0_5": 0.3315,
+          "suggestions": 113,
+          "correct": 36,
+          "missed": 55
+        },
+        {
+          "threshold": 0.65,
+          "precision": 0.3163,
+          "recall": 0.3407,
+          "coverage": 0.6111,
+          "f0_5": 0.3209,
+          "suggestions": 98,
+          "correct": 31,
+          "missed": 60
+        },
+        {
+          "threshold": 0.7,
+          "precision": 0.2809,
+          "recall": 0.2747,
+          "coverage": 0.5556,
+          "f0_5": 0.2796,
+          "suggestions": 89,
+          "correct": 25,
+          "missed": 66
+        },
+        {
+          "threshold": 0.75,
+          "precision": 0.2821,
+          "recall": 0.2418,
+          "coverage": 0.5,
+          "f0_5": 0.273,
+          "suggestions": 78,
+          "correct": 22,
+          "missed": 69
+        },
+        {
+          "threshold": 0.8,
+          "precision": 0.2754,
+          "recall": 0.2088,
+          "coverage": 0.4722,
+          "f0_5": 0.2589,
+          "suggestions": 69,
+          "correct": 19,
+          "missed": 72
+        },
+        {
+          "threshold": 0.85,
+          "precision": 0.3,
+          "recall": 0.1978,
+          "coverage": 0.4167,
+          "f0_5": 0.2719,
+          "suggestions": 60,
+          "correct": 18,
+          "missed": 73
+        },
+        {
+          "threshold": 0.9,
+          "precision": 0.2549,
+          "recall": 0.1429,
+          "coverage": 0.3333,
+          "f0_5": 0.2203,
+          "suggestions": 51,
+          "correct": 13,
+          "missed": 78
+        },
+        {
+          "threshold": 0.95,
+          "precision": 0.2222,
+          "recall": 0.1099,
+          "coverage": 0.3194,
+          "f0_5": 0.1845,
+          "suggestions": 45,
+          "correct": 10,
+          "missed": 81
+        }
+      ]
+    }
+  ],
+  "test": {
+    "rows": 80
+  },
+  "note": "Synthetic labelled examples written by the project team, who also wrote the lexicon: results are optimistic. Real, consented and independently labelled answers are needed before trusting them."
+}

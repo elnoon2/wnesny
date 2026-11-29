@@ -1,109 +1,81 @@
-# Evaluation of the Wnesny matching engine
+# Evaluation
 
-This folder tests whether the matching engine (`app/services/matching_service.py`) ranks rides better than simple
-alternatives. It uses **synthetic data only**. It never touches the app's database, never uses the network, and the
-Flask app never imports anything from here.
+The **matching** AI (hard constraints + Naive Bayes, `app/ai/`) is evaluated in `ai_lab/`, under the frozen protocol
+in `docs/ai/` (one final run on the test split, 2026-11-28: `docs/ai/FINAL_RESULTS.md`). The old weighted engine and
+its evaluation were removed; its pure scoring functions are kept only as a baseline in `ai_lab/legacy_engine.py`.
+
+This folder keeps the two other evaluations: fares and interest suggestions. They use **synthetic data only**, never
+touch the app's database, never use the network, and the Flask app never imports anything from here.
 
 ## Install (separate environment)
 
-The analysis packages (NumPy, pandas, SciPy, statsmodels, Matplotlib) are **not** app dependencies. Install them in
-their own virtual environment, together with the app's requirements:
+The analysis packages are **not** app dependencies. Install them in their own virtual environment, together with
+the app's requirements:
 
 ```powershell
 python -m venv venv-analysis
 venv-analysis\Scripts\python -m pip install -r requirements.txt -r evaluation/requirements-analysis.txt
 ```
 
-## Run
+# Fare and interest evaluations
 
-From the project root:
+These live in subfolders and write to `evaluation/output/`, which Git ignores. The small JSON summaries are copied
+to `app/static/evaluation/`, and the app's **AI demo** page (`/ai-demo`) shows them. Everything here is
+**synthetic** and is labelled that way on the page.
 
-```powershell
-venv-analysis\Scripts\python -m evaluation.run_evaluation --quick
-venv-analysis\Scripts\python -m evaluation.run_evaluation
-```
+| Folder | Command | Output |
+|---|---|---|
+| `../simulation/` | see `simulation/README.md` | the synthetic Egyptian dataset and samples (in `data/raw/`) |
+| `pricing/` | `venv-analysis\Scripts\python -m evaluation.pricing.run_pricing` | `output/pricing/pricing_summary.json`, `pricing_mae.csv` |
+| `interests/` | `venv-analysis\Scripts\python -m evaluation.interests.run_interests [--no-embedding]` | `output/interests/interest_summary.json` |
 
-| Option      | Effect                                                                              |
-|-------------|-------------------------------------------------------------------------------------|
-| `--quick`   | Small sizes from `config.json` ("quick"). Finishes in a few seconds.                |
-| `--out DIR` | Write the results somewhere else (default `evaluation/results/`).                   |
-| `--no-copy` | Don't copy `summary.json` and the charts to `app/static/evaluation/`.               |
+## Fare prediction (`pricing/run_pricing.py`)
 
-The **seed** and every size live in `evaluation/config.json`. The same seed always gives the same data and the same
-numbers, and the seed is recorded in `summary.json`.
+- **Data:** the 12,000 synthetic trips.
+- **Features known before booking only:** distance_km, duration_min (the routing estimate), hour, day of week,
+  working day, peak window, ride_mode, pickup_zone and dropoff_zone.
+- **Excluded:** trip_id, fare_egp (the target), pricing_version, is_synthetic. A test checks this.
+- **Models:** a median baseline (per mode and distance band), Linear Regression (one-hot zones) and Gradient Boosting
+  (scikit-learn, 300 trees, depth 3, seed 2026). They are compared with the configured formula.
+- **Tests:** chronological (train on the first 80% in time, test on the last 20%), and origin-destination pairs never
+  seen in training (20% of pairs held out entirely).
 
-## How it works
+Results on 2026-11-23, MAE in EGP:
 
-1. **Synthetic data** (`synthetic.py`):
-   - **Users:** each belongs to one of K hidden interest communities. They mostly pick interests from their
-     community's pool, plus random interests from a global pool (the noise rate). Conversation preference, home area
-     and education are random. About 40% of users hide their education or leave it empty.
-   - **Rides:** each drives along a straight "corridor" across a synthetic Cairo, in one direction, with a route of 6
-     points and a departure time.
-   - **Scenarios:** each has one passenger, a preferred time and pickup/drop-off points near a corridor. The 10–12
-     candidate rides are rides the engine has to rank (same corridor and direction, or other rides in the time
-     window), plus some built to fail the hard filters: up to 2 going the wrong direction and 1 outside the time
-     window.
-2. **Ground truth comes from the hidden variables, never from the engine's score** (`true_grade`):
-   - **3:** same community, usable route and good time.
-   - **2:** usable route and good time, different community.
-   - **1:** same community, but the route or time is weak.
-   - **0:** otherwise.
+| Method | Chronological, all | Short | Medium | Long | Unseen pairs, all |
+|---|---:|---:|---:|---:|---:|
+| Median baseline | 15.20 | 6.77 | 14.01 | 41.15 | 13.90 |
+| Linear Regression | 8.50 | 6.37 | 6.45 | 17.59 | 7.70 |
+| Gradient Boosting | 4.56 | 2.13 | 5.14 | 10.68 | 3.90 |
+| Configured formula | 4.26 | 1.99 | 4.83 | 10.00 | 3.56 |
 
-   A route is "usable" when the ride is on the passenger's corridor, goes the same way, covers the trip, and both
-   points are within 800 m of the corridor. "Good time" means within 45 minutes. Each label is then replaced by a
-   random other grade with probability 0.1 (label noise), to mimic people disagreeing.
-3. **Methods** (`methods.py`): all rank the same candidates after the engine's own hard filters
-   (`passes_hard_filters`):
-   - random
-   - **baseline:** route and time only, like a classic ride-sharing search
-   - the **Wnesny engine** with its default weights
-   - four **ablations**, each with one factor removed
-   - **equal weights**
+**How to read this:** the target **is generated by the formula** plus bounded noise. The formula's error is only
+that noise, so no model can beat it on average. Gradient Boosting gets close, which means it **learned to
+approximate the generator**. That is all these numbers show. They are **not** evidence about real Egyptian fares,
+because no independent local reference prices were available (see `simulation/README.md`, section 5). The booking flow
+keeps the documented formula.
 
-   Scores come from the engine's pure functions (`factor_scores`, `combine`, `route_score`, `ranking_key`). The
-   scoring is not re-implemented here.
-4. **Metrics** (`metrics.py`): precision@3, recall@3, MRR, NDCG@5, and the rank of the best ride, all per scenario. A
-   ride is relevant when its grade is at least 2. Scenarios with no relevant candidate left after filtering are
-   skipped, because NDCG and recall are undefined for them. The number used is reported.
-5. **Statistics** (`stats.py`):
-   - paired **Wilcoxon** signed-rank tests of engine vs baseline and engine vs random, on NDCG@5 and MRR
-   - **Holm** correction across the tests (statsmodels)
-   - rank-biserial effect size and median difference
-   - seeded **bootstrap** 95% confidence intervals (2,000 resamples) for every mean
-6. **Sensitivity** (`sensitivity.py`):
-   - an interests-weight sweep from 0.05 to 0.85
-   - 200 random Dirichlet weight vectors, and where the default weights rank among them
-   - stability: Kendall tau and top-3 overlap when each weight changes by ±20%
-   - missing data: 0–60% of users hide interests and education
-   - the route/time split from 0 to 1
+## Interest suggestions (`interests/run_interests.py`)
 
-## Outputs (`evaluation/results/`)
+- **Data:** `interests/labeled_answers.jsonl` has 160 **synthetic** Egyptian Arabic answers written for testing:
+  80 validation and 80 test. Each is labelled with 0 to 3 of 12 categories, and the set includes negations ("مبحبش
+  الطبخ"), Franco and English answers, and vague answers with no label.
+- **Models:** the keyword baseline (exact lexicon hits); the app's local model (normalisation, prefixes, negation,
+  character 3-grams); and an optional **multilingual sentence-embedding model** (Arabic-capable,
+  `paraphrase-multilingual-MiniLM-L12-v2`, zero-shot against category descriptions).
+- **Method:** the threshold is tuned on validation to maximise F0.5, so precision counts more and fewer wrong
+  suggestions get through. Precision, recall and coverage are then reported on test.
 
-| File                                         | Meaning                                                                |
-|----------------------------------------------|------------------------------------------------------------------------|
-| `summary.json`                               | Every number, plus the seed, parameters and a timestamp. Read by the Results Dashboard (`/matching-demo`). |
-| `per_scenario_metrics.csv`                   | One row per scenario and method.                                       |
-| `sensitivity_*.csv`                          | The tables behind each sensitivity analysis.                           |
-| `method_comparison.png`                      | Means with 95% confidence intervals per method.                        |
-| `interests_sweep.png`, `weight_vectors.png`, `missing_data.png`, `route_time_split.png` | The sensitivity charts. |
-| `survey_scenarios.csv`                       | 15 anonymous examples for a small real-user survey (see `SURVEY.md`).  |
+Results on 2026-11-23 (test split):
 
-`summary.json` and the PNGs are also copied to `app/static/evaluation/`, so the app can show them without installing
-any analysis package.
+| Model | Threshold | Precision | Recall | Coverage |
+|---|---:|---:|---:|---:|
+| Keyword baseline | 0.70 | 0.935 | 0.868 | 0.932 |
+| Local model (app default) | 0.70 | 0.973 | 0.855 | 0.919 |
+| Multilingual embedding model, zero-shot | 0.50 | 0.325 | 0.627 | 0.865 |
 
-## Limitations (please read)
-
-- **The ground truth is synthetic.** It is generated from assumptions: compatibility follows hidden interest
-  communities, and a ride is good when route and time fit. If real compatibility works differently, these results
-  don't carry over.
-- **The setup favours some signals by construction.** Interests are drawn from the same hidden communities that
-  define the truth, so the interest factor *can* find that signal. Route and time define grades 2 and 3, so the
-  route factor matters a lot here. Our default weights were chosen by design, not fitted to this data. The
-  sensitivity analysis shows how the results depend on them.
-- **Label noise is random and uniform.** Real disagreement between people is not.
-- **Distances are straight-line**, along simple straight routes. There are no real roads, traffic or detours in time.
-- **Results are supporting evidence only.** They help compare variants and catch regressions. They do not show that
-  real riders will prefer the recommendations. **Real-user feedback is needed**: start with the survey in
-  `SURVEY.md`.
-- The match score is a **recommendation score**, not a safety or trust rating.
+**Read with care:** the same team wrote the lexicon and the labelled answers, so the two lexicon models are
+**optimistic**. The zero-shot embedding model was much less precise here. A small labelled training set (few-shot)
+would probably help it. The app uses the local model (`INTEREST_MODEL=local`, threshold 0.70 from validation) and
+falls back to it whenever the optional model is not installed. Real, consented, independently labelled answers are
+needed before trusting any of these numbers.

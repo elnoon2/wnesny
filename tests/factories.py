@@ -61,6 +61,23 @@ def make_review(ride: Ride, reviewer: User, reviewee: User, rating: int = 5, com
     return review
 
 
+def start_trip(ride_id: int, driver: User):
+    """Walk an accepted ride through the real trip stages up to "started" (en route, arrived, the passenger's PIN),
+    as a driver must before completing it (trip_service)."""
+    from app.models import Ride
+    from app.services import ride_service, trip_service
+
+    ride = db.session.get(Ride, ride_id)
+    accepted = ride_service.accepted_request(ride)
+    if ride.trip_stage is None:
+        trip_service.mark_en_route(ride_id, driver)
+    if ride.trip_stage == "en_route":
+        trip_service.mark_arrived(ride_id, driver)
+    if ride.trip_stage == "arrived":
+        trip_service.start_trip(ride_id, driver, accepted.pickup_pin)
+    return ride
+
+
 def make_completed_ride(driver: User | None = None, passenger: User | None = None, **ride_overrides):
     """A completed ride with an accepted passenger. Returns (ride, driver, passenger)."""
     driver = driver or make_user()

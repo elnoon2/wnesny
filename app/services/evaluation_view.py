@@ -1,15 +1,18 @@
-"""Read the evaluation summary for the Results Dashboard. Standard library only (json), never NumPy/pandas."""
+"""Read the evaluation summaries for the Results dashboard and the AI demo. Standard library only (json), never
+NumPy or pandas.
+
+The Results dashboard shows the one-time final run on the test split (protocol v1.2): app/static/evaluation/
+final_summary.json, written by `python -m ai_lab.export_dashboard` from ai_lab/results/final_results.json.
+"""
 
 import json
 import os
 
-HEADLINE = ("engine", "baseline", "random")
-HEADLINE_METRICS = ("ndcg@5", "mrr", "precision@3")
-MISSING_MESSAGE = ("No evaluation results yet. Generate them with "
-                   "`venv-analysis\\Scripts\\python -m evaluation.run_evaluation --quick` "
-                   "(see evaluation/README.md), then reload this page.")
-MALFORMED_MESSAGE = ("The evaluation results file could not be read. Re-generate it with "
-                     "`python -m evaluation.run_evaluation --quick` (see evaluation/README.md).")
+MISSING_MESSAGE = ("No final results yet. They come from the one-time test run (ai_lab/final_run.py); copy them for "
+                   "this page with `venv-analysis\\Scripts\\python -m ai_lab.export_dashboard`, then reload.")
+MALFORMED_MESSAGE = ("The final results file could not be read. Copy it again with "
+                     "`venv-analysis\\Scripts\\python -m ai_lab.export_dashboard`.")
+RANKING_METRICS = ("ndcg3", "mrr", "precision3")
 
 
 def _number(value) -> bool:
@@ -17,21 +20,20 @@ def _number(value) -> bool:
 
 
 def _valid(summary) -> bool:
-    if not isinstance(summary, dict):
+    """The shape the dashboard needs: a hypothesis verdict, the comparisons and the ranking table with numbers."""
+    if not isinstance(summary, dict) or summary.get("kind") != "wnesny-final-results":
         return False
-    methods = summary.get("methods")
-    if not isinstance(methods, dict):
+    if not isinstance(summary.get("h1"), dict) or not isinstance(summary.get("comparisons"), list):
         return False
-    for name in HEADLINE:
-        metrics = methods.get(name, {}).get("metrics") if isinstance(methods.get(name), dict) else None
-        if not isinstance(metrics, dict):
-            return False
-        for metric in HEADLINE_METRICS:
-            item = metrics.get(metric)
+    ranking = summary.get("ranking")
+    if not isinstance(ranking, list) or not ranking:
+        return False
+    for row in ranking:
+        for metric in RANKING_METRICS:
+            item = row.get(metric) if isinstance(row, dict) else None
             if not isinstance(item, dict) or not all(_number(item.get(k)) for k in ("mean", "ci_low", "ci_high")):
                 return False
-    return (isinstance(summary.get("tests", []), list) and isinstance(summary.get("dataset", {}), dict)
-            and isinstance(summary.get("weights_default", {}), dict))
+    return True
 
 
 def load_summary(path: str) -> tuple[dict | None, str | None]:
@@ -48,19 +50,25 @@ def load_summary(path: str) -> tuple[dict | None, str | None]:
     return summary, None
 
 
-def available_charts(summary: dict, static_folder: str) -> list[dict]:
-    """Charts listed in the summary that actually exist in app/static/evaluation/."""
-    titles = {
-        "method_comparison": "Method comparison with 95% confidence intervals",
-        "interests_sweep": "Changing the interests weight",
-        "weight_vectors": "Default weights among random weight vectors",
-        "missing_data": "Hiding interests and education",
-        "route_time_split": "Route factor: place vs time split",
-    }
-    charts = []
-    for key, filename in (summary.get("charts") or {}).items():
-        if not isinstance(filename, str) or "/" in filename or "\\" in filename or not filename.endswith(".png"):
-            continue
-        if os.path.isfile(os.path.join(static_folder, "evaluation", filename)):
-            charts.append({"key": key, "title": titles.get(key, key), "filename": f"evaluation/{filename}"})
-    return charts
+def chart_path(summary: dict, key: str, static_folder: str) -> str | None:
+    """The static path of a chart named in the summary, only if the file exists and the name is a plain PNG path."""
+    filename = (summary.get("charts") or {}).get(key)
+    if not isinstance(filename, str) or ".." in filename or not filename.startswith("evaluation/") \
+            or not filename.endswith(".png"):
+        return None
+    return filename if os.path.isfile(os.path.join(static_folder, filename)) else None
+
+
+def load_json(path: str, required_keys=()) -> tuple[dict | None, str | None]:
+    """A generated evaluation summary (pricing, interests) or a friendly message. Standard json only."""
+    if not path or not os.path.isfile(path):
+        return None, ("No results yet. Generate them with the commands in the README (Evaluation), then reload "
+                      "this page.")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None, "The results file could not be read. Generate it again (see the README)."
+    if not isinstance(data, dict) or any(key not in data for key in required_keys):
+        return None, "The results file could not be read. Generate it again (see the README)."
+    return data, None

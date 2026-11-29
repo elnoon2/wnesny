@@ -1,7 +1,7 @@
 """A tiny in-memory sliding-window rate limiter (thread-safe).
 
 Limits live in this process's memory: with several worker processes or servers each has its own counters, and a
-restart clears them. Good enough for an MVP; use a shared store (e.g. Redis) before scaling out. See CLAUDE.md.
+restart clears them. Good enough for an MVP; use a shared store (e.g. Redis) before scaling out. See docs/development-guide.md.
 """
 
 import threading
@@ -93,3 +93,15 @@ def init_instant_limiters(app) -> None:
     request_limit, request_window = app.config["INSTANT_REQUEST_LIMIT"]
     app.extensions["instant_location_limiter"] = SlidingWindowLimiter(location_limit, location_window)
     app.extensions["instant_request_limiter"] = SlidingWindowLimiter(request_limit, request_window)
+
+
+def init_payment_limiter(app) -> None:
+    """Per-user limit for POST /requests/<id>/pay (simulated payments)."""
+    limit, window = app.config["PAYMENT_LIMIT"]
+    app.extensions["payment_limiter"] = SlidingWindowLimiter(limit, window)
+
+
+def init_quote_limiter(app) -> None:
+    """Per-user limit for price quotes (POST /api/quotes and /rides/<id>/quote)."""
+    limit, window = app.config["QUOTE_LIMIT"]
+    app.extensions["quote_limiter"] = SlidingWindowLimiter(limit, window)

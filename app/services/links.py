@@ -17,6 +17,18 @@ def user(user_id: int) -> str:
     return f"/users/{user_id}"
 
 
+def payment(payment_id: int) -> str:
+    return f"/payments/{payment_id}"
+
+
+def pay(request_id: int) -> str:
+    return f"/requests/{request_id}/pay"
+
+
+def confirm_cash(payment_id: int) -> str:
+    return f"/payments/{payment_id}/confirm-cash"
+
+
 def review(ride_id: int) -> str:
     return f"/rides/{ride_id}/review"
 

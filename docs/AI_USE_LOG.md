@@ -189,3 +189,66 @@ One entry per use of an AI tool on this project: what it produced, how it was ch
   (`test_the_protocol_freeze_still_verifies` expects version "1.1"; `test_ai_lab_never_opens_the_test_split` forbids
   `load_test` in every ai_lab module, which `final_run.py` must contain). They fail until the project owner decides.
 - **Reviewed and understood by:**
+
+## 2026-11-29: The site switches to the AI matching; the old weighted engine is retired
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Decisions (project owner):** nothing in the site may use the old engine and there is no fallback flag; the final
+  run comes first (done 2026-11-28); old-engine tests are deleted and new ones written; Ride now starts at the driver's
+  live position, now, and needs a pickup within 15 model minutes; search without both map points lists rides with
+  no percentage and a message; new rides need supported start and destination points; the overlap rule is checked
+  at accept time for driver and passenger; the CSP solver is for the demo and small batches only; `/matching-demo` is
+  rebuilt as the final-results dashboard with "Try the model"; the old engine's pure scoring functions are archived
+  as an evaluation baseline (`ai_lab/legacy_engine.py`, never imported by the site).
+- **What was generated or changed:**
+  - New `app/services/ai_matching.py` (constraints + Naive Bayes for search, the ride page, Ride now, requests and
+    accept); `ride_service`, `request_service`, `instant_service`, `fare_service` and the rides routes use it.
+  - Removed: `app/services/matching_service.py`, the old engine's evaluation (`evaluation/run_evaluation.py`,
+    `methods.py`, `synthetic.py`, `sensitivity.py`, `stats.py`, `metrics.py`, `matching/`, `results/`,
+    `config.json`, `SURVEY.md`), the old dashboard files in `app/static/evaluation/`, and the `MATCH_*` settings
+    except `MATCH_LOW_SCORE` (and a display-only `MATCH_TIME_WINDOW_MIN = 15`).
+  - New `ai_lab/legacy_engine.py`, `ai_lab/export_dashboard.py`; `ai_lab/baselines.py` reads the frozen settings from
+    the archive (a test checks they equal the ones recorded in `validation_results.json`).
+  - Dashboard: `evaluation_view.py`, `demo_service.try_model`, `routes/matching_demo.py`, `matching/demo.html`.
+  - Demo data: "Smart Village" (4.2 km from the nearest supported point) replaced by "Hyper One, Sheikh Zayed".
+  - Tests: deleted `test_matching_rank.py`, `test_matching_scores.py`, `test_matching_constraints.py`,
+    `test_ai_constraints_vs_current.py`, `test_evaluation.py`; rewrote `test_matching_routes.py`,
+    `test_matching_demo.py`; added `test_ai_matching_service.py`; moved the coordinates of the instant, fare,
+    tracking and ride tests onto supported points.
+- **Bug found by the new tests:** a ride without map points crashed the constraint check; `check_pair` now returns a
+  plain failed rule instead.
+- **Checks run:** full suite in `venv` (1347 passed, 18 skipped) and in `venv-analysis` (1418 passed, 7 skipped).
+- **Reviewed and understood by:**
+
+## 2026-11-29: Travel-time matrix v3 for the site (El Matareya, Ain Shams) and the covered area on the maps
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** testing with real places, El Matareya was 3.0 km from the nearest supported point, so rides there were
+  refused. The project owner chose to show the covered area on the maps and to add the missing places.
+- **What was generated:** `tools/build_travel_matrix_v3.py`; `app/ai/data/travel_points_v3.json`,
+  `travel_matrix_v3.json`, `travel_matrix_v3.meta.json` (74 points: the 66 v2 points and every v2 time copied
+  unchanged, 8 new points from El Matareya Square and Ain Shams station with the same spacing and road rules as v2);
+  `TravelTimeModel.for_site()`; `ai_matching.coverage()`; the shaded area and the "outside" warning in `map.js`;
+  `tests/test_ai_matrix_v3.py`. Form texts now say the map points are required.
+- **Network:** 16 requests to the public OSRM server, one per 1.1 s (authorised by the project owner for this build).
+- **Frozen results:** unchanged. `ai_lab` still reads v2, which is not modified; a test checks the v2 part of v3 is
+  identical.
+- **Reviewed and understood by:**
+
+## 2026-11-29: Matrix v3 extended to most of Cairo and Giza
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** the project owner asked for most areas of Cairo and Giza to be covered, not only the original zones.
+- **What was generated:** 39 more areas in `EXTRA_AREAS` of `tools/build_travel_matrix_v3.py` (Cairo: Shubra, Rod El
+  Farag, Shubra El Kheima, Ramses, Bulaq, El Sayeda Zeinab, El Manial, Old Cairo, El Khalifa, El Azhar, Hadayek El
+  Qobba, El Zawya El Hamra, El Zeitoun, Ezbet El Nakhl, El Marg, El Salam City, El Nozha, Nasr City 10th District, El
+  Katameya, El Rehab, Madinaty, El Shorouk, Dar El Salam, El Basatin, Zahraa El Maadi, Tora, El Maasara, Helwan, 15th
+  of May; Giza: El Agouza, Imbaba, El Warraq, Bulaq El Dakrour, Faisal, El Omraneya, El Mounib, El Hawamdeya, Hadayek
+  El Ahram, Smart Village). Their centres are approximate district centres, not surveyed points. The builder gained
+  `drop_unreachable`, which removes a new point OSRM cannot route to or from (one point, `shubra_el_kheima:W`). The
+  v3 files now hold 231 points (165 new; the 66 v2 points and every v2 time still copied unchanged).
+  `tests/test_ai_matrix_v3.py` checks that every listed area centre is within the 1.5 km snap limit.
+- **Network:** about 330 requests to the public OSRM server (144 table blocks plus nearest-road lookups), one per
+  1.1 s, authorised by the project owner. A second run used only the disk cache (0 requests).
+- **Frozen results:** unchanged; `ai_lab` still reads v2.
+- **Reviewed and understood by:**

@@ -2,9 +2,16 @@
 # Install into a separate virtual environment, on top of the app's requirements:
 #   python -m venv venv-analysis
 #   venv-analysis\Scripts\python -m pip install -r requirements.txt -r evaluation/requirements-analysis.txt
-# Versions tested: numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, statsmodels 0.15.0, matplotlib 3.11.2 (Python 3.14).
+# Versions tested: numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, statsmodels 0.15.0, matplotlib 3.11.2, scikit-learn 1.9.1,
+# tzdata 2026.6 (Python 3.12 and 3.14).
 numpy>=2.3,<3
 pandas>=2.3,<4
 scipy>=1.16,<2
 statsmodels>=0.14.5,<0.16
 matplotlib>=3.10,<4
+scikit-learn>=1.6,<2      # fare prediction experiment (evaluation/pricing)
+tzdata>=2024.1            # Africa/Cairo and America/New_York on Windows (no system time-zone database)
+# OPTIONAL, only for the multilingual embedding model in evaluation/interests (large: PyTorch CPU + about 470 MB of
+# model weights downloaded to the Hugging Face cache, never into Git). Tested: sentence-transformers 6.3.0, torch 2.15.
+#   venv-analysis\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   venv-analysis\Scripts\python -m pip install sentence-transformers

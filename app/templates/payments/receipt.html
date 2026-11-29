@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "components/rows.html" import ride_route %}
+{% from "components/payment.html" import demo_notice, payment_badge %}
+
+{% block title %}Receipt {{ payment.reference }} · Wnesny{% endblock %}
+
+{% block content %}
+<div class="wn-column">
+  <p class="small mb-2"><a href="{{ url_for('payments.index') }}">All payments</a></p>
+  <h1 class="mb-1">Receipt</h1>
+  <p class="wn-receipt__amount mb-2" id="receipt-amount">{{ payment.amount_piasters|egp }}</p>
+  <p class="mb-3">{{ payment_badge(payment) }}</p>
+  {{ demo_notice() }}
+
+  <dl class="wn-facts wn-receipt__facts">
+    <dt>Reference</dt><dd><span class="wn-receipt__ref">{{ payment.reference }}</span></dd>
+    <dt>Method</dt><dd>{{ payment.method_label }}</dd>
+    <dt>{{ 'Paid to' if is_payer else 'Paid by' }}</dt>
+    <dd><a href="{{ url_for('users.profile', user_id=other.id) }}">{{ other.name }}</a></dd>
+    <dt>Created</dt><dd>{{ payment.created_at|datetime('%a %d %b %Y, %H:%M') }}</dd>
+    {% if payment.paid_at %}<dt>Paid</dt><dd>{{ payment.paid_at|datetime('%a %d %b %Y, %H:%M') }}</dd>{% endif %}
+    {% if payment.refunded_at %}<dt>Refunded</dt><dd>{{ payment.refunded_at|datetime('%a %d %b %Y, %H:%M') }}</dd>{% endif %}
+    {% if payment.status == 'failed' and payment.failure_reason %}<dt>Reason</dt><dd>{{ payment.failure_reason }}</dd>{% endif %}
+  </dl>
+
+  <h2 class="h6 mt-4">Ride</h2>
+  <div class="wn-column__ride">{{ ride_route(ride) }}</div>
+  {% if not is_payer and payment.method == 'cash' and payment.status == 'pending' %}
+    <form method="post" action="{{ url_for('payments.confirm_cash', payment_id=payment.id) }}" class="mt-3"
+          data-confirm="Confirm that you received {{ payment.amount_piasters|egp }} in cash?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('payments.receipt', payment_id=payment.id) }}">
+      <button type="submit" class="btn btn-primary">Confirm cash received</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

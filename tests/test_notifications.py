@@ -5,7 +5,7 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Notification
 from app.services import links, notification_service, request_service, ride_service
-from tests.factories import make_request, make_ride, make_user
+from tests.factories import start_trip, make_request, make_ride, make_user
 
 
 def add_notification(user, text="Something happened", link="/rides/1", is_read=False):
@@ -97,6 +97,7 @@ def test_events_create_notifications_with_sensible_links(app):
     req = request_service.create_request(ride.id, passenger)
     other_req = request_service.create_request(ride.id, other)
     request_service.accept_request(req.id, driver)
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(ride.id, driver)
 
     def link_of(user, type_):
@@ -105,7 +106,9 @@ def test_events_create_notifications_with_sensible_links(app):
     assert link_of(driver, "request_received") == links.INCOMING_REQUESTS
     assert link_of(passenger, "request_accepted") == links.chat(req.id)
     assert link_of(other, "request_rejected") == links.MY_REQUESTS
-    assert link_of(passenger, "ride_completed") == links.ride(ride.id)
+    # Completing links both people to the post-trip review form.
+    assert link_of(passenger, "ride_completed") == links.review(ride.id)
+    assert link_of(driver, "ride_completed") == links.review(ride.id)
     assert other_req.status == "rejected"
 
 
@@ -131,10 +134,13 @@ def test_complete_ride_notifies_accepted_passenger(app):
     make_request(ride, passenger, status="accepted")
     db.session.commit()
 
+    start_trip(ride.id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(ride.id, driver)
 
-    [n] = db.session.scalars(select(Notification).where(Notification.user_id == passenger.id)).all()
-    assert n.type == "ride_completed"
+    # Every trip stage notifies the passenger; completing invites a review.
+    types = [n.type for n in db.session.scalars(select(Notification).where(Notification.user_id == passenger.id)
+                                                .order_by(Notification.id))]
+    assert types == ["trip_en_route", "trip_arrived", "trip_started", "ride_completed"]
 
 
 # Routes

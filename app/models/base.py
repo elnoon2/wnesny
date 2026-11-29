@@ -7,7 +7,7 @@ _clock = None  # tests may set a callable returning a naive datetime (see set_cl
 def local_now() -> datetime:
     """Current time as a naive local datetime.
 
-    MVP assumption (see CLAUDE.md): every datetime is stored and compared as naive local time.
+    MVP assumption (see docs/development-guide.md): every datetime is stored and compared as naive local time.
     Always use this instead of datetime.now()/utcnow() so the convention lives in one place,
     and so tests can control the clock with set_clock().
     """

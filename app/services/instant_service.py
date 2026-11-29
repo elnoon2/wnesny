@@ -1,4 +1,4 @@
-"""Instant "Ride now" mode. See CLAUDE.md, "Instant mode".
+"""Instant "Ride now" mode. See docs/development-guide.md, "Instant mode".
 
 It reuses everything that exists: an instant ride is a normal Ride with mode "instant" (going offline =
 cancelling it), and a "Ride now" is a normal RideRequest with is_instant=True and a short offer expiry.
@@ -14,8 +14,8 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Ride, RideRequest, User
 from app.models.base import local_now
-from app.services import (geo_service, links, matching_service, people_service, request_service, ride_service,
-                          safety_service, validation)
+from app.services import (ai_matching, fare_service, gender_service, geo_service, links, payment_service,
+                          people_service, request_service, ride_service, safety_service, tracking_service, validation)
 
 NOT_ONLINE_MESSAGE = "You are not online."
 NO_DRIVERS_MESSAGE = "No drivers are available near you right now."
@@ -52,9 +52,9 @@ def _points_of(request: RideRequest) -> tuple:
 
 
 def match_for(request: RideRequest, viewer: str) -> dict:
-    """{score, reasons} for this request's passenger and ride, worded for "passenger" or "driver"."""
-    pickup, dropoff = _points_of(request)
-    return matching_service.score_instant_pair(request.passenger, request.ride, pickup, dropoff, viewer=viewer)
+    """{score, reasons} for this request's passenger and ride, from the AI matching (app/services/ai_matching.py).
+    The same numbers for both people; `viewer` is kept for the callers."""
+    return ai_matching.score_existing(request, local_now())
 
 
 def _required_point(text, lat, lng, label: str, default_text: str, missing_message: str):
@@ -102,12 +102,12 @@ def go_online(driver: User, dest_text, dest_lat, dest_lng, current_lat, current_
     return ride
 
 
-def update_location(driver: User, lat, lng) -> Ride:
+def update_location(driver: User, lat, lng, heading=None, speed=None) -> Ride:
     ride = open_instant_ride(driver)
     if ride is None:
         raise BusinessRuleError(NOT_ONLINE_MESSAGE)
     _, lat, lng = _required_point("position", lat, lng, "Location", "position", "Your location is needed.")
-    ride.current_lat, ride.current_lng, ride.location_updated_at = lat, lng, local_now()
+    tracking_service.apply_position(ride, lat, lng, heading, speed)   # also keeps the direction of travel
     db.session.commit()
     return ride
 
@@ -132,7 +132,8 @@ def list_incoming_instant(driver: User) -> list[dict]:
     return [{"request_id": r.id, "passenger_name": r.passenger.name, "seconds_left": _seconds_left(r.offer_expires_at),
              "points": request_service.private_points(r, driver),
              "passenger": people_service.person_card(driver, r.passenger),   # never the vehicle: that is the driver's
-             "match": match_for(r, "driver")} for r in requests]
+             "match": match_for(r, "driver"),
+             "price": fare_service.price_view(r)} for r in requests]   # the amount the passenger saw, before Accept
 
 
 # ---- Passenger side ------------------------------------------------------------------------------
@@ -141,8 +142,9 @@ def list_incoming_instant(driver: User) -> list[dict]:
 def find_candidates(passenger: User, pickup: tuple, dropoff: tuple, exclude_driver_ids=()) -> list[Ride]:
     """Online drivers who could take this trip now, best first (at most INSTANT_MAX_ATTEMPTS).
 
-    Base rules here (fresh location, not full, not own, not blocked, not requested yet, within the radius);
-    the direction filter and the ranking come from the existing matching engine (no preferred time).
+    Base rules here in SQL (fresh location, not full, not own, not blocked, not requested yet); then the AI matching
+    (app/services/ai_matching.rank_instant): every hard constraint, a pickup within 15 model minutes, and the Naive
+    Bayes ranking.
     """
     fresh_since = local_now() - timedelta(seconds=_cfg("INSTANT_LOCATION_FRESH_S"))
     rides = db.session.scalars(select(Ride).where(
@@ -153,12 +155,53 @@ def find_candidates(passenger: User, pickup: tuple, dropoff: tuple, exclude_driv
         ~exists().where(RideRequest.ride_id == Ride.id, RideRequest.status == "accepted"),          # full
         ~exists().where(RideRequest.ride_id == Ride.id, RideRequest.passenger_id == passenger.id),  # tried
         ~safety_service.blocked_between_clause(passenger.id, Ride.driver_id),
+        gender_service.allowed_driver_clause(passenger, Ride.driver_id),
     )).all()
-    radius = _cfg("INSTANT_SEARCH_RADIUS_M")
-    nearby = [r for r in rides if r.driver_id not in set(exclude_driver_ids)
-              and matching_service.distance_m((r.current_lat, r.current_lng), pickup) <= radius]
-    ranked = matching_service.rank_rides(passenger, nearby, matching_service.MatchQuery(pickup=pickup, dropoff=dropoff))
+    allowed = [r for r in rides if r.driver_id not in set(exclude_driver_ids)]
+    ranked = ai_matching.rank_instant(passenger, allowed, tuple(pickup), tuple(dropoff), local_now())
     return [result["ride"] for result in ranked][: _cfg("INSTANT_MAX_ATTEMPTS")]
+
+
+def _pickup_minutes(ride: Ride, pickup: tuple) -> float | None:
+    """Model minutes from the driver's live position to the pickup, or None when either is outside the supported
+    area."""
+    plan = ai_matching.plan_for(ai_matching.offer_shape(ride, local_now()), tuple(pickup), tuple(pickup))
+    return None if plan is None else plan.ab_min
+
+
+def no_driver_reason(passenger: User, pickup: tuple) -> str:
+    """Why find_candidates returned nobody, in the order its rules apply, so the passenger (and whoever tests the
+    app) can tell "nobody is online" from "online but too far" or "going another way". Reveals no driver details."""
+    rides = db.session.scalars(select(Ride).where(
+        Ride.mode == "instant", Ride.status == "open", Ride.driver_id != passenger.id,
+        ~safety_service.blocked_between_clause(passenger.id, Ride.driver_id),
+    )).all()
+    if not rides:
+        return "No driver is online right now. Try again in a few minutes."
+    fresh = [r for r in rides if r.current_lat is not None and ride_service.is_location_fresh(r)]
+    if not fresh:
+        return ("The drivers who are online have not shared their location in the last "
+                f"{_cfg('INSTANT_LOCATION_FRESH_S')} seconds, so they can't be matched right now.")
+    limit = ai_matching.INSTANT_MAX_PICKUP_MIN
+    snap = ai_matching.travel_model().nearest(*pickup)
+    if snap.snap_km > ai_matching.c.DEFAULT_MAX_SNAP_KM:
+        return (f"Your pickup is {snap.snap_km:.1f} km from the nearest supported point; Wnesny supports pickups within "
+                f"{ai_matching.c.DEFAULT_MAX_SNAP_KM:g} km of one.")
+    minutes = {r.id: _pickup_minutes(r, pickup) for r in fresh}
+    near = [r for r in fresh if minutes[r.id] is not None and minutes[r.id] <= limit]
+    if not near:
+        return f"No online driver can reach your pickup within {limit} minutes right now."
+    near = [r for r in near if gender_service.pair_allowed(r.driver, passenger)]
+    if not near:
+        if passenger.same_gender_only:
+            return "No driver of your gender is online near you right now (you chose same-gender rides only)."
+        return "The drivers near you ride only with passengers of the same gender."
+    busy_or_asked = {r.ride_id for r in db.session.scalars(select(RideRequest).where(
+        RideRequest.ride_id.in_([r.id for r in near]),
+        or_(RideRequest.status == "accepted", RideRequest.passenger_id == passenger.id)))}
+    if all(r.id in busy_or_asked for r in near):
+        return "The drivers near you already have a passenger or were already asked."
+    return "The drivers near you are heading another way, or picking you up would take them too far off their route."
 
 
 def active_instant_request(passenger: User) -> RideRequest | None:
@@ -176,18 +219,25 @@ def _active_instant_request(passenger: User) -> RideRequest | None:
     ))
 
 
-def _offer(passenger: User, ride: Ride, points: dict, cancel_previous: RideRequest | None = None) -> RideRequest:
-    """Create the instant offer through the normal request rules (one transaction, notifies the driver)."""
+def _offer(passenger: User, ride: Ride, points: dict, cancel_previous: RideRequest | None = None,
+           claimed_quote=None, unpriced: bool = False, inherit_price_from: RideRequest | None = None) -> RideRequest:
+    """Create the instant offer through the normal request rules (one transaction, notifies the driver).
+    The agreed price travels with the search: the first offer carries the claimed quote, later offers the same
+    amount (inherit_price_from), so every driver sees the amount the passenger saw."""
     expires_at = local_now() + timedelta(seconds=_cfg("INSTANT_OFFER_TTL_S"))
     return request_service.create_request(
         ride.id, passenger,
         pickup_text=points["pickup_text"], pickup_lat=points["pickup"][0], pickup_lng=points["pickup"][1],
         dropoff_text=points["dropoff_text"], dropoff_lat=points["dropoff"][0], dropoff_lng=points["dropoff"][1],
         offer_expires_at=expires_at, cancel_previous=cancel_previous,
+        claimed_quote=claimed_quote, unpriced=unpriced, inherit_price_from=inherit_price_from,
     )
 
 
-def request_now(passenger: User, pickup_text, pickup_lat, pickup_lng, dropoff_text, dropoff_lat, dropoff_lng) -> RideRequest:
+def request_now(passenger: User, pickup_text, pickup_lat, pickup_lng, dropoff_text, dropoff_lat, dropoff_lng,
+                quote_id=None, unpriced: bool = False) -> RideRequest:
+    """quote_id: the instant-fare quote the passenger saw ("Ride now" page). unpriced: the passenger chose to go on
+    without a price because none could be calculated (the amount is then agreed in the chat)."""
     pickup_text, p_lat, p_lng = _required_point(pickup_text, pickup_lat, pickup_lng, "Pickup point", "Pickup point",
                                                 "Please choose your pickup point on the map.")
     dropoff_text, d_lat, d_lng = _required_point(dropoff_text, dropoff_lat, dropoff_lng, "Drop-off point",
@@ -197,8 +247,25 @@ def request_now(passenger: User, pickup_text, pickup_lat, pickup_lng, dropoff_te
     points = {"pickup_text": pickup_text, "pickup": (p_lat, p_lng), "dropoff_text": dropoff_text, "dropoff": (d_lat, d_lng)}
     candidates = find_candidates(passenger, points["pickup"], points["dropoff"])
     if not candidates:
-        raise BusinessRuleError(NO_DRIVERS_MESSAGE)
-    return _offer(passenger, candidates[0], points)
+        raise BusinessRuleError(f"{NO_DRIVERS_MESSAGE} {no_driver_reason(passenger, points['pickup'])}")
+    # An old search can leave an expired offer pending ("no driver"); retire it in the same transaction, because a
+    # passenger may have only one pending instant offer (the partial unique index).
+    stale = _stale_pending_offer(passenger)
+    claimed = None
+    if quote_id not in (None, ""):
+        claimed = fare_service.claim_quote(quote_id, passenger, None, points["pickup"], points["dropoff"])
+    try:
+        return _offer(passenger, candidates[0], points, cancel_previous=stale, claimed_quote=claimed,
+                      unpriced=unpriced and claimed is None)
+    except Exception:
+        db.session.rollback()  # never leave the quote half-claimed
+        raise
+
+
+def _stale_pending_offer(passenger: User) -> RideRequest | None:
+    return db.session.scalar(select(RideRequest).where(
+        RideRequest.passenger_id == passenger.id, RideRequest.is_instant.is_(True), RideRequest.status == "pending",
+        RideRequest.offer_expires_at <= local_now()))
 
 
 def _own_instant_request(request_id: int, passenger: User) -> RideRequest:
@@ -250,7 +317,18 @@ def advance_dispatch(request_id: int, passenger: User) -> RideRequest:
     candidates = find_candidates(passenger, points["pickup"], points["dropoff"], exclude_driver_ids=tried_drivers)
     if not candidates:
         return current  # nobody left: the expired offer stays as it is and the status says "no_driver"
-    return _offer(passenger, candidates[0], points, cancel_previous=current if expired else None)
+    try:
+        return _offer(passenger, candidates[0], points, cancel_previous=current if expired else None,
+                      inherit_price_from=current)
+    except BusinessRuleError:
+        # Two status checks raced: the other one already offered the trip to a driver. The one-pending-offer index
+        # refused this second offer (create_request rolled back), so exactly one driver was asked. Return the
+        # winner's offer instead of failing.
+        db.session.expire_all()
+        winner = _latest_in_chain(current)
+        if winner.id != current.id:
+            return winner
+        raise
 
 
 def get_instant_status(request_id: int, passenger: User) -> dict:
@@ -258,7 +336,8 @@ def get_instant_status(request_id: int, passenger: User) -> dict:
     current = advance_dispatch(request_id, passenger)
     ride = current.ride
     status = {"request_id": current.id, "state": None, "seconds_left": 0, "driver_name": ride.driver.name,
-              "driver_location": None, "location_age_s": None, "ride_id": ride.id}
+              "driver_location": None, "location_age_s": None, "ride_id": ride.id,
+              "price": fare_service.price_view(current)}
     if current.status == "pending":
         left = _seconds_left(current.offer_expires_at)
         status["state"] = "waiting" if left > 0 else "no_driver"
@@ -279,6 +358,8 @@ def get_instant_status(request_id: int, passenger: User) -> dict:
             status["driver"] = people_service.person_card(
                 passenger, ride.driver, include_vehicle=people_service.vehicle_visible(current, passenger))
             status["match"] = match_for(current, "passenger")
+            status["payment"] = payment_service.payment_json(current, passenger)  # simulated payments (added key)
+            status["tracking"] = tracking_service.tracking_view(current, passenger)  # driver -> pickup, live
         else:
             status["state"] = "completed" if ride.status == "completed" else "cancelled"
     else:
@@ -319,7 +400,9 @@ def driver_state(driver: User) -> dict:
                              "points": request_service.private_points(accepted, driver),
                              "chat_url": links.chat(accepted.id),
                              "passenger": people_service.person_card(driver, accepted.passenger),
-                             "match": match_for(accepted, "driver")}
+                             "match": match_for(accepted, "driver"),
+                             "price": fare_service.price_view(accepted),
+                             "payment": payment_service.payment_json(accepted, driver)}  # simulated payments
     return state
 
 

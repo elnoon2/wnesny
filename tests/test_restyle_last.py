@@ -177,7 +177,7 @@ def test_static_pages_show_the_draft_notice_first(client, url):
     main = page.split('<main', 1)[1]
     assert DRAFT in main and 'id="draft-notice"' in main and "alert-warning" in main
     assert main.index("<h1") < main.index(DRAFT) < main.index("<h2")
-    assert 'class="wn-prose"' in main and "card" not in main.split("</main>")[0]
+    assert 'class="wn-prose"' in main and 'class="card' not in main.split("</main>")[0]  # no Bootstrap cards
 
 
 def test_privacy_mentions_car_details_live_position_and_permission(client):
@@ -199,24 +199,16 @@ def test_safety_page_keeps_its_content_in_short_sections(client):
 
 # ---- Matching Results -----------------------------------------------------------------------------------
 
-def summary(chart_keys=()):
-    metric = lambda m: {"mean": m, "ci_low": m - 0.05, "ci_high": m + 0.05, "n": 10}  # noqa: E731
-    methods = {name: {"label": label, "metrics": {k: metric(base) for k in ("ndcg@5", "mrr", "precision@3")}}
-               for name, label, base in (("engine", "Wnesny engine", 0.81), ("baseline", "Baseline", 0.72),
-                                         ("random", "Random", 0.43))}
-    return {"methods": methods, "tests": [{"significant": True, "interpretation": "Engine beats baseline."}],
-            "dataset": {"users": 80, "rides": 60, "scenarios": 40, "scenarios_evaluated": 40}, "seed": 4242,
-            "weights_default": {"interests": 0.45}, "charts": {k: f"{k}.png" for k in chart_keys}}
-
-
-def test_matching_page_note_summary_table_and_chart_alt_text(app, client_for, tmp_path):
-    path = tmp_path / "summary.json"
-    path.write_text(json.dumps(summary(["method_comparison", "missing_data"])), encoding="utf-8")
+def test_matching_page_sections_and_chart_alt_text(app, client_for, tmp_path):
+    from tests.test_matching_demo import small_summary
+    path = tmp_path / "final_summary.json"
+    data = small_summary()
+    data["charts"] = {"assignment_runtime": "evaluation/assignment_runtime.png"}
+    path.write_text(json.dumps(data), encoding="utf-8")
     app.config["EVALUATION_SUMMARY_PATH"] = str(path)
     static = tmp_path / "static"
     (static / "evaluation").mkdir(parents=True)
-    for name in ("method_comparison.png", "missing_data.png"):
-        (static / "evaluation" / name).write_bytes(b"\x89PNG")
+    (static / "evaluation" / "assignment_runtime.png").write_bytes(b"PNG")
     original = app.static_folder
     app.static_folder = str(static)
     try:
@@ -224,16 +216,11 @@ def test_matching_page_note_summary_table_and_chart_alt_text(app, client_for, tm
     finally:
         app.static_folder = original
 
-    assert ("Results come from synthetic data. They support the design but do not replace testing with real users. "
-            "The match score is a recommendation score, not a safety or trust rating.") in page
-    assert "On NDCG@5, the engine scored 0.810 (95% confidence interval 0.760\n      to 0.860)" in page \
-        or "On NDCG@5, the engine scored 0.810 (95% confidence interval 0.760" in page
-    assert "<caption>Mean of each metric with its 95% bootstrap confidence interval in brackets.</caption>" in page
-    assert page.index('id="summary"') < page.index('id="key-numbers"') < page.index('id="charts"') < page.index('id="weights"')
-    alts = re.findall(r'<img src="[^"]+" alt="([^"]*)"', page)
-    assert len(alts) == 2 and all(len(a) > 40 for a in alts)
-    assert "Bar chart of NDCG@5, MRR and precision@3" in alts[0]
-    assert "with seed 4242 on 80 users, 60 rides, 40 scenarios" in " ".join(page.split())
+    assert "Results come from simulated data (protocol v1.2" in page
+    assert (page.index('id="h1-verdict"') < page.index('id="comparisons"') < page.index('id="ranking"')
+            < page.index('id="classifier"') < page.index('id="assignment"') < page.index('id="try-model"'))
+    alts = re.findall(r'<img [^>]*alt="([^"]*)"', page)
+    assert len(alts) == 1 and "median run time" in alts[0]
 
 
 def test_matching_page_friendly_message_and_try_form_labels(app, client_for, tmp_path):
@@ -241,7 +228,7 @@ def test_matching_page_friendly_message_and_try_form_labels(app, client_for, tmp
     db.session.add_all(Interest(name=n) for n in ("Music", "Travel"))
     db.session.commit()
     page = html(client_for(make_user()).get("/matching-demo"))
-    assert "No results to show yet" in page and "evaluation.run_evaluation" in page
+    assert "No final results yet" in page and "ai_lab.export_dashboard" in page
     assert ">Score this pair</button>" in page
     assert_every_input_has_a_label(page)
 

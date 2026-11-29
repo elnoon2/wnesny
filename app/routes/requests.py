@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
 from app.routes.auth import is_safe_next_url
-from app.services import people_service, request_service, review_service
+from app.services import fare_service, payment_service, people_service, request_service, review_service
 
 bp = Blueprint("requests", __name__)
 
@@ -28,12 +28,25 @@ def _run(action, *args, success: str, default_endpoint: str, **values):
 @bp.route("/rides/<int:ride_id>/request", methods=["POST"])
 @login_required
 def send(ride_id: int):
-    form = request.form
-    points = [form.get(name) for name in (
-        "pickup_text", "pickup_lat", "pickup_lng", "dropoff_text", "dropoff_lat", "dropoff_lng")]
-    return _run(request_service.create_request, ride_id, current_user, *points,
-                success="Your request has been sent to the driver.",
-                default_endpoint="rides.detail", ride_id=ride_id)
+    """Never sends a request whose price the passenger has not seen (request_service.send_request)."""
+    back = url_for("rides.detail", ride_id=ride_id) + "#join"
+    try:
+        outcome, item, why = request_service.send_request(ride_id, current_user, request.form)
+    except BusinessRuleError as error:
+        flash(error.message, "error")
+        if error.message == fare_service.QUOTE_ROUTE_UNAVAILABLE:   # the page then offers Retry and "without a price"
+            return redirect(url_for("rides.detail", ride_id=ride_id, price="unavailable") + "#join")
+        return redirect(back)
+    if outcome == "priced":
+        flash((why + " " if why else "") + f"Your {fare_service.PRICE_KIND[item.ride_mode].lower()} is "
+              f"{fare_service.egp_label(item.total_piasters)}. Check it, then confirm your request.", "info")
+        return redirect(back)
+    if item.price_status == "quoted":
+        flash(f"Your request has been sent with the {fare_service.PRICE_KIND[fare_service.mode_for_ride(item.ride)].lower()} "
+              f"of {fare_service.egp_label(item.confirmed_amount_piasters)}.", "success")
+    else:
+        flash("Your request has been sent to the driver.", "success")
+    return redirect(url_for("rides.detail", ride_id=ride_id))
 
 
 @bp.route("/requests/incoming")
@@ -50,8 +63,10 @@ def incoming():
     maps = {r.id: request_service.request_map_data(r, current_user) for r in all_requests}
     return render_template(
         "requests/incoming.html",
+        prices={r.id: fare_service.price_view(r) for r in all_requests},   # shown BEFORE Accept
         groups=list(groups.values()),
         people=people,
+        payments=payment_service.payments_by_request(r.id for r in all_requests),  # one query
         points=points,
         maps=maps,
     )
@@ -83,6 +98,7 @@ def mine():
         "requests/mine.html", requests=my_requests, cancellable=cancellable, points=points, maps=maps,
         ratings=review_service.get_rating_summaries(r.ride.driver_id for r in my_requests),  # one query
         to_rate={ride.id for ride in review_service.list_pending_reviews(current_user)},  # the existing rule
+        payments=payment_service.payments_by_request(r.id for r in my_requests),  # one query
     )
 
 

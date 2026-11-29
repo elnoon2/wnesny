@@ -211,7 +211,7 @@ def test_random_baseline_is_seeded():
 
 
 def test_weighted_engine_adapter_uses_the_original_functions():
-    from app.services import matching_service as ms
+    from ai_lab import legacy_engine as ms
     cfg = baselines.engine_config()
     row = next(candidates().itertuples())
     expected = ms.combine({
@@ -227,7 +227,7 @@ def test_weighted_engine_adaptation_by_hand():
     assert baselines.place_score(4.0) == pytest.approx(0.6)
     assert baselines.time_score(-3.0) == pytest.approx(0.8)
     assert baselines.place_score(12.0) == 0.0 and baselines.time_score(20.0) == 0.0
-    from app.services import matching_service as ms
+    from ai_lab import legacy_engine as ms
     assert ms.route_score(ms.SpatialResult(0.6), None, 0.8, 0.75) == pytest.approx(0.65)
 
 
@@ -273,3 +273,20 @@ def test_experiment_leaves_the_test_access_log_unchanged(tmp_path):
 def test_the_protocol_freeze_still_verifies():
     record = protocol.verify()
     assert record["version"] == "1.2"       # amended to v1.2 in step E, before any assignment or test result
+
+
+def test_archived_engine_settings_match_the_recorded_run():
+    """The frozen old-engine settings must equal the ones written into the validation results."""
+    import json
+    from pathlib import Path
+    recorded = json.loads((Path(__file__).resolve().parent.parent / "ai_lab" / "results" / "validation_results.json")
+                          .read_text(encoding="utf-8"))["engine_config"]
+    assert baselines.engine_config() == recorded
+
+
+def test_site_never_imports_the_archived_engine():
+    from pathlib import Path
+    app_dir = Path(__file__).resolve().parent.parent / "app"
+    for path in app_dir.rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "legacy_engine" not in text and "matching_service" not in text, path

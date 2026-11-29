@@ -4,16 +4,20 @@
 {% from "components/route.html" import route_strip %}
 {% from "rides/_macros.html" import status_badge, match_badge, match_reasons with context %}
 {% from "_people.html" import public_profile, rating_summary, stars %}
+{% from "components/payment.html" import contribution_section with context %}
 {% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker, route_map with context %}
 
-{% set needs_map = ride_map or (current_user.is_authenticated and requests.can_request) %}
+{% set needs_map = ride_map or (current_user.is_authenticated and requests.can_request) or quote or live_tracking %}
 {% set display_status = 'full' if (ride.status == 'open' and requests.is_full) else ride.status %}
 {% set i_am_booked = requests.my_request and requests.my_request.status == 'accepted' %}
 
 {% block title %}{{ ride.origin }} to {{ ride.destination }} · Wnesny{% endblock %}
 
 {% block head %}{% if needs_map %}{{ leaflet_head() }}{% endif %}{% endblock %}
-{% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}{% endblock %}
+{% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}
+  {% if payment_box %}<script src="{{ url_for('static', filename='js/payment.js') }}"></script>{% endif %}
+  {% if requests.can_request %}<script src="{{ url_for('static', filename='js/fare.js') }}"></script>{% endif %}
+  {% if live_tracking %}<script src="{{ url_for('static', filename='js/live_tracking.js') }}"></script>{% endif %}{% endblock %}
 
 {% block content %}
 <p class="mb-3"><a href="{{ url_for('rides.browse') }}" class="small">{{ icon('arrow-left', size="sm") }} Back to rides</a></p>
@@ -41,6 +45,18 @@
         <dt>Distance</dt>
         <dd id="ride-distance">{{ ride.distance_m|distance }}, {{ ride.duration_s|duration }} by car</dd>
       {% endif %}
+      {% if ride.conversation_style %}
+        <dt>Conversation</dt>
+        <dd id="ride-style">{{ preferences[ride.conversation_style] }} on this ride</dd>
+      {% endif %}
+      {% if ride.preferred_interests %}
+        <dt>Driver would enjoy</dt>
+        <dd id="ride-interests">{{ ride.preferred_interests|map(attribute='name')|join(', ') }}</dd>
+      {% endif %}
+      {% if ride.preferred_field %}
+        <dt>Preferred field</dt>
+        <dd id="ride-field">{{ ride.preferred_field }} <span class="text-muted small">(only changes the ranking; anyone can request)</span></dd>
+      {% endif %}
       {% if ride.notes %}
         <dt>Notes</dt>
         <dd style="white-space: pre-line">{{ ride.notes }}</dd>
@@ -53,8 +69,12 @@
 
     {% if match %}
       <div class="border-top pt-3 mt-3" id="ride-match">
-        <div class="mb-2">{{ match_badge(match.score, config.MATCH_LOW_SCORE) }}</div>
-        {{ match_reasons(match) }}
+        {% if match.score is not none %}
+          <div class="mb-2">{{ match_badge(match.score, config.MATCH_LOW_SCORE) }}</div>
+          {{ match_reasons(match) }}
+        {% else %}
+          <p class="wn-note" id="match-problem">{{ match.problem }}</p>
+        {% endif %}
       </div>
     {% endif %}
 
@@ -109,6 +129,102 @@
       </p>
     {% endif %}
 
+    {% if trip %}
+      <section class="border-top pt-3 mt-3 wn-trip" id="trip" aria-labelledby="trip-title">
+        <h2 class="h5" id="trip-title">Trip progress</h2>
+        <ol class="wn-steps" aria-label="Trip stages">
+          {% for step in trip.steps %}
+            <li class="wn-step{% if step.done %} wn-step--done{% endif %}">{% if step.done %}{{ icon('check', size="sm") }}<span class="visually-hidden">Done: </span>{% endif %}{{ step.label }}</li>
+          {% endfor %}
+        </ol>
+        <p class="mb-2">Now: <strong id="trip-stage">{{ trip.stage_label }}</strong></p>
+        {% if trip.role == 'passenger' and trip.pin %}
+          <div class="wn-pin" id="pickup-pin">
+            <span class="small text-muted">Your pickup PIN. Tell it to the driver only when you are in the car.</span>
+            <span class="wn-pin__code" aria-label="PIN {{ trip.pin|list|join(' ') }}">{{ trip.pin }}</span>
+          </div>
+          {% if trip.can_reset_pin %}
+            <form method="post" action="{{ url_for('trips.new_pin', ride_id=ride.id) }}" class="mt-2"
+                  data-confirm="Make a new PIN? The old one will stop working.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-link btn-sm px-0">Make a new PIN</button>
+            </form>
+          {% endif %}
+        {% endif %}
+        {% if trip.role == 'driver' and trip.next_stage %}
+          {% if trip.needs_pin %}
+            {% if trip.pin_locked %}
+              {{ notice('warning', 'Too many wrong PINs. Ask the passenger to make a new PIN on the ride page.') }}
+            {% else %}
+              <form method="post" action="{{ url_for('trips.start', ride_id=ride.id) }}" class="row g-2 align-items-end" id="start-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="col-6 col-sm-4">
+                  <label class="form-label" for="pin">Passenger's PIN</label>
+                  <input type="text" class="form-control" id="pin" name="pin" inputmode="numeric" pattern="[0-9]{4}"
+                         maxlength="4" autocomplete="off" required aria-describedby="pin-help">
+                </div>
+                <div class="col-6 col-sm-4 d-grid"><button type="submit" class="btn btn-primary">Start ride</button></div>
+                <p class="form-text col-12 mb-0" id="pin-help">{{ trip.pin_attempts_left }} attempts left.</p>
+              </form>
+            {% endif %}
+          {% elif trip.next_stage == 'completed' %}
+            <form method="post" action="{{ url_for('rides.complete', ride_id=ride.id) }}"
+                  data-confirm="Complete this ride? Do this when you have dropped off your passenger.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary">{{ icon('circle-check') }} Complete ride</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('trips.en_route' if trip.next_stage == 'en_route' else 'trips.arrived', ride_id=ride.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary" id="trip-next">{{ trip.next_label }}</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {# Live pickup tracking (tracking_service): the accepted passenger sees the driver approach; the driver shares
+       their position from acceptance until pickup. Nobody else gets this section or the data behind it. #}
+    {% if live_tracking %}
+      <script type="application/json" id="tracking-config">{{ dict(live_tracking, driverName=ride.driver.name)|tojson }}</script>
+      {% if live_tracking.role == 'passenger' %}
+        <section class="border-top pt-3 mt-3 wn-tracking" id="ride-tracking" aria-labelledby="tracking-title">
+          <h2 class="h5" id="tracking-title">Your driver</h2>
+          <div class="wn-eta" role="status" aria-live="polite">
+            <p class="wn-eta__headline mb-0" id="tracking-eta">Waiting for your driver's location…</p>
+            <p class="small text-muted mb-0" id="tracking-updated"></p>
+          </div>
+          <div class="map-only mt-2">
+            <div class="map-canvas border" id="tracking-map" style="height: 300px" role="img"
+                 aria-label="Map with your driver's position, the road to your pickup, and your pickup"></div>
+            <ul class="wn-legend" aria-label="Map legend">
+              <li><span class="wn-marker wn-marker--driver" aria-hidden="true"><span></span></span>Driver (points the way it drives)</li>
+              <li><span class="wn-marker wn-marker--route" aria-hidden="true"><span></span></span>Road to your pickup</li>
+              <li><span class="wn-marker wn-marker--pickup" aria-hidden="true"><span></span></span>Pickup</li>
+            </ul>
+          </div>
+        </section>
+      {% else %}
+        <section class="border-top pt-3 mt-3" id="share-location" aria-labelledby="share-title">
+          <h2 class="h5" id="share-title">Share your location with your passenger</h2>
+          <p class="small text-muted">Your passenger sees your car and the road to their pickup until they get in.</p>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-primary btn-sm" id="share-start">{{ icon('current-location') }}Share my location</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="share-stop" hidden>Pause sharing</button>
+          </div>
+          <p class="small mt-2 mb-1" id="share-status" role="status"></p>
+          <details class="mt-2">
+            <summary>No GPS? Set your position on the map</summary>
+            {{ coordinate_fields('me', {}) }}
+            <input type="hidden" id="me_text" value="My position">
+            {{ picker('me', 'me_text', 'Your position') }}
+          </details>
+        </section>
+      {% endif %}
+    {% endif %}
+
+    {% if payment_box %}<div class="border-top pt-3 mt-3">{{ contribution_section(payment_box, pay_form_values, pay_error) }}</div>{% endif %}
+
     {# Driver tools #}
     {% if is_driver %}
       <div class="border-top pt-3 mt-3">
@@ -117,19 +233,17 @@
         </a>
         {% if ride.status == 'open' %}
           <div class="d-flex flex-wrap gap-2">
-            <form method="post" action="{{ url_for('rides.complete', ride_id=ride.id) }}"
-                  data-confirm="Mark this ride as completed?">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-primary">{{ icon('circle-check') }} Mark as completed</button>
-            </form>
+            {% if ride.trip_stage != 'started' %}
             <form method="post" action="{{ url_for('rides.cancel', ride_id=ride.id) }}"
                   data-confirm="Cancel this ride? This cannot be undone.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-outline-danger">{{ icon('ban') }} Cancel ride</button>
             </form>
+            {% endif %}
           </div>
           {% if not requests.is_full %}
-            <p class="text-muted small mt-2 mb-0">You can mark the ride as completed once you have accepted a passenger.</p>
+            <p class="text-muted small mt-2 mb-0">Accept a passenger to start the trip steps: on the way, arrived, start
+              with the passenger's PIN, then complete.</p>
           {% endif %}
         {% endif %}
       </div>
@@ -158,34 +272,98 @@
           {% endif %}
         </div>
       {% elif requests.can_request %}
-        <div class="border-top pt-3 mt-3">
+        {# Join this ride. The price is calculated on the server and shown BEFORE the request is sent; js/fare.js
+           keeps it current when the points change or it expires. Without JavaScript the first press shows the price
+           (request_service.send_request) and the second sends the request at that amount. #}
+        {% set valid_quote = quote if quote and not quote.expired else none %}
+        {% set qp = valid_quote.request_points if valid_quote else {} %}
+        {% set prefill = {} %}
+        {% for kind in ('pickup', 'dropoff') %}{% if qp.get(kind) %}
+          {% set _ = prefill.update({kind ~ '_lat': qp[kind].lat, kind ~ '_lng': qp[kind].lng, kind ~ '_text': qp[kind].label}) %}
+        {% endif %}{% endfor %}
+        <div class="border-top pt-3 mt-3" id="join">
           <h2 class="h5">Join this ride</h2>
-          <form method="post" action="{{ url_for('requests.send', ride_id=ride.id) }}" id="request-form" novalidate>
+          <form method="post" action="{{ url_for('requests.send', ride_id=ride.id) }}" id="request-form" novalidate
+                data-fare-form data-quote-url="{{ url_for('quotes.create') }}" data-ride-id="{{ ride.id }}"
+                data-seconds-left="{{ valid_quote.seconds_left if valid_quote else 0 }}" data-can-price-ride="{{ '1' if can_price_ride else '0' }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            {{ coordinate_fields('pickup', {}) }}
-            {{ coordinate_fields('dropoff', {}) }}
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <button type="submit" class="btn btn-primary">Request to join</button>
+            <input type="hidden" name="quote_id" value="{{ valid_quote.id if valid_quote else '' }}" data-quote-id>
+            {{ coordinate_fields('pickup', prefill) }}
+            {{ coordinate_fields('dropoff', prefill) }}
+
+            <section class="wn-fare" id="fare-box" aria-labelledby="fare-title" aria-live="polite">
+              <h3 class="h6 mb-1" id="fare-title">Your shared-ride contribution</h3>
+              <div data-fare-ready {% if not valid_quote %}hidden{% endif %}>
+                <p class="wn-fare__total mb-0"><strong id="quote-total" data-fare-total>{{ valid_quote.total_label if valid_quote else '' }}</strong>
+                  <span class="text-muted small" data-fare-valid>{% if valid_quote %}valid until {{ valid_quote.expires_at|datetime('%H:%M') }}{% endif %}</span></p>
+                <p class="small mb-1" data-fare-basis>{{ valid_quote.basis if valid_quote else '' }}</p>
+                <details class="small">
+                  <summary>How it is calculated</summary>
+                  <table class="wn-table table table-sm mb-2" id="quote-breakdown">
+                    <tbody data-fare-lines>
+                      {% if valid_quote %}
+                        {% for label, amount in valid_quote.lines %}<tr><td>{{ label }}</td><td class="text-end">{{ amount }}</td></tr>{% endfor %}
+                        {% if valid_quote.peak %}<tr><td>Peak-hour multiplier</td><td class="text-end">x {{ valid_quote.peak_multiplier }}</td></tr>{% endif %}
+                        {% if valid_quote.minimum_applied %}<tr><td>Minimum applies</td><td class="text-end">{{ valid_quote.minimum_label }}</td></tr>{% endif %}
+                      {% endif %}
+                    </tbody>
+                  </table>
+                  <p class="mb-1" id="quote-compare">This is a <strong>shared-ride contribution</strong>: you share the cost of
+                    a trip the driver is making anyway. An <strong>instant ride fare</strong> for the same trip would be about
+                    <span data-fare-compare>{{ valid_quote.comparison.total_label if valid_quote else '' }}</span>. They are
+                    different kinds of price.</p>
+                  <p class="wn-note mb-0" data-fare-note>{{ valid_quote.note if valid_quote else '' }}</p>
+                </details>
+              </div>
+              {% if not valid_quote %}
+                <p class="small mb-1" data-fare-status>
+                  {%- if price_problem -%}{{ unavailable_message }}
+                  {%- elif quote and quote.expired -%}Your earlier price has expired. Press the button to see the new price.
+                  {%- elif can_price_ride -%}Calculating your contribution… (press the button to see it)
+                  {%- else -%}{{ no_route_message }}{%- endif -%}
+                </p>
+              {% else %}
+                <p class="small mb-1" data-fare-status hidden></p>
+              {% endif %}
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="submit" class="btn btn-link btn-sm px-0" id="fare-retry" data-fare-retry
+                        formaction="{{ url_for('quotes.ride_quote', ride_id=ride.id) }}">Recalculate the price</button>
+                <button type="submit" class="btn btn-outline-secondary btn-sm" name="without_price" value="1"
+                        data-fare-without {% if not price_problem %}hidden{% endif %}>Send without a price (agree in the chat)</button>
+              </div>
+            </section>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+              <button type="submit" class="btn btn-primary" id="request-submit" data-fare-submit>
+                {%- if valid_quote -%}Request to join for {{ valid_quote.total_label }}
+                {%- elif can_price_ride -%}See the price to join
+                {%- else -%}Request to join{%- endif -%}</button>
               <button class="btn btn-link btn-sm" type="button" data-bs-toggle="collapse"
-                      data-bs-target="#request-points" aria-expanded="false" aria-controls="request-points">
+                      data-bs-target="#request-points" aria-expanded="{{ 'true' if prefill else 'false' }}" aria-controls="request-points">
                 {{ icon('map-pin', size="sm") }} Pick your pickup and drop-off on the map (optional)
               </button>
             </div>
-            <div class="collapse mt-3" id="request-points">
+            <div class="collapse {{ 'show ' if prefill }}mt-3" id="request-points">
               <div class="border rounded p-3">
-                <p class="small text-muted">Only the driver will see these points. Your request works without them.</p>
+                <p class="small text-muted">Only the driver will see these points. Without them, the price is for the
+                  whole ride. Changing a point updates the price before you send.</p>
                 <label for="pickup_text" class="form-label">Pickup point</label>
-                <input type="text" class="form-control" id="pickup_text" name="pickup_text"
+                <input type="text" class="form-control" id="pickup_text" name="pickup_text" value="{{ prefill.get('pickup_text', '') }}"
                        maxlength="255" placeholder="For example Arkan Plaza main gate">
                 {{ picker('pickup', 'pickup_text', 'Pickup point') }}
                 <hr>
                 <label for="dropoff_text" class="form-label">Drop-off point</label>
-                <input type="text" class="form-control" id="dropoff_text" name="dropoff_text"
+                <input type="text" class="form-control" id="dropoff_text" name="dropoff_text" value="{{ prefill.get('dropoff_text', '') }}"
                        maxlength="255" placeholder="For example Badya University gate 2">
                 {{ picker('dropoff', 'dropoff_text', 'Drop-off point') }}
-                <button type="submit" class="btn btn-primary mt-3">Request to join with these points</button>
               </div>
             </div>
+            {% if valid_quote and valid_quote.route %}
+              <details class="mt-3">
+                <summary>Street route for this price</summary>
+                {{ route_map('quote-map', {'points': [dict(valid_quote.points.pickup, kind='pickup'), dict(valid_quote.points.dropoff, kind='dropoff')], 'route': valid_quote.route}, route_label='Your street route') }}
+              </details>
+            {% endif %}
           </form>
         </div>
       {% endif %}

@@ -20,9 +20,12 @@
   let requestId = null;           // the current step of the search (changes when the server tries another driver)
   let points = null;              // {pickup: {label, lat, lng}, dropoff: {...}}: the passenger's own points
   let lastState = null;
-  let liveMap = null, driverMarker = null, pointMarkers = [];
+  let liveMap = null, driverMarker = null, pointMarkers = [], tracker = null;
+  // The instant-ride fare shown BEFORE requesting: {id, key, total} for the current points, or null.
+  let fare = null, fareSequence = 0, fareTimer = null, fareExpiry = null, secondPress = false;
   let ageBase = null, ageTimer = null;
   let anotherDriverTimer = null;
+  let paySignature = null;        // simulated payments: re-render the section only when its state changes
 
   const waitCountdown = W.countdown(cfg.offerTtl, function () {
     $("wait-title").textContent = "Trying another driver…";
@@ -31,6 +34,20 @@
   $("wait-countdown").append(waitCountdown.element);
 
   // ---- helpers ---------------------------------------------------------------------------------------
+
+  // Simulated payments in the live sheet (status.payment). No payment key, no section (older servers still work).
+  function renderPayment(payment) {
+    const slot = $("live-pay");
+    const signature = W.paymentSignature(payment);
+    if (signature === paySignature) return;
+    paySignature = signature;
+    slot.replaceChildren(...(payment ? [W.paymentBox(payment, {
+      role: "passenger", api: api,
+      onChange: function (next) { paySignature = null; renderPayment(next); },
+      onSync: function (next) { paySignature = W.paymentSignature(next); },
+      onError: handleError,
+    })] : []));
+  }
 
   function setNotice(wrapper, text) {
     wrapper.querySelector(".wn-notice > div").textContent = text || "";
@@ -46,6 +63,7 @@
     waitCountdown.stop();
     window.clearInterval(ageTimer); ageTimer = null;
     window.clearTimeout(anotherDriverTimer); anotherDriverTimer = null;
+    if (tracker) tracker.stop();
   }
   W.onCleanup(stopTimers);
 
@@ -64,17 +82,32 @@
 
   // ---- live map ----------------------------------------------------------------------------------------
 
+  function sheetPadding() {
+    // Keep the markers clear of the sheet: it floats bottom-left on desktop and overlaps the map's foot on phones.
+    const sheet = $("live-sheet").getBoundingClientRect();
+    const wide = window.matchMedia("(min-width: 992px)").matches;
+    return wide ? { paddingTopLeft: [sheet.width + 48, 40], paddingBottomRight: [40, 40] }
+                : { paddingTopLeft: [32, 32], paddingBottomRight: [32, 48] };
+  }
+
   function ensureLiveMap() {
     if (liveMap || !M) return;
     liveMap = M.baseMap($("live-map"));
     liveMap.zoomControl.setPosition("topright");   // the sheet sits on the left on desktop
+    if (window.WnTracking) {
+      tracker = window.WnTracking.create(liveMap, { etaText: $("live-eta-text"), etaBox: $("live-eta"),
+                                                    updated: $("live-updated"), padding: sheetPadding });
+    }
   }
 
-  function drawPoints() {
+  // withPickup=false when the tracker draws the agreed pickup itself.
+  function drawPoints(withPickup) {
     pointMarkers.forEach(function (m) { m.remove(); });
     pointMarkers = [];
     if (!liveMap || !points) return;
-    [["pickup", "Pickup"], ["dropoff", "Drop-off"]].forEach(function (pair) {
+    [["pickup", "Pickup"], ["dropoff", "Drop-off"]].filter(function (pair) {
+      return withPickup || pair[0] !== "pickup";
+    }).forEach(function (pair) {
       const p = points[pair[0]];
       if (!p || typeof p.lat !== "number") return;
       const marker = M.markers[pair[0]]([p.lat, p.lng], { title: pair[1] }).addTo(liveMap);
@@ -86,11 +119,7 @@
   function fitLive() {
     const pts = pointMarkers.map(function (m) { return m.getLatLng(); });
     if (driverMarker) pts.push(driverMarker.getLatLng());
-    // Keep the markers clear of the sheet: it floats bottom-left on desktop and overlaps the map's foot on phones.
-    const sheet = $("live-sheet").getBoundingClientRect();
-    const wide = window.matchMedia("(min-width: 992px)").matches;
-    const padding = wide ? { paddingTopLeft: [sheet.width + 48, 40], paddingBottomRight: [40, 40] }
-                         : { paddingTopLeft: [32, 32], paddingBottomRight: [32, 48] };
+    const padding = sheetPadding();
     if (pts.length > 1) liveMap.fitBounds(pts, Object.assign({ maxZoom: 16 }, padding));
     else if (pts.length === 1) liveMap.setView(pts[0], 15);
   }
@@ -135,6 +164,7 @@
         $("wait-title").textContent = "Asking " + status.driver_name + "…";
       }
       if (!$("wait-route").firstChild || changedRequest) $("wait-route").replaceChildren(routeFor(points));
+      $("wait-price").textContent = W.priceText(status.price, false);   // the amount every driver is shown
       waitCountdown.sync(status.seconds_left);
       poller.start();
       return;
@@ -152,11 +182,21 @@
           ? [W.personSummary(status.driver, status.match)] : []));
       }
       $("live-chat").href = W.urlFor(cfg.chatUrl, status.request_id);
+      renderPayment(status.payment || null);
+      $("live-price").textContent = W.priceText(status.price, false);
       if (first) $("live-route").replaceChildren(routeFor(points));
       ensureLiveMap();
-      if (liveMap) {
+      if (liveMap && tracker && status.tracking) {
+        // Car with direction, the road to the pickup and the arrival card (live_tracking.js; driver -> pickup).
         liveMap.invalidateSize();
-        if (first) drawPoints();
+        if (first) drawPoints(false);
+        tracker.update(status.tracking);
+        poller.start();
+        return;
+      }
+      if (liveMap) {                              // an older server without "tracking": the plain car marker
+        liveMap.invalidateSize();
+        if (first) drawPoints(true);
         const loc = status.driver_location;
         if (loc && typeof loc.lat === "number") {
           if (!driverMarker) {
@@ -205,7 +245,10 @@
     stopTimers();
     requestId = null; lastState = null;
     if (driverMarker) { driverMarker.remove(); driverMarker = null; }
+    if (tracker) tracker.clear();
     showSection("state-form");
+    secondPress = false;
+    refreshFareSoon(0);
     W.show($("match-note-box"), false);
     setNotice($("form-info"), kind === "info" ? message : "");
     setNotice($("request-error"), kind === "error" ? message : "");
@@ -221,14 +264,87 @@
     return { pickup: pick, dropoff: drop };
   }
 
-  async function sendRequest(p) {
+  // ---- the fare before requesting (server: POST /api/quotes, mode "instant") -----------------------------------
+
+  function pointsKey() {
+    return JSON.stringify(["pickup_lat", "pickup_lng", "dropoff_lat", "dropoff_lng"].map(function (id) { return $(id).value; }));
+  }
+  function fareStatus(text) { $("instant-fare-status").textContent = text || ""; W.show($("instant-fare-status"), Boolean(text)); }
+  function setRequestLabel(text, disabled) { $("request-btn-text").textContent = text; $("request-btn").disabled = Boolean(disabled); }
+  function clearFare() {
+    fare = null;
+    window.clearTimeout(fareExpiry);
+    W.show($("instant-fare-ready"), false);
+    W.show($("instant-fare-basis"), false);
+  }
+  function refreshFareSoon(ms) {
+    window.clearTimeout(fareTimer);
+    fareTimer = window.setTimeout(refreshFare, ms);
+  }
+
+  async function refreshFare() {
+    const p = readPoints();
+    clearFare();
+    W.show($("instant-without"), false);
+    W.show($("instant-fare-retry"), false);
+    if (typeof p === "string") { fareStatus("Choose your pickup and drop-off to see the fare."); setRequestLabel("Request ride", false); return; }
+    const mine = ++fareSequence;
+    const key = pointsKey();
+    fareStatus("Calculating the fare…");
+    setRequestLabel("Calculating the fare…", true);
+    try {
+      const data = await api(cfg.quoteUrl, { method: "POST", body: { mode: "instant",
+        pickup_text: p.pickup.label, pickup_lat: p.pickup.lat, pickup_lng: p.pickup.lng,
+        dropoff_text: p.dropoff.label, dropoff_lat: p.dropoff.lat, dropoff_lng: p.dropoff.lng } });
+      if (mine !== fareSequence) return;
+      if (pointsKey() !== key) { refreshFareSoon(0); return; }
+      const q = data.quote;
+      fare = { id: q.id, key: key, total: q.total_label };
+      $("instant-fare-total").textContent = q.total_label;
+      $("instant-fare-valid").textContent = "valid for " + Math.max(1, Math.round(q.seconds_left / 60)) + " min";
+      $("instant-fare-basis").textContent = q.basis + (q.peak ? " Peak-hour price." : "");
+      W.show($("instant-fare-ready"), true);
+      W.show($("instant-fare-basis"), true);
+      fareStatus(secondPress ? "Check the fare, then press the button again to request your ride." : "");
+      setRequestLabel("Request ride for " + q.total_label, false);
+      fareExpiry = window.setTimeout(function () { fareStatus("The fare expired. Updating it…"); refreshFare(); },
+                                     Math.max(1, q.seconds_left) * 1000);
+    } catch (err) {
+      if (mine !== fareSequence) return;
+      const message = handleError(err);
+      fareStatus(message || "The fare could not be calculated right now.");
+      W.show($("instant-fare-retry"), true);
+      W.show($("instant-without"), true);       // an explicit choice, never automatic
+      setRequestLabel("Request ride", false);
+    }
+  }
+
+  $("request-form").addEventListener("wn:pointchange", function () {
+    if (fare && fare.key === pointsKey()) return;
+    clearFare();
+    fareStatus("Updating the fare for your new points…");
+    setRequestLabel("Calculating the fare…", true);
+    refreshFareSoon(500);
+  });
+  $("instant-fare-retry").addEventListener("click", function () { refreshFare(); });
+  $("instant-without").addEventListener("click", function () {
+    const p = readPoints();
+    if (typeof p === "string") { setNotice($("request-error"), p); return; }
+    sendRequest(p, true);
+  });
+  W.onCleanup(function () { window.clearTimeout(fareTimer); window.clearTimeout(fareExpiry); });
+
+  async function sendRequest(p, withoutPrice) {
     const button = $("request-btn");
     button.disabled = true;
     setNotice($("request-error"), "");
     try {
-      const status = await api(cfg.requestUrl, { method: "POST", body: {
+      const body = {
         pickup_text: p.pickup.label, pickup_lat: p.pickup.lat, pickup_lng: p.pickup.lng,
-        dropoff_text: p.dropoff.label, dropoff_lat: p.dropoff.lat, dropoff_lng: p.dropoff.lng } });
+        dropoff_text: p.dropoff.label, dropoff_lat: p.dropoff.lat, dropoff_lng: p.dropoff.lng };
+      if (withoutPrice) body.without_price = "1"; else body.quote_id = fare.id;
+      const status = await api(cfg.requestUrl, { method: "POST", body: body });
+      clearFare();
       points = p;
       requestId = null; lastState = null;
       connection(true);
@@ -248,12 +364,15 @@
     event.preventDefault();
     const p = readPoints();
     if (typeof p === "string") { setNotice($("request-error"), p); return; }
-    sendRequest(p);
+    if (!fare || fare.key !== pointsKey()) {      // never request at a fare the passenger has not seen
+      secondPress = true;
+      refreshFare();
+      return;
+    }
+    sendRequest(p, false);
   });
 
-  $("try-again").addEventListener("click", function () {
-    if (points) sendRequest(points); else showForm("", "info");
-  });
+  $("try-again").addEventListener("click", function () { showForm("", "info"); });   // shows the fare again first
   $("again-cancelled").addEventListener("click", function () { showForm("", "info"); });
   $("again-completed").addEventListener("click", function () { showForm("", "info"); });
 

@@ -11,7 +11,7 @@ from app.services import (
     ride_service,
     safety_service,
 )
-from app.services.matching_service import MatchQuery
+from app.services.ai_matching import SearchQuery as MatchQuery
 from tests.factories import make_completed_ride, make_message, make_request, make_review, make_ride, make_user
 
 

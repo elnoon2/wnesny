@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/forms.html" import field, textarea_field %}
-{% from "components/choices.html" import segmented, interest_chips %}
+{% from "components/choices.html" import radio_list, segmented, interest_chips %}
 {% from "components/notice.html" import notice %}
 
 {% block title %}Edit profile · Wnesny{% endblock %}
@@ -34,6 +34,9 @@
     {% elif missing_chat %}
       {{ notice('info', 'Choose how chatty you are on a ride to get better recommendations.') }}
     {% endif %}
+    {% if not values.get('gender') %}
+      {{ notice('info', 'Add your gender below. It stays private and lets you choose to ride with people of your gender only.') }}
+    {% endif %}
 
     <form method="post" action="{{ url_for('profile.edit') }}" novalidate class="mt-4">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -47,6 +50,8 @@
 
       <section class="wn-form-section" aria-labelledby="interests-title">
         <h2 class="h4" id="interests-title">Interests</h2>
+        <p class="small" id="questionnaire-link"><a href="{{ url_for('onboarding.questionnaire') }}">Answer a few questions</a>
+          (in English, Egyptian Arabic or Franco) to get interest suggestions you can keep, edit or remove.</p>
         {% if interests %}
           {{ interest_chips(interests, selected_interest_ids, 'Choose what you like to talk about',
                             help='Interests help us suggest rides with people you will get along with.') }}
@@ -60,6 +65,20 @@
         {{ segmented('conversation_preference', 'On a ride, you are…', chat_options,
                      chosen=values.get('conversation_preference'),
                      help='This helps us suggest rides with the right amount of chat.', id_prefix='pref') }}
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="gender-title">
+        <h2 class="h4" id="gender-title">Gender and who you ride with</h2>
+        <p class="wn-form-section__intro">Your gender is never shown to other riders.</p>
+        {{ radio_list('gender', 'Gender', genders.items(), chosen=values.get('gender')) }}
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="same_gender_only" name="same_gender_only" value="yes"
+                 aria-describedby="same_gender_only-help"{% if values.get('same_gender_only') == 'yes' %} checked{% endif %}>
+          <label class="form-check-label" for="same_gender_only">Only ride with people of my gender</label>
+          <p class="form-text" id="same_gender_only-help">When you drive, only passengers of your gender can find and
+            request your rides. When you ride, you are matched only with drivers of your gender. You may see fewer
+            rides. Gender is self-declared and not verified.</p>
+        </div>
       </section>
 
       <section class="wn-form-section" aria-labelledby="edu-title">

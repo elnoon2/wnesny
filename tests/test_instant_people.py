@@ -14,15 +14,18 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Interest, RideRequest
 from app.models.base import local_now
-from app.services import (instant_service, matching_service, people_service, profile_service, request_service,
+from app.services import (ai_matching, instant_service, people_service, profile_service, request_service,
                           ride_service, safety_service)
 from tests.factories import make_review, make_ride, make_user
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN = re.compile(r"\b(safe|safety|trust|trusted|trustworthy|trustworthiness|personality)\b", re.I)
 EVIL = """<script>alert("x")</script> O'Neil"""
-ROUTE = [[30.0, 31.0], [30.02, 31.01], [30.04, 31.02], [30.06, 31.03], [30.08, 31.04]]
-PICKUP, DROPOFF = (30.0205, 31.0102), (30.0598, 31.0301)
+# Supported map points (app/ai/data/travel_points_v2.json): the driver is in Downtown heading to Nasr City.
+START, END = (30.04439, 31.23575), (30.07327, 31.34587)
+ROUTE = [list(START), [30.05314, 31.2544], [30.06355, 31.3219], list(END)]
+PICKUP, DROPOFF = (30.05314, 31.2544), (30.06355, 31.3219)
+FAR_DRIVER = (30.01917, 31.50374)
 
 
 @pytest.fixture
@@ -36,8 +39,8 @@ def interests(app):
 def instant_ride(driver, fresh=True, route=True):
     seen = local_now() if fresh else local_now() - timedelta(minutes=10)
     return make_ride(driver, mode="instant", departure_time=local_now(), origin="Current location",
-                     destination="Smart Village", origin_lat=30.0, origin_lng=31.0, destination_lat=30.08,
-                     destination_lng=31.04, current_lat=30.0, current_lng=31.0, location_updated_at=seen,
+                     destination="Nasr City", origin_lat=START[0], origin_lng=START[1], destination_lat=END[0],
+                     destination_lng=END[1], current_lat=START[0], current_lng=START[1], location_updated_at=seen,
                      route_geometry=json.dumps(ROUTE) if route else None)
 
 
@@ -61,47 +64,36 @@ def pair(interests, **driver_fields):
     return passenger, driver, ride
 
 
-# ---- Part A: scoring ------------------------------------------------------------------------------------------
+# ---- Part A: scoring (the Naive Bayes model + hard constraints of app/services/ai_matching.py) ---------------------
 
-def test_pair_score_equals_the_ranking_score(app, interests):
+def test_request_score_equals_the_ranking_score(app, interests):
     passenger, driver, ride = pair(interests)
-    ranked = matching_service.rank_rides(passenger, [ride], matching_service.MatchQuery(pickup=PICKUP, dropoff=DROPOFF))
-    pair_match = matching_service.score_instant_pair(passenger, ride, PICKUP, DROPOFF)
-    assert ranked and pair_match["score"] == ranked[0]["score"] is not None
-    assert pair_match["reasons"] == ranked[0]["reasons"]
+    ranked = ai_matching.rank_instant(passenger, [ride], PICKUP, DROPOFF, local_now())
+    existing = ai_matching.score_existing(instant_request(ride, passenger), local_now())
+    assert ranked and existing["score"] == ranked[0]["score"] is not None
+    assert existing["reasons"] == ranked[0]["reasons"]
 
 
-def test_reasons_are_worded_for_the_viewer(app, interests):
+def test_instant_driver_too_far_from_the_pickup_is_not_offered(app, interests):
     passenger, driver, ride = pair(interests)
-    for_passenger = matching_service.score_instant_pair(passenger, ride, PICKUP, DROPOFF, viewer="passenger")
-    for_driver = matching_service.score_instant_pair(passenger, ride, PICKUP, DROPOFF, viewer="driver")
-    assert for_passenger["score"] == for_driver["score"]
-    route_p = [r for r in for_passenger["reasons"] if "route" in r]
-    route_d = [r for r in for_driver["reasons"] if "route" in r]
-    assert route_p and route_p[0].startswith("Your pickup") and "this route" in route_p[0]
-    assert route_d and route_d[0].startswith("The pickup") and "your route" in route_d[0]
-    assert "You share 2 interests: Music, Travel." in for_passenger["reasons"]
-    assert "You share 2 interests: Music, Travel." in for_driver["reasons"]
-
-
-def test_low_score_sentences_differ_by_viewer_and_stay_neutral(app):
-    passenger, driver = make_user(conversation_preference="talkative"), make_user(conversation_preference="quiet")
-    ride = instant_ride(driver, route=False)
+    ride.current_lat, ride.current_lng = FAR_DRIVER  # New Cairo: well over 15 minutes from Downtown
     db.session.flush()
-    p = matching_service.score_instant_pair(passenger, ride, None, None, viewer="passenger")
-    d = matching_service.score_instant_pair(passenger, ride, None, None, viewer="driver")
-    assert p["reasons"] == [matching_service.LOW_SCORE_SENTENCE]
-    assert d["reasons"] == [matching_service.DRIVER_WEAK_MATCH_SENTENCE]
+    assert ai_matching.rank_instant(passenger, [ride], PICKUP, DROPOFF, local_now()) == []
+
+
+def test_pickup_outside_the_supported_area_has_no_score(app, interests):
+    passenger, driver, ride = pair(interests)
+    request = instant_request(ride, passenger)
+    request.pickup_lat, request.pickup_lng = 30.5, 31.5  # far from every supported point
+    db.session.flush()
+    assert ai_matching.score_existing(request, local_now()) == {"score": None, "reasons": []}
 
 
 def test_no_reason_ever_mentions_safety_trust_or_personality(app, interests):
     passenger, driver, ride = pair(interests)
-    texts = []
-    for viewer in ("passenger", "driver"):
-        texts += matching_service.score_instant_pair(passenger, ride, PICKUP, DROPOFF, viewer=viewer)["reasons"]
-        texts += matching_service.score_instant_pair(make_user(), ride, None, None, viewer=viewer)["reasons"]
-    texts += [matching_service.LOW_SCORE_SENTENCE, matching_service.WEAK_MATCH_SENTENCE,
-              matching_service.DRIVER_WEAK_MATCH_SENTENCE]
+    texts = list(ai_matching.rank_instant(passenger, [ride], PICKUP, DROPOFF, local_now())[0]["reasons"])
+    texts += ai_matching.score_existing(instant_request(ride, make_user()), local_now())["reasons"]
+    texts.append(ai_matching.NEEDS_POINTS_MESSAGE)
     assert texts and not [t for t in texts if FORBIDDEN.search(t)]
 
 
@@ -115,7 +107,7 @@ def test_private_education_scores_exactly_like_no_education(app, interests):
         user.conversation_preference = "quiet"
         user.interests = [interests["Music"]]
     db.session.flush()
-    score = lambda u: matching_service.score_instant_pair(u, ride, PICKUP, DROPOFF)["score"]  # noqa: E731
+    score = lambda u: ai_matching.rank_instant(u, [ride], PICKUP, DROPOFF, local_now())[0]["probability"]  # noqa: E731
     assert score(private) == score(nothing)
     assert score(public) != score(private)  # education counts only when both made it public
 
@@ -191,14 +183,14 @@ def test_no_driver_state_has_no_card(app, interests):
     assert status["state"] == "no_driver" and "driver" not in status and "match" not in status
 
 
-def test_driver_offers_include_passenger_card_and_driver_worded_match(app, interests):
+def test_driver_offers_include_passenger_card_and_match(app, interests):
     passenger, driver, ride = pair(interests)
     instant_request(ride, passenger)
     db.session.commit()
     offer = instant_service.list_incoming_instant(driver)[0]
     assert offer["passenger"]["name"] == "Pat Passenger" and offer["passenger"]["shared_interests"] == ["Music", "Travel"]
     assert "vehicle" not in offer["passenger"]
-    assert any(r.startswith("The pickup") for r in offer["match"]["reasons"])
+    assert offer["match"]["score"] is not None
 
 
 def test_a_third_user_never_gets_cards_or_match(app, interests, client_for):
@@ -237,7 +229,7 @@ def test_state_endpoints_include_cards_for_the_accepted_request(app, interests, 
 @pytest.mark.parametrize("url", ["/instant/drive", "/instant/ride"])
 def test_match_note_is_visible_text_once_and_pages_have_no_inner_html(app, client_for, url):
     page = client_for(make_user()).get(url).get_data(as_text=True)
-    assert page.count("It is not a safety or trust rating.") == 1
+    assert page.count("It describes the trip estimate only, not the person.") == 1
     assert page.count('id="match-note"') == 1
     assert 'id="tpl-person"' in page and "innerHTML" not in page
 
@@ -385,7 +377,7 @@ def test_vehicle_migration_upgrades_and_downgrades(tmp_path):
         "with app.app_context():\n"
         "    cols = lambda: sorted(c['name'] for c in sa.inspect(db.engine).get_columns('users') if c['name'].startswith('vehicle'))\n"
         "    upgrade(); a = cols()\n"
-        "    downgrade(revision='-1'); b = cols()\n"
+        "    downgrade(revision='9caea3bd5d38'); b = cols()\n"  # before the vehicle migration (payments came later)
         "    upgrade(); c = cols()\n"
         "    print(a, b, c)\n"
     )

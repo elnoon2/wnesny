@@ -1,6 +1,6 @@
 """Ride rules: offering, searching, cancelling and completing rides.
 
-Datetimes are naive local times (see CLAUDE.md).
+Datetimes are naive local times (see docs/development-guide.md).
 """
 
 import json
@@ -13,7 +13,9 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Ride, RideRequest, User
 from app.models.base import local_now
-from app.services import geo_service, links, matching_service, notification_service, safety_service, validation
+from app.models import CONVERSATION_PREFERENCES, Interest
+from app.services import (ai_matching, gender_service, geo_service, links, notification_service, payment_service,
+                          safety_service, trip_service, validation)
 
 ADDRESS_MAX_LENGTH = 255
 NOTES_MAX_LENGTH = 500
@@ -50,9 +52,53 @@ def _parse_day(value: date | str | None) -> date | None:
         raise BusinessRuleError("Please enter a valid date.") from None
 
 
+FIELD_MAX_LENGTH = 150
+MAX_PREFERRED_INTERESTS = 8
+
+
+def clean_ride_preferences(conversation_style=None, preferred_field=None, preferred_interest_ids=()) -> dict:
+    """The driver's optional preferences for one ride. Empty values mean "no preference"."""
+    style = (conversation_style or "").strip() or None
+    if style is not None and style not in CONVERSATION_PREFERENCES:
+        raise BusinessRuleError("Please choose a valid conversation style.")
+    field = " ".join((preferred_field or "").split()) or None
+    if field is not None and len(field) > FIELD_MAX_LENGTH:
+        raise BusinessRuleError(f"Preferred field of study must be at most {FIELD_MAX_LENGTH} characters.")
+    ids = set()
+    for value in preferred_interest_ids or ():
+        try:
+            ids.add(int(value))
+        except (TypeError, ValueError):
+            raise BusinessRuleError("Please choose interests from the list.") from None
+    if len(ids) > MAX_PREFERRED_INTERESTS:
+        raise BusinessRuleError(f"Choose at most {MAX_PREFERRED_INTERESTS} preferred interests.")
+    interests = list(db.session.scalars(select(Interest).where(Interest.id.in_(ids)))) if ids else []
+    if len(interests) != len(ids):
+        raise BusinessRuleError("Please choose interests from the list.")
+    return {"conversation_style": style, "preferred_field": field, "preferred_interests": interests}
+
+
+MAP_POINTS_REQUIRED = "Please choose the start and the destination on the map: matching needs both points."
+
+
+def require_supported_points(start: tuple, end: tuple) -> None:
+    """A new ride needs both map points, each within the supported area (app/ai/constraints.py DEFAULT_MAX_SNAP_KM of
+    a stored point): otherwise no rider could ever be matched with it."""
+    if None in start or None in end:
+        raise BusinessRuleError(MAP_POINTS_REQUIRED)
+    limit = ai_matching.c.DEFAULT_MAX_SNAP_KM
+    for label, (lat, lng) in (("start", start), ("destination", end)):
+        snap = ai_matching.travel_model().nearest(lat, lng)
+        if snap.snap_km > limit:
+            raise BusinessRuleError(f"The {label} is {snap.snap_km:.1f} km from the nearest supported point; "
+                                    f"Wnesny supports places within {limit:g} km of one.")
+
+
 def create_ride(driver: User, origin: str, destination: str, departure_time: datetime | str,
-                notes: str | None = None, origin_lat=None, origin_lng=None, dest_lat=None, dest_lng=None) -> Ride:
-    """Text addresses are required; coordinates are optional (see CLAUDE.md, "Maps")."""
+                notes: str | None = None, origin_lat=None, origin_lng=None, dest_lat=None, dest_lng=None,
+                conversation_style=None, preferred_field=None, preferred_interest_ids=()) -> Ride:
+    """Text addresses AND both map points are required (matching needs them). The conversation style,
+    preferred field and preferred interests are optional and only change compatibility, never who may request."""
     origin = _clean_address(origin, "Origin")
     destination = _clean_address(destination, "Destination")
     if origin.casefold() == destination.casefold():
@@ -64,9 +110,11 @@ def create_ride(driver: User, origin: str, destination: str, departure_time: dat
     if len(notes) > NOTES_MAX_LENGTH:
         raise BusinessRuleError(f"Notes must be at most {NOTES_MAX_LENGTH} characters.")
 
+    preferences = clean_ride_preferences(conversation_style, preferred_field, preferred_interest_ids)
     departure_time = _parse_departure(departure_time)
     if departure_time <= local_now():
         raise BusinessRuleError("Departure time must be in the future.")
+    require_supported_points((origin_lat, origin_lng), (dest_lat, dest_lng))
 
     # Best effort, and done BEFORE writing anything: a routing failure never blocks the ride.
     route = None
@@ -78,7 +126,9 @@ def create_ride(driver: User, origin: str, destination: str, departure_time: dat
 
     ride = Ride(driver=driver, origin=origin, destination=destination,
                 origin_lat=origin_lat, origin_lng=origin_lng, destination_lat=dest_lat, destination_lng=dest_lng,
-                departure_time=departure_time, notes=notes or None)
+                departure_time=departure_time, notes=notes or None,
+                conversation_style=preferences["conversation_style"], preferred_field=preferences["preferred_field"])
+    ride.preferred_interests = preferences["preferred_interests"]
     apply_route(ride, route)
     db.session.add(ride)
     db.session.commit()
@@ -154,6 +204,8 @@ def search_rides(origin: str | None = None, destination: str | None = None, date
         query = query.where(Ride.driver_id != exclude_driver.id)
         # Hide rides of anyone the viewer blocked or was blocked by (the rule lives in safety_service).
         query = query.where(~safety_service.blocked_between_clause(exclude_driver.id, Ride.driver_id))
+        # The optional same-gender preference, of the viewer and of each driver (gender_service).
+        query = query.where(gender_service.allowed_driver_clause(exclude_driver, Ride.driver_id))
     if exclude_full:
         # Same rule as accepted_request(): a ride with an accepted request has no free seat.
         query = query.where(~exists().where(RideRequest.ride_id == Ride.id, RideRequest.status == "accepted"))
@@ -165,8 +217,8 @@ def search_rides(origin: str | None = None, destination: str | None = None, date
 MATCH_CANDIDATE_LIMIT = 200
 
 
-def parse_match_query(args) -> matching_service.MatchQuery:
-    """Validate the optional search parameters into a MatchQuery. Raises BusinessRuleError with a friendly message.
+def parse_match_query(args) -> ai_matching.SearchQuery:
+    """Validate the optional search parameters into a SearchQuery. Raises BusinessRuleError with a friendly message.
 
     date + time -> wanted_time is the combination. date only -> wanted_time is None (whole day).
     time only -> today at that time, or tomorrow if that time has already passed.
@@ -192,7 +244,7 @@ def parse_match_query(args) -> matching_service.MatchQuery:
         _, lat, lng = validation.clean_point(name, args.get(f"{name}_lat"), args.get(f"{name}_lng"), label)
         points[name] = (lat, lng) if lat is not None else None
 
-    return matching_service.MatchQuery(
+    return ai_matching.SearchQuery(
         origin_text=(args.get("origin") or "").strip(),
         dest_text=(args.get("destination") or "").strip(),
         day=day,
@@ -202,8 +254,10 @@ def parse_match_query(args) -> matching_service.MatchQuery:
     )
 
 
-def find_matching_rides(passenger: User, query: matching_service.MatchQuery) -> list[dict]:
-    """Ranked rides for a logged-in passenger: the normal search (base rules) + matching (filters and score)."""
+def find_matching_rides(passenger: User, query: ai_matching.SearchQuery) -> list[dict]:
+    """Rides for a logged-in passenger: the normal search (base rules), then the AI matching (app/services/
+    ai_matching.py): only feasible rides, ranked by the model's match percentage. Without both map points the rides
+    are listed soonest first with no percentage."""
     candidates = search_rides(
         origin=query.origin_text,
         destination=query.dest_text,
@@ -213,7 +267,14 @@ def find_matching_rides(passenger: User, query: matching_service.MatchQuery) -> 
         exclude_full=True,
         limit=MATCH_CANDIDATE_LIMIT,
     )
-    return matching_service.rank_rides(passenger, candidates, query)[:SEARCH_LIMIT]
+    return ai_matching.rank_rides(passenger, candidates, query, local_now())[:SEARCH_LIMIT]
+
+
+def find_matching_rides_with_value(passenger: User, query: ai_matching.SearchQuery) -> tuple[list[dict], dict | None]:
+    """find_matching_rides plus the Best Value mark (lowest estimated contribution, then earliest pickup)."""
+    from app.services import fare_service
+    results = find_matching_rides(passenger, query)
+    return results, fare_service.mark_best_value(results, query)
 
 
 def get_ride(ride_id: int) -> Ride:
@@ -221,6 +282,20 @@ def get_ride(ride_id: int) -> Ride:
     if ride is None:
         raise BusinessRuleError("Ride not found.")
     return ride
+
+
+def can_view_ride(ride: Ride, viewer: User | None) -> bool:
+    """Scheduled rides are public listings. An instant ("Ride now") ride starts at the driver's live GPS
+    position, so only its driver, passengers who were offered it, and admins may open its page."""
+    if ride.mode != "instant":
+        return True
+    if viewer is None:
+        return False
+    if viewer.id == ride.driver_id or viewer.is_admin:  # admins open it from a report
+        return True
+    return db.session.scalar(
+        select(RideRequest.id).where(RideRequest.ride_id == ride.id, RideRequest.passenger_id == viewer.id).limit(1)
+    ) is not None
 
 
 def list_driver_rides(driver: User) -> list[Ride]:
@@ -250,6 +325,7 @@ def accepted_request(ride: Ride) -> RideRequest | None:
 def cancel_ride(ride_id: int, acting_user: User) -> Ride:
     """Cancel an open ride in one transaction. Nothing is deleted, so the ride's history stays."""
     ride = _get_open_ride_for_driver(ride_id, acting_user, "cancel")
+    trip_service.check_can_cancel_ride(ride)
     try:
         ride.status = "cancelled"
         ride.cancelled_at = local_now()
@@ -262,6 +338,7 @@ def cancel_ride(ride_id: int, acting_user: User) -> Ride:
 
         accepted = accepted_request(ride)
         if accepted is not None:
+            payment_service.refund_on_cancel(accepted)  # simulated payments: same transaction (go_offline too)
             when = ride.departure_time.strftime("%a %d %b %Y at %H:%M")
             notification_service.create_notification(
                 accepted.passenger_id,
@@ -281,12 +358,8 @@ def complete_ride(ride_id: int, acting_user: User) -> Ride:
     accepted = accepted_request(ride)
     if accepted is None:
         raise BusinessRuleError("A ride can only be completed once a passenger has been accepted.")
+    trip_service.check_can_complete(ride)  # started with the passenger's pickup PIN
     ride.status = "completed"
-    notification_service.create_notification(
-        accepted.passenger_id, "ride_completed",
-        f"Your ride from {ride.origin} to {ride.destination} is complete. "
-        f"How was it? Rate your driver, {ride.driver.name}.",
-        link=links.ride(ride.id),
-    )
+    trip_service.on_completed(ride, accepted)  # notifies both people with a link to the review form
     db.session.commit()
     return ride

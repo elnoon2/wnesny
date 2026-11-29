@@ -36,21 +36,22 @@ Tests: `venv\Scripts\python -m pytest`. The analysis-only tests run with `venv-a
 | Pre-booking quotes (server-side, saved, expiring, confirmed in piasters, used by the demo payment) | `fare_service`, `routes/quotes.py`, `POST /api/quotes` |
 | Best Value: lowest estimated contribution among eligible rides, ties by earlier pickup | `fare_service.mark_best_value`, Find a ride |
 | Shortest path in the zone graph (Dijkstra, km) | `zone_service`, `/zones/shortest-path` |
-| ±15-minute window and 10-minute detour (estimated in ranking, measured on request) | `matching_service`, `request_service.measure_detour` |
+| AI matching: 12 hard constraints, then Naive Bayes ranking (match = expected chance of a good trip) | `app/ai/`, `ai_matching`, `request_service.measure_detour` |
 | Instant-ride race fix (one pending offer per passenger) | partial unique index and `instant_service.advance_dispatch` |
 | Trip stages with a one-time pickup PIN | `trip_service`, `routes/trips.py`, ride page |
 | Admin review of user reports | `admin_service`, `/admin/reports` |
 | Interest questionnaire (English; answers in English, Egyptian Arabic or Franco), suggestions, confirmation | `onboarding_service`, `interest_ai`, `/welcome/interests` |
-| Driver ride preferences (interests, conversation style, preferred field) and compatibility reasons | Offer a ride, `matching_service.field_score` |
-| AI demo page (fare models, interest suggestions, proposal objectives) | `/ai-demo` |
+| Driver ride preferences (interests, conversation style) used by the matching | Offer a ride, `ai_matching.ride_interest_names` |
+| AI demo page (fare models, interest suggestions) and the final matching results with "Try the model" | `/ai-demo`, `/matching-demo` |
 
 ## Demo guide (after `seed-demo`)
 
 1. **Questionnaire:** log in as `hana@…` (no interests yet) and open `/welcome/interests`. Answer in English or Egyptian Arabic,
    see the suggestions with quotes from your answers, then keep, edit or remove them and add your own. New accounts
    land there right after registering.
-2. **Compatible ride:** open Find a ride. Scores and reasons use only confirmed interests, the ride's conversation
-   style and a preferred field. Mostafa's ride prefers "Business".
+2. **Compatible ride:** open Find a ride and choose the pickup and drop-off on the map (without both points the
+   rides are listed with no percentage). Only rides that pass every rule are shown, best match first; the match uses
+   confirmed interests, the route, the time and the conversation style.
 3. **Quote and book:** open a ride, pick the pickup and drop-off on the map, and press **Get a quote first**. The
    quote shows a breakdown, the street route, the shared-ride contribution, and an instant-ride fare for comparison.
    Then **Request to join for … EGP**.
@@ -73,8 +74,7 @@ venv-analysis\Scripts\python -m simulation.profile_boston --csv C:\path\to\rides
 venv-analysis\Scripts\python -m simulation.generate_egypt          # 12,000 trips plus 4 samples
 venv-analysis\Scripts\python -m evaluation.pricing.run_pricing              # baseline, Linear, Gradient Boosting
 venv-analysis\Scripts\python -m evaluation.interests.run_interests          # add --no-embedding without the optional model
-venv-analysis\Scripts\python -m evaluation.matching.run_objectives          # 1,000 simulated requests
-venv-analysis\Scripts\python -m evaluation.run_evaluation                   # the original matching evaluation
+venv-analysis\Scripts\python -m ai_lab.export_dashboard                     # copy the final matching results to the site
 ```
 
 The old OSRM matrix and the zone catalog (`simulation/`) have never been committed: they exist only in this working

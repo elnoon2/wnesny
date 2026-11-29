@@ -9,7 +9,7 @@ from app.config import ProductionConfig
 from app.extensions import db
 from app.models import Block, Message, Notification, Review, Ride, RideRequest, User
 from app.models.base import local_now, set_clock
-from app.services import auth_service, chat_service, demo_seed, instant_service, matching_service, ride_service
+from app.services import auth_service, chat_service, demo_seed, instant_service, ai_matching, ride_service
 from tests.factories import make_completed_ride, make_message, make_request, make_review, make_ride, make_user
 
 NOW = datetime(2026, 11, 22, 9, 0)
@@ -56,9 +56,10 @@ def table_counts() -> dict:
 
 def test_seed_creates_every_kind_of_demo_data(seeded):
     counts = demo_seed.demo_counts()
-    assert counts == {"users": 12, "scheduled_open": 14, "completed": 2, "cancelled": 1, "instant_open": 2,
+    assert counts == {"users": 13, "scheduled_open": 14, "completed": 2, "cancelled": 1, "instant_open": 2,  # 12 riders + the demo admin
                       "pending": 5, "accepted": 3, "rejected": 1, "messages": 6, "reviews": 4,
-                      "unread_notifications": counts["unread_notifications"]}
+                      "unread_notifications": counts["unread_notifications"],
+                      "payments_paid": 1, "payments_pending": 1}  # simulated payments (added with the payment layer)
     assert counts["unread_notifications"] > 0
     for key in ("mariam", "karim"):
         assert db.session.query(Notification).filter_by(user_id=demo(key).id, is_read=False).count() >= 2
@@ -77,7 +78,7 @@ def test_seed_is_idempotent(app, seeded):
 
 def test_profiles_are_varied(seeded):
     users = db.session.query(User).filter(User.email.like("%@demo.wnesny.test")).all()
-    assert len(users) == 12 and all(demo_seed.is_demo_email(u.email) for u in users)
+    assert len(users) == 13 and all(demo_seed.is_demo_email(u.email) for u in users)
     assert {u.conversation_preference for u in users} == {"talkative", "quiet", "depends"}
     assert {u.education_visibility for u in users} >= {"public", "matches", "private"}
     assert any(not u.institution for u in users)              # some with no education at all
@@ -119,14 +120,14 @@ def test_custom_password_option(app, clock, no_network):
 def test_find_a_ride_ranks_with_reasons_and_hides_the_opposite_direction(seeded):
     mariam = demo("mariam")
     zayed, downtown = demo_seed.PLACES["sheikh_zayed"], demo_seed.PLACES["downtown"]
-    query = matching_service.MatchQuery(pickup=(zayed[1], zayed[2]), dropoff=(downtown[1], downtown[2]))
+    query = ai_matching.SearchQuery(pickup=(zayed[1], zayed[2]), dropoff=(downtown[1], downtown[2]))
     results = ride_service.find_matching_rides(mariam, query)
     assert results and all(r["score"] is not None and r["reasons"] for r in results)
     best = results[0]
     assert best["ride"].origin == zayed[0] and best["ride"].destination == downtown[0]
     opposite = db.session.query(Ride).filter_by(origin=downtown[0], destination=zayed[0]).one()
     assert opposite.id not in {r["ride"].id for r in results}
-    plain = ride_service.find_matching_rides(mariam, matching_service.MatchQuery())
+    plain = ride_service.find_matching_rides(mariam, ai_matching.SearchQuery())
     assert opposite.id in {r["ride"].id for r in plain}  # visible without a pickup and drop-off
 
 
@@ -221,7 +222,7 @@ def test_seed_and_clear_never_touch_real_data(app, clock, no_network):
     for key, rows in before.items():
         assert set(rows) <= set(after_seed[key]), key  # every real row is still there, unchanged
     cleared = runner.invoke(args=["clear-demo"])
-    assert cleared.exit_code == 0 and "Removed: 12 users" in cleared.output
+    assert cleared.exit_code == 0 and "Removed: 13 users" in cleared.output
     assert snapshot() == before
     assert not db.session.query(User).filter(User.email.like("%@demo.wnesny.test")).count()
 

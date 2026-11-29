@@ -7,8 +7,21 @@
 
 {% block content %}
 <section class="wn-hero mb-5" aria-labelledby="home-title">
-  <h1 id="home-title" class="mb-2">Share the road with someone you get along with.</h1>
-  <p class="lead text-muted mb-4">Find a ride on your way, or offer the empty seat in your car.</p>
+  {% if current_user.is_authenticated %}
+    <h1 id="home-title" class="mb-2">Share the road with someone you get along with.</h1>
+    <p class="lead text-muted mb-4">Find a ride on your way, or offer the empty seat in your car.</p>
+  {% else %}
+    {# First visit: say what Wnesny is and does before asking anything. #}
+    <p class="wn-hero__kicker mb-2" id="home-what">Carpooling in Cairo and Giza</p>
+    <h1 id="home-title" class="mb-2">Share your daily ride with people who get along with you.</h1>
+    <p class="lead text-muted mb-3">Drivers offer the empty seat in their car. A passenger going the same way joins
+      and shares the cost.</p>
+    <ul class="wn-hero__points list-unstyled mb-4" aria-label="Why Wnesny">
+      <li>{{ icon('check', size='sm') }}Matched by route and interests</li>
+      <li>{{ icon('check', size='sm') }}See the exact price before you book</li>
+      <li>{{ icon('check', size='sm') }}Option to ride with your own gender only</li>
+    </ul>
+  {% endif %}
 
   <form method="get" action="{{ url_for('rides.browse') }}" class="wn-panel" aria-label="Find a ride">
     <div class="wn-search">

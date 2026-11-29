@@ -1,4 +1,4 @@
-"""Review rules. See CLAUDE.md, "Reviews".
+"""Review rules. See docs/development-guide.md, "Reviews".
 
 A review is a rating from another rider about one shared ride. It is never a safety or trust score.
 """

@@ -39,3 +39,14 @@
 .wn-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
 .wn-legend .wn-marker { display: inline-block; width: 14px; height: 14px; }
 .wn-legend .wn-marker--route span { border-radius: 0; height: 4px; width: 18px; margin-top: 5px; background: var(--wn-teal); }
+
+/* Live tracking: the car's direction of travel, a stale position, and the road to the pickup */
+.wn-marker--driver > span { position: relative; overflow: visible; }
+.wn-marker--driver .wn-heading { position: absolute; top: -12px; right: -12px; bottom: -12px; left: -12px; width: auto;
+                                 height: auto; display: block; background: none; border: 0; border-radius: 0;
+                                 pointer-events: none; transform-origin: 50% 50%; }
+.wn-marker--driver .wn-heading[hidden] { display: none; }
+.wn-marker--driver .wn-heading svg { position: absolute; top: 0; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+                                     fill: var(--wn-ink); stroke: #fff; stroke-width: 1.5; }
+.wn-marker--stale > span { background: var(--wn-rule); border-style: dashed; }
+.wn-route--pickup { stroke: var(--wn-teal); stroke-width: 5; stroke-dasharray: 2 9; stroke-linecap: round; }

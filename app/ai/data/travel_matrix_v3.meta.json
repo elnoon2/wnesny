@@ -1,0 +1,279 @@
+{
+ "version": 3,
+ "created_utc": "2026-11-29T17:29:50+00:00",
+ "server": "https://router.project-osrm.org",
+ "osrm_data_version": null,
+ "profile": "driving",
+ "requests_this_run": 0,
+ "block_size": 20,
+ "point_count": 231,
+ "v2_points_copied": 66,
+ "new_points": 165,
+ "extra_areas": [
+  {
+   "zone": "matareya",
+   "label": "El Matareya",
+   "lat": 30.1213,
+   "lng": 31.314
+  },
+  {
+   "zone": "ain_shams",
+   "label": "Ain Shams",
+   "lat": 30.1311,
+   "lng": 31.3186
+  },
+  {
+   "zone": "shubra",
+   "label": "Shubra",
+   "lat": 30.085,
+   "lng": 31.245
+  },
+  {
+   "zone": "rod_el_farag",
+   "label": "Rod El Farag",
+   "lat": 30.08,
+   "lng": 31.235
+  },
+  {
+   "zone": "shubra_el_kheima",
+   "label": "Shubra El Kheima",
+   "lat": 30.125,
+   "lng": 31.243
+  },
+  {
+   "zone": "ramses",
+   "label": "Ramses",
+   "lat": 30.0625,
+   "lng": 31.247
+  },
+  {
+   "zone": "bulaq",
+   "label": "Bulaq",
+   "lat": 30.061,
+   "lng": 31.232
+  },
+  {
+   "zone": "sayeda_zeinab",
+   "label": "El Sayeda Zeinab",
+   "lat": 30.03,
+   "lng": 31.237
+  },
+  {
+   "zone": "manial",
+   "label": "El Manial",
+   "lat": 30.02,
+   "lng": 31.229
+  },
+  {
+   "zone": "old_cairo",
+   "label": "Old Cairo",
+   "lat": 30.006,
+   "lng": 31.23
+  },
+  {
+   "zone": "khalifa",
+   "label": "El Khalifa / Citadel",
+   "lat": 30.029,
+   "lng": 31.261
+  },
+  {
+   "zone": "azhar",
+   "label": "El Azhar / Gamaleya",
+   "lat": 30.046,
+   "lng": 31.262
+  },
+  {
+   "zone": "hadayek_el_qobba",
+   "label": "Hadayek El Qobba",
+   "lat": 30.088,
+   "lng": 31.283
+  },
+  {
+   "zone": "zawya_hamra",
+   "label": "El Zawya El Hamra",
+   "lat": 30.118,
+   "lng": 31.265
+  },
+  {
+   "zone": "zeitoun",
+   "label": "El Zeitoun",
+   "lat": 30.105,
+   "lng": 31.31
+  },
+  {
+   "zone": "ezbet_el_nakhl",
+   "label": "Ezbet El Nakhl",
+   "lat": 30.14,
+   "lng": 31.324
+  },
+  {
+   "zone": "marg",
+   "label": "El Marg",
+   "lat": 30.152,
+   "lng": 31.336
+  },
+  {
+   "zone": "salam_city",
+   "label": "El Salam City",
+   "lat": 30.17,
+   "lng": 31.42
+  },
+  {
+   "zone": "nozha",
+   "label": "El Nozha / Sheraton",
+   "lat": 30.104,
+   "lng": 31.372
+  },
+  {
+   "zone": "nasr_city_east",
+   "label": "Nasr City (10th District)",
+   "lat": 30.05,
+   "lng": 31.365
+  },
+  {
+   "zone": "katameya",
+   "label": "El Katameya",
+   "lat": 29.995,
+   "lng": 31.408
+  },
+  {
+   "zone": "rehab",
+   "label": "El Rehab",
+   "lat": 30.059,
+   "lng": 31.493
+  },
+  {
+   "zone": "madinaty",
+   "label": "Madinaty",
+   "lat": 30.1,
+   "lng": 31.64
+  },
+  {
+   "zone": "shorouk",
+   "label": "El Shorouk",
+   "lat": 30.143,
+   "lng": 31.629
+  },
+  {
+   "zone": "dar_el_salam",
+   "label": "Dar El Salam",
+   "lat": 29.985,
+   "lng": 31.242
+  },
+  {
+   "zone": "basatin",
+   "label": "El Basatin",
+   "lat": 29.985,
+   "lng": 31.27
+  },
+  {
+   "zone": "zahraa_maadi",
+   "label": "Zahraa El Maadi",
+   "lat": 29.964,
+   "lng": 31.312
+  },
+  {
+   "zone": "tora",
+   "label": "Tora",
+   "lat": 29.933,
+   "lng": 31.277
+  },
+  {
+   "zone": "maasara",
+   "label": "El Maasara",
+   "lat": 29.905,
+   "lng": 31.293
+  },
+  {
+   "zone": "helwan",
+   "label": "Helwan",
+   "lat": 29.85,
+   "lng": 31.334
+  },
+  {
+   "zone": "may_15",
+   "label": "15th of May City",
+   "lat": 29.855,
+   "lng": 31.38
+  },
+  {
+   "zone": "agouza",
+   "label": "El Agouza",
+   "lat": 30.056,
+   "lng": 31.215
+  },
+  {
+   "zone": "imbaba",
+   "label": "Imbaba",
+   "lat": 30.076,
+   "lng": 31.208
+  },
+  {
+   "zone": "warraq",
+   "label": "El Warraq",
+   "lat": 30.096,
+   "lng": 31.211
+  },
+  {
+   "zone": "bulaq_dakrour",
+   "label": "Bulaq El Dakrour",
+   "lat": 30.038,
+   "lng": 31.185
+  },
+  {
+   "zone": "faisal",
+   "label": "Faisal",
+   "lat": 30.001,
+   "lng": 31.165
+  },
+  {
+   "zone": "omraneya",
+   "label": "El Omraneya",
+   "lat": 29.993,
+   "lng": 31.201
+  },
+  {
+   "zone": "mounib",
+   "label": "El Mounib",
+   "lat": 29.98,
+   "lng": 31.212
+  },
+  {
+   "zone": "hawamdeya",
+   "label": "El Hawamdeya",
+   "lat": 29.9,
+   "lng": 31.258
+  },
+  {
+   "zone": "hadayek_el_ahram",
+   "label": "Hadayek El Ahram",
+   "lat": 29.965,
+   "lng": 31.09
+  },
+  {
+   "zone": "smart_village",
+   "label": "Smart Village",
+   "lat": 30.071,
+   "lng": 31.017
+  }
+ ],
+ "v2_part": "copied unchanged from travel_matrix_v2.json",
+ "ring_radius_km": 1.3,
+ "min_spacing_km": 0.6,
+ "max_move_m": 150.0,
+ "validation": {
+  "ok": true,
+  "points": 231,
+  "pairs": 53130,
+  "missing": 0,
+  "negative": 0,
+  "bad_diagonal": 0,
+  "zero_minutes_off_diagonal": 0,
+  "triangle_violations_over_5_percent": 2,
+  "triangle_triples_checked": 12166770
+ },
+ "sha256": {
+  "travel_points_v3.json": "9f31c97ac9c029c6798f2981cd3ef1fa746ab8ae2722c65ec938984c123f9aea",
+  "travel_matrix_v3.json": "8c11f8fa303e3387ea56bbf7308a1bba7f875074f2ee2589ba7405d3b33ab06a"
+ }
+}

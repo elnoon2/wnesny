@@ -8,6 +8,7 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Interest
 from app.services import profile_service
+from app.services.gender_service import GENDER_LABELS
 from app.services.validation import (
     CONVERSATION_PREFERENCE_LABELS,
     EDUCATION_LEVEL_LABELS,
@@ -19,7 +20,7 @@ bp = Blueprint("profile", __name__)
 PROFILE_FIELDS = (
     "name", "bio", "conversation_preference", "education_level", "institution",
     "field_of_study", "academic_year", "graduation_year", "education_visibility",
-    "vehicle_model", "vehicle_color", "vehicle_plate",
+    "vehicle_model", "vehicle_color", "vehicle_plate", "gender", "same_gender_only",
 )
 
 
@@ -32,6 +33,7 @@ def _render_form(values: dict, selected_interest_ids: set[str], status: int = 20
         preferences=CONVERSATION_PREFERENCE_LABELS,
         education_levels=EDUCATION_LEVEL_LABELS,
         visibilities=EDUCATION_VISIBILITY_LABELS,
+        genders=GENDER_LABELS,
     ), status
 
 
@@ -49,4 +51,5 @@ def edit():
         return redirect(url_for("profile.edit"))
 
     values = {field: getattr(current_user, field) for field in PROFILE_FIELDS}
+    values["same_gender_only"] = "yes" if current_user.same_gender_only else ""
     return _render_form(values, {str(i.id) for i in current_user.interests})

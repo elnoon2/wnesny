@@ -3,7 +3,7 @@ import pytest
 from app.extensions import db
 from app.models import Message
 from app.services import ride_service
-from tests.factories import make_message, make_request, make_ride, make_user
+from tests.factories import start_trip, make_message, make_request, make_ride, make_user
 
 
 @pytest.fixture
@@ -161,6 +161,7 @@ def test_poll_without_after_returns_all_and_bad_after_is_ignored(chat, client_fo
 
 def test_poll_reports_inactive_chat(chat, client_for):
     request, driver, _ = chat
+    start_trip(request.ride_id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(request.ride_id, driver)
 
     response = client_for(driver).get(f"/requests/{request.id}/chat/messages?after=0")

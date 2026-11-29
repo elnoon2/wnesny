@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from app.extensions import db
@@ -396,6 +398,8 @@ def test_third_user_and_visitor_never_see_passenger_points(app, client, client_f
     for page in pages:
         for label, viewer in (("stranger", stranger), ("visitor", client)):
             html = viewer.get(page, follow_redirects=True).get_data(as_text=True)
+            # The public map config lists the covered area's fixed points (not user data): leave it out of the check.
+            html = re.sub(r'<script type="application/json" id="map-config">.*?</script>', "", html, flags=re.S)
             assert SECRET not in html, f"{label} saw the pickup on {page}"
             assert "Hidden Dropoff" not in html, f"{label} saw the drop-off on {page}"
             assert "31.05" not in html and "30.05" not in html, f"{label} saw pickup coordinates on {page}"

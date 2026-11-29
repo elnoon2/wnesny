@@ -6,7 +6,7 @@
 {# Kept for the pages that import it from here; the badge itself lives in components/badges.html. #}
 {% macro status_badge(status) -%}{{ component_status_badge(status) }}{%- endmacro %}
 
-{% set MATCH_NOTE = "Recommendation score based on shared interests, route and preferences. It is not a safety or trust rating." %}
+{% set MATCH_NOTE = "Match = the model's expected chance of a good trip (rated 4 or 5), from shared interests, the route, the time and preferences. It describes the trip estimate only, not the person." %}
 
 {# The match note as visible plain text (once on the list page, and on the ride page). #}
 {% macro match_note() %}
@@ -33,20 +33,26 @@
 {% endmacro %}
 
 {# Ride card: the whole card is one link (stretched over the card from the route's first stop). #}
-{% macro ride_card(ride, show_status=false, show_driver=true, match=none, rating=none, low=35) %}
+{% macro ride_card(ride, show_status=false, show_driver=true, match=none, rating=none, low=35, link_args={}) %}
 <article class="wn-ride-card">
   <div class="d-flex justify-content-between align-items-center gap-2">
     <span class="wn-meta">{{ ride.departure_time|datetime('%a %d %b') }}</span>
     {% if show_status %}{{ status_badge(ride.status) }}{% endif %}
   </div>
   {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival,
-                 origin_link=url_for('rides.detail', ride_id=ride.id),
+                 origin_link=url_for('rides.detail', ride_id=ride.id, **link_args),
                  link_label='Ride from ' ~ ride.origin ~ ' to ' ~ ride.destination ~ ', ' ~ ride.departure_time|datetime('%a %d %b at %H:%M')) }}
   {% if show_driver %}
     <div class="wn-ride-card__people">
       <span class="wn-ride-card__driver">{{ ride.driver.name }}</span>
       {% if rating is not none %}{{ rating_summary(rating) }}{% endif %}
     </div>
+  {% endif %}
+  {% if match and match.get('offer') %}
+    <p class="wn-ride-card__offer">
+      {% if match.get('best_value') %}<span class="wn-best-badge">{{ icon('circle-check', size="sm") }}Best value</span>{% endif %}
+      Estimated contribution {{ match.offer.total_label }}, pickup about {{ match.offer.pickup_at|datetime('%H:%M') }}
+    </p>
   {% endif %}
   {% if match %}
     {% set shared = match.get('shared_interests') or [] %}
