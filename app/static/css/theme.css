@@ -688,6 +688,12 @@ a { text-underline-offset: 0.15em; }
 .wn-pin { display: flex; flex-direction: column; gap: var(--wn-space-1); border: 1px solid var(--wn-teal);
   border-radius: var(--wn-radius-panel); padding: var(--wn-space-3); max-width: 22rem; }
 .wn-pin__code { font-family: var(--wn-font-display); font-weight: 800; font-size: 2.4rem; letter-spacing: 0.4em; color: var(--wn-ink); }
+.wn-step[aria-current="step"] { border-color: var(--wn-teal); color: var(--wn-teal); border-style: dashed; }
+/* The ride page's "trip in progress" link at the top (rides/detail.html), pointing to the steps in #trip. */
+.wn-trip-banner { display: flex; gap: var(--wn-space-2); align-items: center; padding: var(--wn-space-2) var(--wn-space-3);
+  border: 1px solid var(--wn-teal); border-radius: var(--wn-radius-panel); background: var(--wn-teal-tint);
+  color: var(--wn-ink); text-decoration: none; }
+.wn-trip-banner:hover, .wn-trip-banner:focus-visible { color: var(--wn-ink); text-decoration: underline; }
 .wn-quote__total { font-size: var(--wn-fs-lead); }
 .wn-ride-card__offer { font-size: var(--wn-fs-small); margin: var(--wn-space-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--wn-space-2); align-items: center; }
 .wn-best-badge { display: inline-flex; gap: 0.25rem; align-items: center; border: 2px solid var(--wn-teal);

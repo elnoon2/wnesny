@@ -18,6 +18,7 @@ def _config(**extra) -> dict:
         "chatUrl": url_for("chat.detail", request_id=0),          # "/requests/0/chat": the JS swaps in the id
         "reviewUrl": url_for("reviews.new", ride_id=0),
         "rideUrl": url_for("rides.detail", ride_id=0),
+        "tripUrl": url_for("trips.state", ride_id=0),           # "/rides/0/trip"; actions add "/en-route" and so on
         **extra,
     }
 
@@ -33,7 +34,7 @@ def drive():
         incomingUrl=url_for("instant.incoming"),
         acceptUrl=url_for("instant.accept", request_id=0),
         rejectUrl=url_for("instant.reject", request_id=0),
-        completeUrl=url_for("rides.complete", ride_id=0),
+        completeUrl=url_for("trips.complete", ride_id=0),
     ))  # the accepted request's "payment" (with confirm_url for cash) comes from the state endpoint
 
 

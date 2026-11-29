@@ -15,7 +15,8 @@ from app.extensions import db
 from app.models import Ride, RideRequest, User
 from app.models.base import local_now
 from app.services import (ai_matching, fare_service, gender_service, geo_service, links, payment_service,
-                          people_service, request_service, ride_service, safety_service, tracking_service, validation)
+                          people_service, request_service, ride_service, safety_service, tracking_service, trip_service,
+                          validation)
 
 NOT_ONLINE_MESSAGE = "You are not online."
 NO_DRIVERS_MESSAGE = "No drivers are available near you right now."
@@ -360,8 +361,12 @@ def get_instant_status(request_id: int, passenger: User) -> dict:
             status["match"] = match_for(current, "passenger")
             status["payment"] = payment_service.payment_json(current, passenger)  # simulated payments (added key)
             status["tracking"] = tracking_service.tracking_view(current, passenger)  # driver -> pickup, live
+            status["trip"] = trip_service.trip_panel(ride, passenger)   # the stage, and the PIN until the start
         else:
             status["state"] = "completed" if ride.status == "completed" else "cancelled"
+            if ride.status == "completed":   # pay (if not yet) and rate, on the same screen
+                status["payment"] = payment_service.payment_json(current, passenger)
+                status["trip"] = trip_service.trip_panel(ride, passenger)
     else:
         status["state"] = "cancelled"
     return status
@@ -402,7 +407,8 @@ def driver_state(driver: User) -> dict:
                              "passenger": people_service.person_card(driver, accepted.passenger),
                              "match": match_for(accepted, "driver"),
                              "price": fare_service.price_view(accepted),
-                             "payment": payment_service.payment_json(accepted, driver)}  # simulated payments
+                             "payment": payment_service.payment_json(accepted, driver),  # simulated payments
+                             "trip": trip_service.trip_panel(ride, driver)}   # the stage and the next action
     return state
 
 

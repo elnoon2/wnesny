@@ -80,16 +80,33 @@
             </div>
             {{ status_badge('accepted') }}
           </div>
+          {# The trip, one step at a time (js: instant_driver.js renderTrip, rules in trip_service). #}
+          <section class="wn-trip mt-3" id="acc-trip-panel" aria-labelledby="acc-stage">
+            <p class="small text-muted mb-2">The steps: I'm on my way, I've arrived, Start ride with the passenger's PIN,
+              then Complete ride at the drop-off.</p>
+            <ol class="wn-steps" id="acc-steps" aria-label="Trip stages"></ol>
+            <p class="h5 mt-2 mb-1" id="acc-stage" aria-live="polite"></p>
+            <p class="text-muted small mb-2" id="acc-stage-hint"></p>
+            <button type="button" class="btn btn-primary btn-lg w-100" id="trip-next" hidden></button>
+            <form class="row g-2 align-items-end" id="trip-start-form" hidden novalidate>
+              <div class="col-6">
+                <label class="form-label" for="trip-pin">Passenger's PIN</label>
+                <input type="text" class="form-control form-control-lg" id="trip-pin" inputmode="numeric" pattern="[0-9]{4}"
+                       maxlength="4" autocomplete="off" aria-describedby="trip-pin-help">
+              </div>
+              <div class="col-6 d-grid"><button type="submit" class="btn btn-primary btn-lg" id="trip-start-btn">Start ride</button></div>
+              <p class="form-text col-12 mb-0" id="trip-pin-help"></p>
+            </form>
+            <div class="mt-2" id="acc-error" hidden>{{ notice('error', '') }}</div>
+          </section>
           <div class="mt-3" id="acc-person"></div>
           <p class="wn-price-line mt-2 mb-0" id="acc-price"></p>
           <div id="acc-pay"></div>
           <div class="mt-3" id="acc-route"></div>
           <div class="d-flex flex-wrap gap-2 mt-3">
-            <a class="btn btn-primary" id="acc-chat" href="#">{{ icon('message') }}Open chat</a>
-            <a class="btn btn-outline-primary" id="acc-trip" href="#">Trip steps and pickup PIN</a>
-            <button type="button" class="btn btn-outline-primary" id="complete-btn">{{ icon('circle-check') }}Complete ride</button>
+            <a class="btn btn-outline-primary" id="acc-chat" href="#">{{ icon('message') }}Open chat</a>
+            <a class="btn btn-link" id="acc-trip" href="#">Ride page</a>
           </div>
-          <div class="mt-3" id="acc-error" hidden>{{ notice('error', '') }}</div>
         </div>
 
         <div class="mt-3">{{ match_note() }}</div>{# once per screen, not per card #}

@@ -36,17 +36,48 @@
   // ---- helpers ---------------------------------------------------------------------------------------
 
   // Simulated payments in the live sheet (status.payment). No payment key, no section (older servers still work).
-  function renderPayment(payment) {
-    const slot = $("live-pay");
+  function renderPayment(payment, slotId) {
+    const slot = $(slotId || "live-pay");
     const signature = W.paymentSignature(payment);
     if (signature === paySignature) return;
     paySignature = signature;
     slot.replaceChildren(...(payment ? [W.paymentBox(payment, {
       role: "passenger", api: api,
-      onChange: function (next) { paySignature = null; renderPayment(next); },
+      onChange: function (next) { paySignature = null; renderPayment(next, slotId); },
       onSync: function (next) { paySignature = W.paymentSignature(next); },
       onError: handleError,
     })] : []));
+  }
+
+  // ---- the trip, Uber style: what is happening now, and the PIN until the ride starts -----------------
+
+  const TRIP_TEXT = {
+    none: ["{name} accepted your ride", "They will set off to your pickup in a moment. Keep this page open."],
+    en_route: ["{name} is on the way to your pickup", "Follow the car on the map. Be at the pickup point when it arrives."],
+    arrived: ["{name} has arrived at your pickup", "Get in, then tell {name} your PIN to start the ride."],
+    started: ["On your way to {dropoff}", "Enjoy the ride. You can pay and rate your driver when you arrive."],
+  };
+
+  function renderTrip(trip, status) {
+    W.show($("live-trip"), Boolean(trip));
+    if (!trip) return;
+    $("live-steps").replaceChildren(...trip.steps.map(function (step) {
+      const li = document.createElement("li");
+      li.className = "wn-step" + (step.done ? " wn-step--done" : "");
+      li.textContent = step.label;
+      return li;
+    }));
+    const name = status.driver_name || "Your driver";
+    const dropoff = (points && points.dropoff && points.dropoff.label) || "your drop-off";
+    const text = TRIP_TEXT[trip.stage || "none"] || ["", ""];
+    const fill = function (s) { return s.replace(/\{name\}/g, name).replace(/\{dropoff\}/g, dropoff); };
+    $("live-stage").textContent = fill(text[0]);
+    $("live-stage-hint").textContent = fill(text[1]);
+    W.show($("live-pin"), Boolean(trip.pin));
+    $("live-pin-code").textContent = trip.pin || "";
+    if (trip.pin) $("live-pin-code").setAttribute("aria-label", "PIN " + trip.pin.split("").join(" "));
+    // Once the ride has started it can't be cancelled any more (trip_service.check_can_withdraw).
+    W.show($("cancel-ride"), trip.stage !== "started");
   }
 
   function setNotice(wrapper, text) {
@@ -182,6 +213,7 @@
           ? [W.personSummary(status.driver, status.match)] : []));
       }
       $("live-chat").href = W.urlFor(cfg.chatUrl, status.request_id);
+      renderTrip(status.trip || null, status);
       renderPayment(status.payment || null);
       $("live-price").textContent = W.priceText(status.price, false);
       if (first) $("live-route").replaceChildren(routeFor(points));
@@ -220,6 +252,8 @@
     stopTimers();
     if (status.state === "completed") {
       $("review-link").href = W.urlFor(cfg.reviewUrl, status.ride_id);
+      paySignature = null;
+      renderPayment(status.payment || null, "done-pay");
       showSection("end-completed");
     } else if (status.state === "no_driver") {
       showSection("end-no-driver");

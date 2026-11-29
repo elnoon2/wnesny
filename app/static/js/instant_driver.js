@@ -38,6 +38,8 @@
   const offers = new Map();       // request_id -> {el, countdown, layers}
   let acceptedLayers = [];
   let paySignature = null;        // simulated payments: re-render the section only when its state changes
+  let tripView = null;            // the last trip (stage) drawn, so the map refits only when the stage changes
+  let tripBusy = false;           // one trip action at a time
 
   // ---- small UI helpers ---------------------------------------------------------------------------
 
@@ -311,10 +313,87 @@
     $("acc-route").replaceChildren(W.routeStrip(pts.pickup && pts.pickup.label, pts.dropoff && pts.dropoff.label));
     $("acc-chat").href = a.chat_url;
     if (ride) $("acc-trip").href = W.urlFor(cfg.rideUrl, ride.id);
-    $("online-hint").textContent = "On the ride page: mark that you are on the way and have arrived, start the ride " +
-      "with the passenger's PIN, then complete it at the drop-off.";
-    acceptedLayers = pointLayers(pts, null);
-    fitTo(acceptedLayers);
+    $("online-hint").textContent = "You have a passenger. Follow the steps below, one at a time.";
+    const stageChanged = !tripView || !a.trip || tripView.stage !== a.trip.stage;
+    renderTrip(a.trip, a);
+    // Before pickup the map shows you and the pickup; once the passenger is in, you and the drop-off.
+    const started = a.trip && a.trip.stage === "started";
+    acceptedLayers = pointLayers(started ? { dropoff: pts.dropoff } : { pickup: pts.pickup, dropoff: pts.dropoff }, null);
+    if (stageChanged) fitTo(started ? acceptedLayers : acceptedLayers.slice(0, 1));
+  }
+
+  // ---- the trip, Uber style: one step and one button at a time (rules in trip_service) --------------
+
+  const TRIP_TEXT = {
+    none: ["Go and pick up {name}", "Tap the button when you set off. {name} sees you coming on the map."],
+    en_route: ["On your way to {name}", "Drive to the pickup point. Tap the button when you are there."],
+    arrived: ["Waiting for {name} at the pickup", "When {name} is in the car, ask for their 4-digit PIN and type it here."],
+    started: ["On the trip to {dropoff}", "Drive to the drop-off. Tap the button when you have arrived."],
+  };
+
+  function renderTrip(trip, a) {
+    const panel = $("acc-trip-panel");
+    W.show(panel, Boolean(trip));
+    tripView = trip;
+    if (!trip) return;
+    const steps = trip.steps.map(function (step) {
+      const li = document.createElement("li");
+      li.className = "wn-step" + (step.done ? " wn-step--done" : "");
+      li.textContent = step.label;
+      if (step.key === trip.next_stage) li.setAttribute("aria-current", "step");
+      return li;
+    });
+    $("acc-steps").replaceChildren(...steps);
+    const name = a.passenger_name || "your passenger";
+    const dropoff = (a.points && a.points.dropoff && a.points.dropoff.label) || "the drop-off";
+    const text = TRIP_TEXT[trip.stage || "none"] || ["", ""];
+    const fill = function (s) { return s.replace(/\{name\}/g, name).replace(/\{dropoff\}/g, dropoff); };
+    $("acc-stage").textContent = fill(text[0]);
+    $("acc-stage-hint").textContent = fill(text[1]);
+    const next = $("trip-next"), form = $("trip-start-form");
+    W.show(next, Boolean(trip.next_stage) && !trip.needs_pin);
+    W.show(form, Boolean(trip.needs_pin) && !trip.pin_locked);
+    if (trip.next_stage && !trip.needs_pin) {
+      next.textContent = trip.next_label;
+      next.dataset.stage = trip.next_stage;
+    }
+    if (trip.needs_pin) {
+      $("trip-pin-help").textContent = trip.pin_attempts_left + " attempt" + (trip.pin_attempts_left === 1 ? "" : "s") + " left.";
+    }
+    if (trip.pin_locked) {
+      $("acc-stage-hint").textContent = "Too many wrong PINs. Ask " + name + " to make a new PIN on their screen.";
+    }
+  }
+
+  const TRIP_PATHS = { en_route: "/en-route", arrived: "/arrived", started: "/start", completed: "/complete" };
+
+  async function tripAction(stage, body) {
+    if (!ride || tripBusy) return;
+    const rideId = ride.id;
+    tripBusy = true;
+    $("trip-next").disabled = true;
+    $("trip-start-btn").disabled = true;
+    setNotice(els.accError, "");
+    try {
+      const url = W.urlFor(cfg.tripUrl, rideId).replace(/\/$/, "") + TRIP_PATHS[stage];
+      await api(url, { method: "POST", body: body || {} });
+      if (stage === "completed") {             // the instant ride ends with the trip: show "done" and the review
+        goOfflineUi();
+        $("done-review").href = W.urlFor(cfg.reviewUrl, rideId);
+        W.show(els.done, true);
+        return;
+      }
+      if (stage === "started") $("trip-pin").value = "";
+      await refreshState(true);
+    } catch (err) {
+      const message = handleError(err, false);
+      if (message) setNotice(els.accError, message);
+      await refreshState(true);
+    } finally {
+      tripBusy = false;
+      $("trip-next").disabled = false;
+      $("trip-start-btn").disabled = false;
+    }
   }
 
   function goOnlineUi(state) {
@@ -442,27 +521,17 @@
     sendLocation(true);
   });
 
-  $("complete-btn").addEventListener("click", async function () {
-    if (!ride || !window.confirm("Complete this ride? Do this when you have dropped off your passenger.")) return;
-    const rideId = ride.id;
-    this.disabled = true;
-    setNotice(els.accError, "");
-    try {
-      await api(W.urlFor(cfg.completeUrl, rideId), { method: "POST", form: {}, raw: true });
-      const state = await api(cfg.stateUrl);
-      if (state.ride && state.ride.id === rideId) {
-        setNotice(els.accError, "The ride could not be completed. Open the ride page to see why.");
-        return;
-      }
-      goOfflineUi();
-      $("done-review").href = W.urlFor(cfg.reviewUrl, rideId);
-      W.show(els.done, true);
-    } catch (err) {
-      const message = handleError(err, false);
-      if (message) setNotice(els.accError, message);
-    } finally {
-      this.disabled = false;
-    }
+  $("trip-next").addEventListener("click", function () {
+    const stage = this.dataset.stage;
+    if (stage === "completed" && !window.confirm("Complete this ride? Do this when you have dropped off your passenger.")) return;
+    tripAction(stage);
+  });
+
+  $("trip-start-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const pin = $("trip-pin").value.replace(/\s+/g, "");
+    if (!/^[0-9]{4}$/.test(pin)) { setNotice(els.accError, "Type the passenger's 4-digit PIN."); return; }
+    tripAction("started", { pin: pin });
   });
 
   $("use-gps").addEventListener("click", function () { useGps(true); });

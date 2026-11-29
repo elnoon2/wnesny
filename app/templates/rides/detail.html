@@ -17,7 +17,8 @@
 {% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}
   {% if payment_box %}<script src="{{ url_for('static', filename='js/payment.js') }}"></script>{% endif %}
   {% if requests.can_request %}<script src="{{ url_for('static', filename='js/fare.js') }}"></script>{% endif %}
-  {% if live_tracking %}<script src="{{ url_for('static', filename='js/live_tracking.js') }}"></script>{% endif %}{% endblock %}
+  {% if live_tracking %}<script src="{{ url_for('static', filename='js/live_tracking.js') }}"></script>{% endif %}
+  {% if trip and ride.status == 'open' %}<script src="{{ url_for('static', filename='js/trip_watch.js') }}"></script>{% endif %}{% endblock %}
 
 {% block content %}
 <p class="mb-3"><a href="{{ url_for('rides.browse') }}" class="small">{{ icon('arrow-left', size="sm") }} Back to rides</a></p>
@@ -34,6 +35,14 @@
     </div>
 
     {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival, size="lg") }}
+
+    {% if trip and ride.status == 'open' %}
+      {# The trip in progress, at the top: the steps and the one action are further down in #trip. #}
+      <a class="wn-trip-banner mt-3" href="#trip">
+        {{ icon('car') }}<span>Trip in progress. Now: <strong>{{ trip.stage_label }}</strong>.
+        {% if trip.role == 'driver' and trip.next_label %}Next: {{ trip.next_label }}.{% elif trip.role == 'passenger' and trip.pin %}Your PIN is below.{% endif %}</span>
+      </a>
+    {% endif %}
 
     <dl class="wn-facts mt-4">
       <dt>Driver</dt>
@@ -130,7 +139,9 @@
     {% endif %}
 
     {% if trip %}
-      <section class="border-top pt-3 mt-3 wn-trip" id="trip" aria-labelledby="trip-title">
+      <section class="border-top pt-3 mt-3 wn-trip" id="trip" aria-labelledby="trip-title"
+               data-trip-url="{{ url_for('trips.state', ride_id=ride.id) }}" data-stage="{{ trip.stage or '' }}"
+               data-ride-status="{{ ride.status }}">
         <h2 class="h5" id="trip-title">Trip progress</h2>
         <ol class="wn-steps" aria-label="Trip stages">
           {% for step in trip.steps %}
