@@ -193,8 +193,11 @@ Request details (in `request_service`):
   - Location is sent every 5 s, never closer than 3.2 s apart. An unchanged position is skipped unless 20 s have
     passed. A drag sends at once.
   - Offers are polled every 3 s, and the countdown re-syncs on every poll.
-  - "Trip steps and pickup PIN" links to the ride page, where the trip stages run (trip_service). "Complete ride"
-    posts to the normal `/rides/<id>/complete` and succeeds only after the ride was started with the PIN.
+  - After accepting, the trip runs ON this screen, one step and one button at a time (Uber style): "I'm on my way",
+    "I've arrived", the passenger's PIN with "Start ride", then "Complete ride". The buttons call the JSON trip
+    actions (`/rides/<id>/trip/...`); the stage comes back in `driver_state()["accepted"]["trip"]`. The map shows the
+    pickup before the start and the drop-off after it. Ride now shows the passenger the same steps, a line for the
+    current one, and the PIN until the start (`get_instant_status()["trip"]`); at the end it offers payment and rating.
   - A stale position shows "You appear offline. Resume to receive requests." and the badge says Offline until the
     driver resumes (riders cannot be matched with a stale position).
   - The starting marker at the map centre is only a placeholder: Go online is refused until the driver uses their
@@ -299,6 +302,11 @@ The old weighted engine is retired. The site never imports it; its pure scoring 
 - A started ride cannot be cancelled by the driver, and its accepted passenger cannot withdraw. A withdrawal before
   the start resets the stage to null so the ride can take a new passenger.
 - Tests reach "started" with `tests/factories.start_trip(ride_id, driver)`, which runs the real services.
+- Every action also answers JSON (`Accept: application/json`): `{"message", "trip"}`, or `{"error", "trip"}` with
+  400. `GET /rides/<id>/trip` returns `trip_panel` for the viewer (null for anyone but the driver and the accepted
+  passenger), and `POST /rides/<id>/trip/complete` completes with the same rule as `/rides/<id>/complete`.
+- The ride page shows a "Trip in progress" banner at the top and reloads itself at `#trip` when the stage changes
+  (`static/js/trip_watch.js`, every 5 s, never while the driver is typing a PIN). Tests: `tests/test_trip_flow_live.py`.
 
 ## Pricing, quotes and Best Value (`pricing`, `fare_service`)
 

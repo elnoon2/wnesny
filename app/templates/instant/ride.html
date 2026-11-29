@@ -106,6 +106,16 @@
         </div>
         {{ status_badge('accepted') }}
       </div>
+      {# The trip, one step at a time (js: instant_passenger.js renderTrip; the driver moves it forward). #}
+      <section class="wn-trip mt-2" id="live-trip" aria-labelledby="live-stage" hidden>
+        <ol class="wn-steps" id="live-steps" aria-label="Trip stages"></ol>
+        <p class="h5 mt-2 mb-1" id="live-stage" aria-live="polite"></p>
+        <p class="small text-muted mb-0" id="live-stage-hint"></p>
+        <div class="wn-pin mt-2" id="live-pin" hidden>
+          <span class="small text-muted">Your pickup PIN. Tell it to the driver only when you are in the car.</span>
+          <span class="wn-pin__code" id="live-pin-code"></span>
+        </div>
+      </section>
       {# Live pickup tracking (js/live_tracking.js): driver -> YOUR pickup, separate from your own trip. #}
       <div class="wn-eta mt-2" id="live-eta" role="status" aria-live="polite">
         <p class="wn-eta__headline mb-0" id="live-eta-text">Waiting for your driver's location…</p>
@@ -145,6 +155,7 @@
   <section id="end-completed" class="wn-panel" hidden>
     {{ empty_state('You have arrived. The ride is complete.', 'Tell other riders how the shared ride went.',
                    action_url='#', action_label='Rate your driver', action_id='review-link', glyph='circle-check') }}
+    <div class="px-3" id="done-pay"></div>{# pay here if you have not paid yet (simulated payments) #}
     <p class="mb-0 px-3"><button type="button" class="btn btn-link px-0" id="again-completed">Request another ride</button></p>
   </section>
 
