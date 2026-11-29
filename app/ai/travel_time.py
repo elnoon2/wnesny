@@ -35,6 +35,11 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 V2_POINTS_PATH = DATA_DIR / "travel_points_v2.json"
 V2_MATRIX_PATH = DATA_DIR / "travel_matrix_v2.json"
 V2_META_PATH = DATA_DIR / "travel_matrix_v2.meta.json"
+# Version 3, used by the SITE: the 66 v2 points and their times unchanged, plus the other Cairo and Giza areas
+# (tools/build_travel_matrix_v3.py). The frozen evaluation (ai_lab) keeps reading v2.
+V3_POINTS_PATH = DATA_DIR / "travel_points_v3.json"
+V3_MATRIX_PATH = DATA_DIR / "travel_matrix_v3.json"
+V3_META_PATH = DATA_DIR / "travel_matrix_v3.meta.json"
 # Version 1, found by the audit: the 23-point matrix used by the /zones page (points and routes in one file).
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 V1_MATRIX_PATH = PROJECT_ROOT / "simulation" / "reference" / "zone_routes.json"
@@ -158,6 +163,11 @@ class TravelTimeModel:
         pairs = {(a, b): (matrix["minutes"][i][j], matrix["km"][i][j])
                  for i, a in enumerate(ids) for j, b in enumerate(ids) if i != j}
         return cls.from_data([(p["id"], p["lat"], p["lng"]) for p in point_rows], pairs)
+
+    @classmethod
+    def for_site(cls) -> "TravelTimeModel":
+        """The matrix the site matches with (v3). Evaluation code uses from_files() (v2) so results stay frozen."""
+        return cls.from_files(V3_POINTS_PATH, V3_MATRIX_PATH)
 
     @classmethod
     def from_v1_file(cls, matrix_path: Path = V1_MATRIX_PATH) -> "TravelTimeModel":

@@ -55,7 +55,7 @@
     {% endfor %}
     <button class="btn btn-link btn-sm px-0 mt-2" type="button" data-bs-toggle="collapse"
             data-bs-target="#search-points" aria-expanded="{{ 'true' if has_points else 'false' }}" aria-controls="search-points">
-      {{ icon('map-pin', size="sm") }} Choose your pickup and drop-off on the map (optional)
+      {{ icon('map-pin', size="sm") }} Choose your pickup and drop-off on the map to see which rides fit
     </button>
     <div class="collapse {{ 'show' if has_points }}" id="search-points">
       <div class="row g-3 mt-1">
@@ -85,18 +85,27 @@
 {% if results %}
   <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
     <h2 class="h3 mb-0">
-      {{ results|length }} ride{{ '' if results|length == 1 else 's' }} found{% if results|length == 50 %} (showing the first 50){% endif %}{% if logged_in %}, best matches first{% endif %}
+      {{ results|length }} ride{{ '' if results|length == 1 else 's' }} found{% if results|length == 50 %} (showing the first 50){% endif %}{% if logged_in and not needs_points %}, best matches first{% endif %}
     </h2>
   </div>
-  {% if logged_in %}{{ match_note() }}{% endif %}
+  {% if logged_in and needs_points %}
+    <p class="wn-note" id="needs-points-note">{{ needs_points_message }}</p>
+  {% elif logged_in %}{{ match_note() }}{% endif %}
+  {% if best_value %}
+    <p class="wn-best-note" id="best-value-note"><strong>Best value:</strong> {{ best_value.reason }} {{ best_value.note }}</p>
+  {% endif %}
   <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 list-unstyled mt-1">
     {% for result in results %}
-      <li class="col">{{ ride_card(result.ride, match=result if logged_in else none,
-                                    rating=ratings.get(result.ride.driver_id), low=config.MATCH_LOW_SCORE) }}</li>
+      <li class="col{% if result.best_value %} wn-best{% endif %}">{{ ride_card(result.ride, match=result if logged_in else none,
+                                    rating=ratings.get(result.ride.driver_id), low=config.MATCH_LOW_SCORE,
+                                    link_args=point_args if logged_in else {}) }}</li>
     {% endfor %}
   </ul>
 {% else %}
-  {{ empty_state('No rides match your search.', 'Try different places or another date, or offer the ride yourself.',
-                 url_for('rides.new'), 'Offer a ride') }}
+  {# With a preferred time, only rides within the matching window are shown: say so, so an empty list is not
+     mistaken for "no drivers". #}
+  {% set why = 'Only rides that leave within ' ~ config.MATCH_TIME_WINDOW_MIN ~ ' minutes of your preferred time are shown. Clear the time to see the whole day, or offer the ride yourself.'
+               if logged_in and filters.time else 'Try different places or another date, or offer the ride yourself.' %}
+  {{ empty_state('No rides match your search.', why, url_for('rides.new'), 'Offer a ride') }}
 {% endif %}
 {% endblock %}

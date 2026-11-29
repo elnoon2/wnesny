@@ -13,7 +13,7 @@ from tests.factories import make_message, make_request, make_ride, make_user
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "app" / "templates"
 STATIC = ROOT / "app" / "static"
-NOTE = "It is not a safety or trust rating."
+from tests.test_matching_routes import NOTE_HTML as NOTE, POINTS, RIDE_POINTS  # noqa: E402
 
 
 def html(response) -> str:
@@ -86,26 +86,26 @@ def music(app):
     return interest
 
 
-def test_safety_note_is_shown_once_on_the_list(app, client_for, music):
+def test_match_note_is_shown_once_on_the_list(app, client_for, music):
     me = make_user()
     me.interests = [music]
     for _ in range(3):
         driver = make_user()
         driver.interests = [music]
-        make_ride(driver)
+        make_ride(driver, **RIDE_POINTS)
     db.session.commit()
-    page = html(client_for(me).get("/rides"))
+    page = html(client_for(me).get(f"/rides?{POINTS}"))
     assert page.count(NOTE) == 1
     assert 'id="match-note"' in page
 
 
-def test_safety_note_is_shown_on_the_ride_detail(app, client_for, music):
+def test_match_note_is_shown_on_the_ride_detail(app, client_for, music):
     me, driver = make_user(), make_user()
     me.interests = [music]
     driver.interests = [music]
-    ride = make_ride(driver)
+    ride = make_ride(driver, **RIDE_POINTS)
     db.session.commit()
-    page = html(client_for(me).get(f"/rides/{ride.id}"))
+    page = html(client_for(me).get(f"/rides/{ride.id}?{POINTS}"))
     assert 'id="ride-match"' in page
     assert page.count(NOTE) == 1
 

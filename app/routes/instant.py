@@ -74,7 +74,8 @@ def online():
 @json_api
 def location():
     data = body()
-    ride = instant_service.update_location(current_user, data.get("lat"), data.get("lng"))
+    ride = instant_service.update_location(current_user, data.get("lat"), data.get("lng"), data.get("heading"),
+                                           data.get("speed"))
     return jsonify(ok=True, updated_at=ride.location_updated_at.isoformat())
 
 
@@ -128,7 +129,8 @@ def request_now():
     data = body()
     created = instant_service.request_now(current_user, data.get("pickup_text"), data.get("pickup_lat"),
                                           data.get("pickup_lng"), data.get("dropoff_text"), data.get("dropoff_lat"),
-                                          data.get("dropoff_lng"))
+                                          data.get("dropoff_lng"), quote_id=data.get("quote_id"),
+                                          unpriced=bool(data.get("without_price")))
     return jsonify(instant_service.get_instant_status(created.id, current_user)), 201
 
 

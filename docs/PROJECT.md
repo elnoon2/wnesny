@@ -221,7 +221,22 @@ For example:
 
 **Important:** The compatibility score is only a recommendation score. It must never be presented as a safety, trustworthiness, or personality score.
 
-The AI matching engine has not yet been implemented in the current development milestone.
+### As built (2026-11-29)
+
+The weighted formula above was the proposal's starting hypothesis. It was implemented first, then evaluated and
+**retired**. The site now matches in two steps (`app/ai/`, `app/services/ai_matching.py`):
+
+1. **Hard constraints** (12 rules: supported area within 1.5 km, detour at most 10 minutes, pickup time within ±15
+   minutes, direction, seat, blocks, gender preference, no overlapping confirmed trips, ...). A ride that breaks one
+   is not shown.
+2. **Naive Bayes ranking**: the match percentage is the model's expected chance of a good trip (rated 4 or 5), from
+   shared interests, detour, time gap, busy hour, conversation preferences, education (only when both made it
+   public) and trip length. Missing or private information is skipped, never a penalty.
+
+One final run on the held-out simulated test split (protocol v1.2, 2026-11-28) supported hypothesis H1: Naive Bayes
+ranked better than "route and time only" (+0.120 NDCG@3, 95% CI [0.090, 0.152], Holm p < 0.0001). Details are in
+`docs/ai/FINAL_RESULTS.md`, and the logged-in Results page (`/matching-demo`) shows them. The old engine survives only
+as an evaluation baseline (`ai_lab/legacy_engine.py`).
 
 ---
 

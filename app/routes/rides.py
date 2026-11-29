@@ -5,8 +5,8 @@ from flask_login import current_user, login_required
 
 from app.exceptions import BusinessRuleError
 from app.models.base import local_now
-from app.services import (matching_service, people_service, profile_service, request_service, review_service,
-                          ride_service)
+from app.services import (ai_matching, fare_service, payment_service, people_service, profile_service,
+                          request_service, review_service, ride_service, tracking_service, trip_service)
 from app.services.validation import (
     CONVERSATION_PREFERENCE_LABELS,
     EDUCATION_LEVEL_LABELS,
@@ -22,10 +22,12 @@ SEARCH_FIELDS = ("origin", "destination", "date", "time",
 @bp.route("")
 def browse():
     filters = {key: request.args.get(key, "").strip() for key in SEARCH_FIELDS}
+    best_value, needs_points = None, False
     try:
         if current_user.is_authenticated:
             query = ride_service.parse_match_query(request.args)
-            results = ride_service.find_matching_rides(current_user, query)
+            results, best_value = ride_service.find_matching_rides_with_value(current_user, query)
+            needs_points = not query.has_points()
         else:  # visitors: the plain search, exactly as before, with no scores
             rides = ride_service.search_rides(origin=filters["origin"], destination=filters["destination"],
                                               date=filters["date"])
@@ -37,6 +39,11 @@ def browse():
         "rides/list.html",
         results=results,
         filters=filters,
+        best_value=best_value,
+        needs_points=needs_points,
+        needs_points_message=ai_matching.NEEDS_POINTS_MESSAGE,
+        point_args={k: v for k, v in filters.items() if k.endswith(("_lat", "_lng", "_label")) or k in ("date", "time")
+                    if v},
         has_interests=bool(current_user.is_authenticated and current_user.interests),
         ratings=review_service.get_rating_summaries(r["ride"].driver_id for r in results),
     )
@@ -58,13 +65,27 @@ def new():
                 origin_lng=request.form.get("origin_lng"),
                 dest_lat=request.form.get("destination_lat"),
                 dest_lng=request.form.get("destination_lng"),
+                conversation_style=request.form.get("conversation_style"),
+                preferred_field=request.form.get("preferred_field"),
+                preferred_interest_ids=request.form.getlist("preferred_interest_ids"),
             )
         except BusinessRuleError as error:
             flash(error.message, "error")
-            return render_template("rides/new.html", form=request.form, min_departure=min_departure), 400
+            return render_template("rides/new.html", form=request.form, min_departure=min_departure,
+                                   interests=_all_interests(), preferences=CONVERSATION_PREFERENCE_LABELS,
+                                   selected=set(request.form.getlist("preferred_interest_ids"))), 400
         flash("Your ride has been published.", "success")
         return redirect(url_for("rides.detail", ride_id=ride.id))
-    return render_template("rides/new.html", form={}, min_departure=min_departure)
+    return render_template("rides/new.html", form={}, min_departure=min_departure, interests=_all_interests(),
+                           preferences=CONVERSATION_PREFERENCE_LABELS, selected=set())
+
+
+def _all_interests():
+    from sqlalchemy import select
+
+    from app.extensions import db
+    from app.models import Interest
+    return list(db.session.scalars(select(Interest).where(Interest.is_custom.is_(False)).order_by(Interest.name)))
 
 
 @bp.route("/mine")
@@ -82,26 +103,40 @@ def mine():
 
 
 def _match_for(ride, viewer):
-    """Same scoring as Find a ride, for a logged-in passenger looking at an open ride (no search criteria)."""
-    if viewer is None or viewer.id == ride.driver_id or ride.status != "open":
+    """The same AI matching as Find a ride, for a logged-in passenger looking at an open scheduled ride. The points
+    and the wanted time come from the search (they are carried in the link); without points the page says how to get
+    a match instead of showing a number."""
+    if viewer is None or viewer.id == ride.driver_id or ride.status != "open" or ride.mode != "scheduled":
         return None
-    results = matching_service.rank_rides(viewer, [ride], matching_service.MatchQuery())
-    return results[0] if results else None
+    try:
+        query = ride_service.parse_match_query(request.args)
+    except BusinessRuleError:
+        query = ai_matching.SearchQuery()
+    return ai_matching.match_for(ride, viewer, query.pickup, query.dropoff, query.wanted_time, local_now())
 
 
 @bp.route("/<int:ride_id>")
 def detail(ride_id: int):
     try:
         ride = ride_service.get_ride(ride_id)
+        viewer = current_user if current_user.is_authenticated else None
+        if not ride_service.can_view_ride(ride, viewer):
+            raise BusinessRuleError("Ride not found.")  # same answer as a missing ride: no ID probing
     except BusinessRuleError as error:
         flash(error.message, "error")
         return redirect(url_for("rides.browse"))
-    viewer = current_user if current_user.is_authenticated else None
+    return render_detail(ride, viewer)
+
+
+def render_detail(ride, viewer, pay_form_values=None, pay_error=None, status=200):
+    """The ride page. The pay route reuses it to show a payment error next to the form (status 400)."""
     summary = request_service.ride_request_summary(ride, viewer)
+    is_driver = viewer is not None and viewer.id == ride.driver_id
+    box_request = ride_service.accepted_request(ride) if is_driver else summary.my_request
     return render_template(
         "rides/detail.html",
         ride=ride,
-        is_driver=viewer is not None and viewer.id == ride.driver_id,
+        is_driver=is_driver,
         requests=summary,
         can_cancel_my_request=summary.my_request is not None and request_service.can_cancel(summary.my_request, viewer),
         show_education=profile_service.can_view_education(ride.driver, viewer),
@@ -113,7 +148,31 @@ def detail(ride_id: int):
         driver_vehicle=people_service.vehicle_for_ride_page(ride, viewer),  # accepted passenger only
         preferences=CONVERSATION_PREFERENCE_LABELS,
         education_levels=EDUCATION_LEVEL_LABELS,
-    )
+        # Simulated payments: the request's passenger and the ride's driver only (payment_service.payment_box).
+        payment_box=payment_service.payment_box(box_request, viewer),
+        pay_form_values=pay_form_values,
+        pay_error=pay_error,
+        trip=trip_service.trip_panel(ride, viewer),
+        quote=fare_service.quote_view(fare_service.latest_active_quote(viewer, ride), viewer)
+        if summary.can_request else None,
+        can_price_ride=fare_service.can_price(ride),
+        price_problem=request.args.get("price") == "unavailable",
+        unavailable_message=fare_service.QUOTE_ROUTE_UNAVAILABLE,
+        no_route_message=fare_service.QUOTE_NO_ROUTE,
+        live_tracking=_live_tracking(ride, viewer, is_driver, summary),
+    ), status
+
+
+def _live_tracking(ride, viewer, is_driver, summary) -> dict | None:
+    """What the ride page needs for live tracking: the accepted passenger polls the driver's position; the driver
+    shares it (from acceptance until the passenger is in the car). None for everyone else."""
+    if viewer is None or ride.status != "open" or not summary.is_full or ride.trip_stage not in tracking_service.TRACKED_STAGES:
+        return None
+    if is_driver:
+        return {"role": "driver", "locationUrl": url_for("tracking.location", ride_id=ride.id)}
+    if summary.chat_request is not None and summary.chat_request.passenger_id == viewer.id:
+        return {"role": "passenger", "trackingUrl": url_for("tracking.tracking", ride_id=ride.id)}
+    return None
 
 
 def _driver_action(ride_id: int, action, success_message: str):

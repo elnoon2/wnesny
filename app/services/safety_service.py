@@ -1,4 +1,4 @@
-"""Light safety layer: blocking and reporting. See CLAUDE.md, "Safety".
+"""Light safety layer: blocking and reporting. See docs/development-guide.md, "Safety".
 
 Blocking is SILENT: the blocked user is never notified, and everything they see uses generic wording.
 Reports are stored for human review only: they never change ratings, never hide or ban anyone, and the

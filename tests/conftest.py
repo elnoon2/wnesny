@@ -54,7 +54,7 @@ def csrf_post(client):
 
 @pytest.fixture
 def user(app):
-    return auth_service.register_user("Sara Ali", "sara@example.com", PASSWORD, "talkative", accepted_terms=True)
+    return auth_service.register_user("Sara Ali", "sara@example.com", PASSWORD, "talkative", accepted_terms=True, gender="female")
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/forms.html" import field, password_field %}
-{% from "components/choices.html" import segmented %}
+{% from "components/choices.html" import radio_list, segmented %}
 {% from "components/notice.html" import form_summary %}
 {% from "components/logo.html" import wordmark %}
 
@@ -28,6 +28,12 @@
              attrs={'autocomplete': 'email', 'inputmode': 'email', 'data-required': 'Enter your email address.'}) }}
     {{ password_field('password', 'Password', 'new-password', help='At least 8 characters.',
                       attrs={'minlength': '8', 'data-required': 'Choose a password with at least 8 characters.'}) }}
+
+    <div class="mt-4">
+      {{ radio_list('gender', 'Gender', genders.items(), chosen=form.get('gender'),
+                    help='Never shown to other riders. Used only if you choose to ride with people of your gender only.',
+                    required_message='Choose your gender.') }}
+    </div>
 
     <div class="mt-4">
       {{ segmented('conversation_preference', 'On a ride, you are…', chat_options,

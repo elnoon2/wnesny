@@ -10,6 +10,7 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import User
 from app.models.base import local_now
+from app.services import gender_service
 from app.services.validation import clean_conversation_preference, clean_name
 
 MIN_PASSWORD_LENGTH = 8
@@ -28,7 +29,7 @@ def normalize_email(email: str | None) -> str:
 
 
 def register_user(name: str, email: str, password: str, conversation_preference: str,
-                  accepted_terms: bool = False) -> User:
+                  accepted_terms: bool = False, gender: str | None = None) -> User:
     name = clean_name(name)
     email = normalize_email(email)
     if len(email) > EMAIL_MAX_LENGTH or not _EMAIL_PATTERN.match(email):
@@ -36,6 +37,7 @@ def register_user(name: str, email: str, password: str, conversation_preference:
     if len(password or "") < MIN_PASSWORD_LENGTH:
         raise BusinessRuleError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
     conversation_preference = clean_conversation_preference(conversation_preference)
+    gender = gender_service.clean_gender(gender)
     if not accepted_terms:
         raise BusinessRuleError("Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.")
 
@@ -47,6 +49,7 @@ def register_user(name: str, email: str, password: str, conversation_preference:
         email=email,
         password_hash=generate_password_hash(password),
         conversation_preference=conversation_preference,
+        gender=gender,
         terms_accepted_at=local_now(),
     )
     db.session.add(user)

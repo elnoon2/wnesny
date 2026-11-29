@@ -6,11 +6,14 @@ import pytest
 from app.extensions import db
 from app.models import Interest, Ride
 from app.models.base import local_now
-from tests.factories import make_request, make_ride, make_user
+from tests.factories import start_trip, make_request, make_ride, make_user
 
 
 def html_of(response) -> str:
     return response.get_data(as_text=True)
+
+
+from app.services import geo_service  # noqa: E402
 
 
 def new_ride_form(**overrides):
@@ -19,6 +22,8 @@ def new_ride_form(**overrides):
         "destination": "Badya University",
         "departure_time": (local_now() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"),
         "notes": "Meet at the main gate.",
+        # Supported map points (both are required): Sheikh Zayed -> 6th of October.
+        "origin_lat": "30.02562", "origin_lng": "30.98684", "destination_lat": "29.97245", "destination_lng": "30.94481",
     }
     data.update(overrides)
     return data
@@ -118,7 +123,9 @@ def test_browse_hides_my_own_rides(logged_in_client, user):
 # Offer a ride
 
 
-def test_offer_ride_creates_ride_and_redirects_to_details(logged_in_client, csrf_post, user):
+def test_offer_ride_creates_ride_and_redirects_to_details(logged_in_client, csrf_post, user, monkeypatch):
+    monkeypatch.setattr(geo_service, "get_route", lambda *a: {"points": [[30.02562, 30.98684], [29.97245, 30.94481]],
+                                                              "distance_m": 9000, "duration_s": 900})
     response = csrf_post("/rides/new", new_ride_form())
 
     ride = db.session.query(Ride).one()
@@ -215,7 +222,16 @@ def test_driver_sees_cancel_and_complete_on_open_ride(logged_in_client, user):
     ride = make_ride(user)
     db.session.commit()
 
-    assert _has_driver_buttons(html_of(logged_in_client.get(f"/rides/{ride.id}")))
+    page = html_of(logged_in_client.get(f"/rides/{ride.id}"))
+    # Before a passenger is accepted and the trip is started with the PIN, only Cancel is offered.
+    assert '/cancel"' in page and '/complete"' not in page
+
+    make_request(ride, make_user(), status="accepted")
+    db.session.commit()
+    start_trip(ride.id, user)
+    page = html_of(logged_in_client.get(f"/rides/{ride.id}"))
+    # Once started: Complete ride, and a started ride can no longer be cancelled.
+    assert '/complete"' in page and '/cancel"' not in page
 
 
 def test_other_users_do_not_see_driver_buttons(logged_in_client):
@@ -273,6 +289,7 @@ def test_complete_with_accepted_passenger_via_route(logged_in_client, csrf_post,
     ride = make_ride(user)
     make_request(ride, make_user(), status="accepted")
     db.session.commit()
+    start_trip(ride.id, user)  # en route, arrived, started with the PIN
 
     response = csrf_post(f"/rides/{ride.id}/complete", follow_redirects=True)
 
@@ -322,17 +339,26 @@ def json_script(html: str, element_id: str):
 
 def test_offer_ride_with_map_points_stores_coordinates_and_route(logged_in_client, csrf_post, monkeypatch):
     monkeypatch.setattr(geo_service, "get_route",
-                        lambda *a: {"points": [[30.0, 31.0], [30.1, 31.1]], "distance_m": 24000, "duration_s": 2100})
+                        lambda *a: {"points": [[30.04439, 31.23575], [30.07327, 31.34587]], "distance_m": 24000,
+                                    "duration_s": 2100})
 
-    csrf_post("/rides/new", new_ride_form(origin_lat="30.0", origin_lng="31.0",
-                                          destination_lat="30.1", destination_lng="31.1"))
+    csrf_post("/rides/new", new_ride_form(origin_lat="30.04439", origin_lng="31.23575",
+                                          destination_lat="30.07327", destination_lng="31.34587"))
 
     ride = db.session.query(Ride).one()
-    assert (ride.origin_lat, ride.destination_lng, ride.distance_m) == (30.0, 31.1, 24000)
+    assert (ride.origin_lat, ride.destination_lng, ride.distance_m) == (30.04439, 31.34587, 24000)
+
+
+def test_offer_ride_without_map_points_is_refused(logged_in_client, csrf_post):
+    response = csrf_post("/rides/new", new_ride_form(origin_lat="", origin_lng="", destination_lat="",
+                                                     destination_lng=""))
+
+    assert db.session.query(Ride).count() == 0
+    assert "matching needs both points" in html_of(response)
 
 
 def test_offer_ride_with_half_given_point_is_rejected_and_keeps_input(logged_in_client, csrf_post):
-    response = csrf_post("/rides/new", new_ride_form(origin_lat="30.0"))
+    response = csrf_post("/rides/new", new_ride_form(origin_lng=""))
 
     assert response.status_code == 400
     assert "both latitude and longitude are needed" in html_of(response)

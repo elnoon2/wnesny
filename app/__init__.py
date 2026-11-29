@@ -17,8 +17,10 @@ def create_app(config_name: str = "development") -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
     app.config["CONFIG_NAME"] = config_name  # the demo commands refuse to run under "production"
-    # Written by `python -m evaluation.run_evaluation`; tests point this at a temporary file.
-    app.config.setdefault("EVALUATION_SUMMARY_PATH", os.path.join(app.static_folder, "evaluation", "summary.json"))
+    # Written by `python -m ai_lab.export_dashboard`; tests point this at a temporary file.
+    app.config.setdefault("EVALUATION_SUMMARY_PATH", os.path.join(app.static_folder, "evaluation", "final_summary.json"))
+    for key, name in (("PRICING_SUMMARY_PATH", "pricing_summary.json"), ("INTEREST_SUMMARY_PATH", "interest_summary.json")):
+        app.config.setdefault(key, os.path.join(app.static_folder, "evaluation", name))
 
     if config_name == "production":
         missing = [key for key in ("SECRET_KEY", "SQLALCHEMY_DATABASE_URI") if not app.config.get(key)]
@@ -33,7 +35,7 @@ def create_app(config_name: str = "development") -> Flask:
     from app import models  # noqa: F401  (register every table with SQLAlchemy and Alembic)
     from app.cli import register_cli
     from app.csrf import init_csrf
-    from app.rate_limit import init_instant_limiters, init_login_guard
+    from app.rate_limit import init_instant_limiters, init_login_guard, init_payment_limiter, init_quote_limiter
     from flask_login import current_user
 
     from app.routes.auth import bp as auth_bp
@@ -45,6 +47,7 @@ def create_app(config_name: str = "development") -> Flask:
     from app.routes.main import bp as main_bp
     from app.routes.matching_demo import bp as matching_demo_bp
     from app.routes.notifications import bp as notifications_bp
+    from app.routes.payments import bp as payments_bp
     from app.routes.profile import bp as profile_bp
     from app.routes.requests import bp as requests_bp
     from app.routes.reviews import bp as reviews_bp
@@ -52,15 +55,23 @@ def create_app(config_name: str = "development") -> Flask:
     from app.routes.safety import bp as safety_bp
     from app.routes.pages import bp as pages_bp
     from app.routes.users import bp as users_bp
+    from app.routes.admin import bp as admin_bp
+    from app.routes.onboarding import bp as onboarding_bp
+    from app.routes.quotes import bp as quotes_bp
+    from app.routes.trips import bp as trips_bp
+    from app.routes.zones import bp as zones_bp
+    from app.routes.tracking import bp as tracking_bp
     from app.services import notification_service, request_service
 
     init_csrf(app)
     init_login_guard(app)
     init_instant_limiters(app)
+    init_payment_limiter(app)
+    init_quote_limiter(app)
     register_cli(app)
     for blueprint in (main_bp, auth_bp, profile_bp, rides_bp, requests_bp, chat_bp, notifications_bp,
                       reviews_bp, users_bp, dashboard_bp, geo_bp, matching_demo_bp, safety_bp, pages_bp, instant_bp,
-                      instant_pages_bp):
+                      instant_pages_bp, payments_bp, trips_bp, quotes_bp, onboarding_bp, admin_bp, zones_bp, tracking_bp):
         app.register_blueprint(blueprint)
 
     @app.context_processor
@@ -72,6 +83,7 @@ def create_app(config_name: str = "development") -> Flask:
 
     @app.context_processor
     def inject_map_config():
+        from app.services import ai_matching
         # Passed to map.js through a JSON script tag (see templates/_map.html). Tile URL and attribution come
         # from config, never from users.
         return {"map_config": {
@@ -82,6 +94,7 @@ def create_app(config_name: str = "development") -> Flask:
             "geocodeUrl": url_for("geo.geocode"),
             "reverseUrl": url_for("geo.reverse"),
             "iconSprite": url_for("static", filename="icons/tabler-sprite.svg"),
+            "coverage": ai_matching.coverage(),   # the area matching supports, shaded on the map pickers
         }}
 
     @app.template_filter("distance")
@@ -106,6 +119,12 @@ def create_app(config_name: str = "development") -> Flask:
         if ride is None or ride.duration_s is None or ride.departure_time is None:
             return None
         return ride.departure_time + timedelta(seconds=ride.duration_s)
+
+    @app.template_filter("egp")
+    def format_egp(piasters):
+        """Integer piasters as '45 EGP' (simulated payments; money is never a float)."""
+        from app.services.fare_service import egp_label
+        return egp_label(piasters) or ""
 
     @app.template_filter("datetime")
     def format_datetime(value, fmt: str = "%a %d %b %Y, %H:%M"):

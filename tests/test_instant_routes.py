@@ -11,9 +11,11 @@ from app.services import geo_service
 from tests.factories import make_user
 
 START = datetime(2030, 3, 1, 8, 0, 0)
-ONLINE = {"dest_text": "Smart Village", "dest_lat": 30.0, "dest_lng": 31.12, "current_lat": 30.0, "current_lng": 31.0}
-RIDE_NOW = {"pickup_text": "Arkan gate", "pickup_lat": 30.0, "pickup_lng": 31.03,
-            "dropoff_text": "Badya gate", "dropoff_lat": 30.0, "dropoff_lng": 31.09}
+# Supported map points: the driver drives Downtown -> Nasr City; the passenger rides between them.
+ONLINE = {"dest_text": "Nasr City", "dest_lat": 30.07327, "dest_lng": 31.34587, "current_lat": 30.04439,
+          "current_lng": 31.23575}
+RIDE_NOW = {"pickup_text": "Downtown gate", "pickup_lat": 30.05314, "pickup_lng": 31.2544,
+            "dropoff_text": "Nasr City gate", "dropoff_lat": 30.06355, "dropoff_lng": 31.3219}
 
 
 class Fake:
@@ -28,7 +30,7 @@ class Fake:
 def frozen(app, monkeypatch):
     clock = Fake(START)
     set_clock(clock)
-    monkeypatch.setattr(geo_service, "get_route", lambda *a: {"points": [[30.0, 31.0], [30.0, 31.12]],
+    monkeypatch.setattr(geo_service, "get_route", lambda *a: {"points": [[30.04439, 31.23575], [30.07327, 31.34587]],
                                                                "distance_m": 11000, "duration_s": 900})
     yield clock
     set_clock(None)
@@ -74,7 +76,9 @@ def test_errors_are_json(app, client_for):
     for response in (bad, offline, nobody):
         assert response.status_code == 400 and response.is_json
     assert offline.get_json() == {"error": "You are not online."}
-    assert nobody.get_json() == {"error": "No drivers are available near you right now."}
+    # The same first sentence, plus why: here nobody is online at all.
+    assert nobody.get_json() == {"error": "No drivers are available near you right now. "
+                                          "No driver is online right now. Try again in a few minutes."}
 
 
 # ---- Full flow -----------------------------------------------------------------------------------
@@ -97,7 +101,7 @@ def test_full_flow_through_the_api(app, client_for, frozen):
     incoming = api(d, "GET", "/api/instant/incoming").get_json()["requests"]
     assert [r["request_id"] for r in incoming] == [request_id]
     assert incoming[0]["passenger_name"] == "Passenger Pat"
-    assert incoming[0]["points"]["dropoff"]["label"] == "Badya gate"
+    assert incoming[0]["points"]["dropoff"]["label"] == "Nasr City gate"
 
     assert api(d, "POST", f"/api/instant/requests/{request_id}/accept").get_json() == {"request_id": request_id,
                                                                                         "status": "accepted"}

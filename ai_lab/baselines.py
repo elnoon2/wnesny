@@ -40,10 +40,10 @@ def route_time_scores(rows: pd.DataFrame) -> pd.Series:
 
 
 def engine_config() -> dict:
-    """The current MATCH_* settings of the app, read at run time (they are written into the results file)."""
-    from app.config import BaseConfig
-    return {"weights": dict(BaseConfig.MATCH_WEIGHTS), "split": BaseConfig.MATCH_ROUTE_TIME_SPLIT,
-            "chat_matrix": dict(BaseConfig.MATCH_CHAT_MATRIX)}
+    """The old engine's settings, frozen in ai_lab/legacy_engine.py (they are written into the results file)."""
+    from ai_lab import legacy_engine
+    return {"weights": dict(legacy_engine.CONFIG["weights"]), "split": legacy_engine.CONFIG["split"],
+            "chat_matrix": dict(legacy_engine.CONFIG["chat_matrix"])}
 
 
 def place_score(detour_min: float) -> float:
@@ -62,10 +62,10 @@ def split_interests(text) -> list[str]:
 
 
 def engine_score(row, cfg: dict) -> float:
-    """The app's real pure functions on the visible evidence: interests_score, chat_score, route_score, combine.
+    """The old engine's pure functions (ai_lab/legacy_engine.py) on the visible evidence: interests_score, chat_score, route_score, combine.
     Education: 1 -> 1.0, 0 -> 0.0, missing skipped. The preferred-field factor does not exist here (skipped).
     A pair with no factor at all scores -1, below every real score."""
-    from app.services import matching_service as ms
+    from ai_lab import legacy_engine as ms
     education = None if pd.isna(row.education_match) else float(row.education_match)
     scores = {
         "interests": ms.interests_score(split_interests(row.rider_interests_shown),

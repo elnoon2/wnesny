@@ -49,7 +49,12 @@ class Report(db.Model):
     details: Mapped[str | None] = mapped_column(String(500))
     status: Mapped[str] = mapped_column(String(20), default="open")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
+    # Admin review (admin_service): who handled it, when, and a note. Never shown to the reported user.
+    resolved_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolution_note: Mapped[str | None] = mapped_column(String(500))
 
     reporter: Mapped["User"] = relationship(foreign_keys=[reporter_id])
     reported: Mapped["User"] = relationship(foreign_keys=[reported_id])
     ride: Mapped["Ride | None"] = relationship()
+    resolved_by: Mapped["User | None"] = relationship(foreign_keys=[resolved_by_id])

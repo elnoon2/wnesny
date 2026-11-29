@@ -1,0 +1,20 @@
+{
+  "_comment": "Synthetic Egyptian (Cairo and Giza) trip generator. Every weight here is a configurable LOCAL ASSUMPTION unless its note says it comes from the Boston profile. Prices come from app/config.py PRICING (one source for the app and the dataset).",
+  "seed": 2026,
+  "size": 12000,
+  "period": {"start": "2026-09-06", "days": 84, "timezone": "Africa/Cairo"},
+  "distance_bands_km": {"short": [0, 8], "medium": [8, 20], "long": [20, 1000]},
+  "boston_blend_weight": 0.3,
+  "_boston_blend_note": "Final share = w x Boston share + (1 - w) x local weight, for distance bands and hours. Boston trips are all under 13 km and its hours are a collection schedule, so it only guides the mix.",
+  "local_band_weights": {"short": 0.35, "medium": 0.40, "long": 0.25},
+  "local_hour_weights": [0.6, 0.4, 0.25, 0.2, 0.2, 0.35, 0.8, 1.6, 2.2, 1.9, 1.3, 1.1, 1.1, 1.2, 1.4, 1.7, 2.0, 2.1, 1.9, 1.6, 1.4, 1.2, 1.0, 0.8],
+  "local_dow_weights_monday_0": [1.0, 1.0, 1.0, 1.0, 0.7, 0.85, 1.05],
+  "_dow_note": "Egyptian work week is Sunday to Thursday; Friday is the quietest day.",
+  "mode_weights": {"shared": 0.45, "instant": 0.55},
+  "zone_weights": {"downtown": 1.4, "nasr_city": 1.3, "dokki": 1.1, "mohandessin": 1.1, "new_cairo": 1.2, "maadi": 1.0, "heliopolis": 1.0, "sixth_october": 1.0, "sheikh_zayed": 0.9, "haram": 0.9, "giza_square": 1.0, "zamalek": 0.8, "abbassia": 0.8, "mokattam": 0.7},
+  "fare_noise": {"sd": 0.08, "min": 0.85, "max": 1.15},
+  "_fare_noise_note": "Bounded multiplicative variation around the formula (truncated normal). Its size is informed by Boston: the standard category's price / median-fit ratio has p25 0.932 and p75 1.073.",
+  "_duration_note": "duration_min is the PRE-BOOKING estimate: OSRM free-flow minutes x PRICING traffic_factor (peak or off-peak). It is what the app knows before booking, so the fare model may use it.",
+  "time_periods": {"morning_peak": [7, 10], "midday": [10, 16], "evening_peak": [16, 20], "night": [20, 7]},
+  "samples": {"count": 4, "rows_per_sample": 240}
+}

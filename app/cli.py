@@ -40,6 +40,8 @@ def register_cli(app: Flask) -> None:
                    f"{c['cancelled']} cancelled, {c['instant_open']} drivers online for Ride now")
         click.echo(f"  {c['pending']} pending, {c['accepted']} accepted and {c['rejected']} rejected requests, "
                    f"{c['messages']} messages, {c['reviews']} reviews, {c['unread_notifications']} unread notifications")
+        click.echo(f"  {c['payments_paid']} paid demo-card payment, {c['payments_pending']} pending cash payment "
+                   "(simulated: no real money)")
         click.echo("")
         click.echo("Accounts (all use the same password):")
         for email, name, role in result.accounts:
@@ -50,8 +52,9 @@ def register_cli(app: Flask) -> None:
         _print_try_trip(result.try_pickup, result.try_dropoff)
         click.echo("")
         click.echo("Try this:")
-        click.echo("  1. Log in as mariam@demo.wnesny.test and open Find a ride: rides are ranked with reasons.")
-        click.echo("  2. Search from Sheikh Zayed to Downtown with both map points: the opposite-direction ride is hidden.")
+        click.echo("  1. Log in as mariam@demo.wnesny.test and open Find a ride: without map points rides are listed with no %.")
+        click.echo("  2. Choose a pickup in Sheikh Zayed and a drop-off in Downtown on the map: only rides that fit are shown,")
+        click.echo("     best match first (the opposite-direction ride is hidden).")
         click.echo("  3. Open Chats: Mariam and Karim already have a conversation.")
         click.echo("  4. In another browser, log in as karim@demo.wnesny.test: Incoming requests and History have content.")
         click.echo("  5. Run `flask refresh-demo`, then as Mariam open Ride now with the trip above: a driver is offered.")
@@ -81,3 +84,25 @@ def register_cli(app: Flask) -> None:
             click.echo("There was no demo data to remove.")
             return
         click.echo("Removed: " + ", ".join(f"{n} {name}" for name, n in counts.items()))
+
+    @app.cli.command("load-zones")
+    @click.option("--routes", "routes_path", default=None, help="Route matrix JSON (default: the stored OSRM matrix).")
+    def load_zones_command(routes_path):
+        """Load the Cairo/Giza zones and stored road routes (the zone graph). Replaces the zone tables only."""
+        from app.services import zone_service
+        kwargs = {"routes_path": routes_path} if routes_path else {}
+        counts = zone_service.load_zones(**kwargs)
+        click.echo(f"Loaded {counts['zones']} zones, {counts['routes']} routes, {counts['graph_edges']} graph edges.")
+
+    @app.cli.command("make-admin")
+    @click.argument("email")
+    @click.option("--revoke", is_flag=True, help="Remove admin rights instead.")
+    def make_admin_command(email, revoke):
+        """Give (or with --revoke remove) admin rights for the report dashboard. There is no web form for this."""
+        from app.exceptions import BusinessRuleError
+        from app.services import admin_service
+        try:
+            user = admin_service.set_admin(email, not revoke)
+        except BusinessRuleError as error:
+            raise click.ClickException(error.message) from None
+        click.echo(f"{user.email} is {'now' if user.is_admin else 'no longer'} an admin.")

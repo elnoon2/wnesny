@@ -1,5 +1,8 @@
 # New constraints versus the current engine's hard filters
 
+> **Historical (2026-11-29):** the old engine and `tests/test_ai_constraints_vs_current.py` were removed when the site
+> switched to the AI matching. This page records the comparison as it was made in step B.
+
 The current engine was **not changed**. Its pure filter `app/services/matching_service.hard_filter_reason` can be
 called without a database, so every case below was run through both: the old filter with the app's own `MATCH_*`
 config (15-minute window, 10-minute detour, 25 km/h fallback speed), and `app/ai/constraints.check_all` with the

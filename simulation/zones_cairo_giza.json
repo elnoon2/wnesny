@@ -1,0 +1,370 @@
+{
+  "description": "Public pickup and drop-off points in Cairo and Giza for the synthetic Wnesny dataset and the zone graph. Coordinates come from OpenStreetMap (Nominatim); data (c) OpenStreetMap contributors, ODbL. A zone's centre is the mean of its points.",
+  "zones": [
+    {
+      "slug": "downtown",
+      "name_en": "Downtown Cairo",
+      "name_ar": "وسط البلد",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Tahrir Square",
+          "lat": 30.04439,
+          "lng": 31.23575,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Tahrir Square, Cairo",
+            "osm_label": "El Tahrir Square, Qasr Al Doubara, Bab al Luq, Cairo, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Ramses Station",
+          "lat": 30.06185,
+          "lng": 31.24602,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Ramses Railway Station, Cairo",
+            "osm_label": "Shuhada, Al Laymon Bridge, El Fagala, Al-Azbakeya, Cairo, 11523, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "zamalek",
+      "name_en": "Zamalek",
+      "name_ar": "الزمالك",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Cairo Opera House",
+          "lat": 30.04258,
+          "lng": 31.22407,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Cairo Opera House",
+            "osm_label": "Cairo Opera House, Al Tahrir Street, Gezira, Cairo, 11111, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "dokki",
+      "name_en": "Dokki",
+      "name_ar": "الدقي",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Dokki Square",
+          "lat": 30.03823,
+          "lng": 31.21136,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Dokki Square",
+            "osm_label": "Dokki Square, Dokki, Giza, Aj Jiza, 12611, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "mohandessin",
+      "name_en": "Mohandessin",
+      "name_ar": "المهندسين",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Mostafa Mahmoud Square",
+          "lat": 30.05326,
+          "lng": 31.20186,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Mostafa Mahmoud Square",
+            "osm_label": "Mostafa Mahmoud Square, El Mohandesin, Giza, Aj Jiza, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "giza_square",
+      "name_en": "Giza and Cairo University",
+      "name_ar": "الجيزة",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Cairo University",
+          "lat": 30.02681,
+          "lng": 31.20592,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Cairo University, Giza",
+            "osm_label": "Cairo University, Morsi Alley, Abou Katadah and Nofal, Been Al-Sarayat, Giza, Aj Jiza, 12984, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "haram",
+      "name_en": "Haram",
+      "name_ar": "الهرم",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Great Pyramid of Giza",
+          "lat": 29.97916,
+          "lng": 31.13421,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Great Pyramid of Giza",
+            "osm_label": "Great Pyramid of Giza, Abou Al Houl Al Syahi Street, Nazlet al Batran, Giza, Aj Jiza, 12125, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Grand Egyptian Museum",
+          "lat": 29.99458,
+          "lng": 31.11907,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Grand Egyptian Museum",
+            "osm_label": "Grand Egyptian Museum, Cairo, Alexandria Desert Road, Kafrat Nassar, Aj Jiza, 12556, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "maadi",
+      "name_en": "Maadi",
+      "name_ar": "المعادي",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Maadi Metro Station",
+          "lat": 29.97018,
+          "lng": 31.25056,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Maadi metro station",
+            "osm_label": "Hadayek El-Maadi Metro Station building, Al Ashraf Street, Maadi al Khahiri, Cairo, 11716, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Maadi Grand Mall",
+          "lat": 29.96557,
+          "lng": 31.27012,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Maadi Grand Mall",
+            "osm_label": "Maadi Grand Mall, Street 257, El Faroukiya, Cairo, 11431, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "nasr_city",
+      "name_en": "Nasr City",
+      "name_ar": "مدينة نصر",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "City Stars",
+          "lat": 30.07327,
+          "lng": 31.34587,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "City Stars Mall, Nasr City",
+            "osm_label": "City Stars Mall, Al Arif Abd Al Monem Street, Masaken Al Mohandeseen, Nasr City, Cairo, 10506, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Al-Azhar University (Nasr City)",
+          "lat": 30.05375,
+          "lng": 31.32475,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Al-Azhar University, Nasr City",
+            "osm_label": "Al-Azhar University, Youssef Abbas Street, Cinema Area, Nasr City, Cairo, 11717, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "heliopolis",
+      "name_en": "Heliopolis",
+      "name_ar": "مصر الجديدة",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Baron Empain Palace",
+          "lat": 30.08665,
+          "lng": 31.33024,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Baron Empain Palace",
+            "osm_label": "Baron Empain Palace, Ibn Gabir Street, Heliopolis, Cairo, 11737, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Korba",
+          "lat": 30.09079,
+          "lng": 31.32405,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Korba Heliopolis",
+            "osm_label": "Korba, Abou Al Houl Street, Heliopolis, Cairo, 11737, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "abbassia",
+      "name_en": "Abbassia",
+      "name_ar": "العباسية",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Ain Shams University",
+          "lat": 30.07547,
+          "lng": 31.29041,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Ain Shams University",
+            "osm_label": "Ain Shams University, Ibn Al Hakm Street, Hadaiq el Qubbah, El Dimirdash, Cairo, 11766, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "mokattam",
+      "name_en": "Mokattam",
+      "name_ar": "المقطم",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "Middle Plateau",
+          "lat": 29.99967,
+          "lng": 31.29245,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Hadaba El Wosta",
+            "osm_label": "Al Hadaba Al Wosta El Mukkatam, Cairo, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "new_cairo",
+      "name_en": "New Cairo",
+      "name_ar": "القاهرة الجديدة",
+      "governorate": "Cairo",
+      "points": [
+        {
+          "name": "American University in Cairo (New Cairo)",
+          "lat": 30.01917,
+          "lng": 31.50374,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "American University in Cairo New Cairo",
+            "osm_label": "The American University in Cairo (AUC) - New Cairo, Zizinia Street, Tiba Village, New Cairo City, Cairo, 11853, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Point 90 Mall",
+          "lat": 30.02026,
+          "lng": 31.49472,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Point 90 Mall",
+            "osm_label": "Point 90 Mall, American University Axis, New Cairo City, Cairo, 11853, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sixth_october",
+      "name_en": "6th of October",
+      "name_ar": "السادس من أكتوبر",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Mall of Arabia",
+          "lat": 29.99728,
+          "lng": 30.96498,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Mall of Arabia, 6th of October",
+            "osm_label": "Mall of Arabia, 26th of July Axis, 7th District, 6th of October, Aj Jiza, 12568, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "El Hosary Square",
+          "lat": 29.97245,
+          "lng": 30.94481,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "El Hosary Square",
+            "osm_label": "Al Hosary Square, District 1, 2nd District, 6th of October, Aj Jiza, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Mall of Egypt",
+          "lat": 29.97213,
+          "lng": 31.01706,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Mall of Egypt",
+            "osm_label": "Mall of Egypt, Educational City Road, Rayhana Compound, 6th of October, Aj Jiza, 12573, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sheikh_zayed",
+      "name_en": "Sheikh Zayed",
+      "name_ar": "الشيخ زايد",
+      "governorate": "Giza",
+      "points": [
+        {
+          "name": "Arkan Plaza",
+          "lat": 30.02022,
+          "lng": 31.0033,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Arkan Plaza, Sheikh Zayed",
+            "osm_label": "Arkan Plaza Mall, 31, Al Bostan Street, Ash Sheikh Zayed, Aj Jiza, 12588, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        },
+        {
+          "name": "Zayed Mall area",
+          "lat": 30.03088,
+          "lng": 30.99735,
+          "source": {
+            "provider": "OpenStreetMap Nominatim",
+            "query": "Zayed Mall Sheikh Zayed",
+            "osm_label": "Centro Zayed Mall, Al Shabab Street, Garden Housing, Ash Sheikh Zayed, Aj Jiza, 12588, Egypt",
+            "retrieved": "2026-11-23"
+          }
+        }
+      ]
+    }
+  ]
+}

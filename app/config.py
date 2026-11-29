@@ -18,14 +18,13 @@ class BaseConfig:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # Failed-login limit per client IP and per email (in-memory, per process: see CLAUDE.md).
+    # Failed-login limit per client IP and per email (in-memory, per process: see docs/development-guide.md).
     LOGIN_RATE_LIMIT_ENABLED = True
     LOGIN_MAX_FAILURES = 5
     LOGIN_WINDOW_SECONDS = 15 * 60
-    # "Ride now" instant mode (see CLAUDE.md, "Instant mode").
+    # "Ride now" instant mode (see docs/development-guide.md, "Instant mode").
     INSTANT_OFFER_TTL_S = int(os.environ.get("INSTANT_OFFER_TTL_S", "30"))          # a driver has this long to answer
     INSTANT_LOCATION_FRESH_S = int(os.environ.get("INSTANT_LOCATION_FRESH_S", "60"))  # older positions = offline
-    INSTANT_SEARCH_RADIUS_M = int(os.environ.get("INSTANT_SEARCH_RADIUS_M", "5000"))  # driver to pickup, straight line
     INSTANT_MAX_ATTEMPTS = int(os.environ.get("INSTANT_MAX_ATTEMPTS", "5"))           # drivers tried per search
     INSTANT_SEARCH_WINDOW_MIN = int(os.environ.get("INSTANT_SEARCH_WINDOW_MIN", "10"))
     INSTANT_STATE_KEEP_MIN = int(os.environ.get("INSTANT_STATE_KEEP_MIN", "180"))  # reload shows a finished ride this long
@@ -33,31 +32,77 @@ class BaseConfig:
     INSTANT_LOCATION_LIMIT = (1, 3)        # location updates: 1 per 3 seconds per user
     INSTANT_REQUEST_LIMIT = (6, 3600)      # "Ride now" requests: 6 per hour per user
 
+    # Simulated payments (a course project: no real money). The suggested contribution is
+    # distance_km * FARE_COST_PER_KM_EGP / FARE_SHARE_COUNT, rounded to FARE_ROUND_TO_EGP, never below FARE_MIN_EGP.
+    # FARE_COST_PER_KM_EGP is a rough running cost (fuel plus wear) and MUST be adjusted to current fuel prices.
+    FARE_COST_PER_KM_EGP = float(os.environ.get("FARE_COST_PER_KM_EGP", "3.0"))
+    FARE_SHARE_COUNT = int(os.environ.get("FARE_SHARE_COUNT", "2"))       # driver and one passenger share the cost
+    FARE_ROUND_TO_EGP = int(os.environ.get("FARE_ROUND_TO_EGP", "5"))
+    FARE_MIN_EGP = int(os.environ.get("FARE_MIN_EGP", "10"))
+    FARE_DETOUR_FACTOR = float(os.environ.get("FARE_DETOUR_FACTOR", "1.3"))  # only for straight-line distances
+    # Egyptian pricing (pre-booking quotes and the synthetic dataset; see app/services/pricing.py and
+    # simulation/README.md). ALL money values are LOCAL ASSUMPTIONS in EGP, not verified market prices.
+    # Only the RELATIVE shape comes from the Boston profile (shared vs standard ratios, surge size), never a USD
+    # conversion. Calibrate with real Egyptian reference quotes before any real use.
+    PRICING = {
+        "version": "eg-synthetic-2026.11",
+        "currency": "EGP",
+        "round_to_piasters": 50,                      # totals are rounded to 0.50 EGP, halves up
+        "modes": {
+            # A driver going your way anyway: the passenger's share of the trip cost (the Wnesny "contribution").
+            # Base, per km and minimum are the instant values times the Boston shared/standard ratios
+            # (intercept 0.814, per km 0.775, price at 3 km 0.802; data/cleaned/boston_profile.json).
+            "shared": {"label": "Shared ride contribution", "base_egp": 10.0, "per_km_egp": 3.10,
+                       "per_min_egp": 0.60, "minimum_egp": 24.0, "peak_applies": False},
+            # A driver who comes to you now: an instant-ride fare. Local assumption (base, per km, per min, minimum).
+            "instant": {"label": "Instant ride fare", "base_egp": 12.0, "per_km_egp": 4.00,
+                        "per_min_egp": 0.75, "minimum_egp": 30.0, "peak_applies": True},
+        },
+        # Peak hours on Egyptian working days (Sunday to Thursday). Boston shows no hour pattern in surge, so the
+        # hours are a local assumption; the size is bounded by Boston's median surge multiplier (1.25).
+        "peak": {"multiplier": 1.20, "max_multiplier": 1.25, "workdays_python": [6, 0, 1, 2, 3],
+                 "hours": [[7, 10], [16, 20]]},
+        # OSRM durations are free-flow. Expected in-traffic minutes = OSRM minutes x this factor (local assumption).
+        "traffic_factor": {"off_peak": 1.5, "peak": 2.0},
+    }
+    QUOTE_TTL_MIN = int(os.environ.get("QUOTE_TTL_MIN", "10"))    # a pre-booking quote is valid this long
+    # Live driver tracking for the accepted passenger (tracking_service). The pickup ETA (driver -> pickup, OSRM) is
+    # refreshed at most every MIN_INTERVAL s and only after MIN_MOVE m of movement, at least every MAX_AGE s, and a
+    # failed route is retried after RETRY s. A GPS heading counts only above HEADING_MIN_SPEED m/s; otherwise the
+    # bearing of a movement of at least HEADING_MIN_MOVE m; otherwise the previous direction is kept.
+    TRACKING_ROUTE_ETA = True             # off in Testing; the tracking tests switch it on and mock the route
+    TRACKING_ETA_MIN_INTERVAL_S = int(os.environ.get("TRACKING_ETA_MIN_INTERVAL_S", "10"))
+    TRACKING_ETA_MAX_AGE_S = int(os.environ.get("TRACKING_ETA_MAX_AGE_S", "60"))
+    TRACKING_ETA_MIN_MOVE_M = int(os.environ.get("TRACKING_ETA_MIN_MOVE_M", "75"))
+    TRACKING_ETA_RETRY_S = int(os.environ.get("TRACKING_ETA_RETRY_S", "20"))
+    TRACKING_HEADING_MIN_SPEED_MS = float(os.environ.get("TRACKING_HEADING_MIN_SPEED_MS", "1.5"))
+    TRACKING_HEADING_MIN_MOVE_M = float(os.environ.get("TRACKING_HEADING_MIN_MOVE_M", "8"))
+    TRIP_PIN_MAX_ATTEMPTS =int(os.environ.get("TRIP_PIN_MAX_ATTEMPTS", "5"))
+    # Interest suggestions from the questionnaire (interest_ai). "local" = keyword + character n-gram model in the app
+    # (no extra library). "embedding" uses an optional multilingual sentence-embedding model when it is installed,
+    # and falls back to "local" when it is not. The threshold was tuned on the validation split (evaluation/interests).
+    INTEREST_MODEL = os.environ.get("INTEREST_MODEL", "local")
+    INTEREST_EMBEDDING_MODEL_NAME = os.environ.get(
+        "INTEREST_EMBEDDING_MODEL_NAME", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+    INTEREST_SUGGEST_THRESHOLD = float(os.environ.get("INTEREST_SUGGEST_THRESHOLD", "0.70"))  # tuned on validation (F0.5)
+    PAYMENT_RATE_LIMIT_ENABLED = True
+    PAYMENT_LIMIT = (10, 3600)             # pay attempts: 10 per hour per user
+    # Each quote calls the routing service (one shared call per second) and stores a row, so it is limited per user.
+    QUOTE_RATE_LIMIT_ENABLED = True
+    QUOTE_LIMIT = (30, 600)                # price quotes: 30 per 10 minutes per user
+
     # Shown on the privacy page. Replace with a real address before real use.
     CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "privacy@wnesny.example")
 
-    # Matching weights. They must sum to 1.0. When a factor is missing or
-    # private it is dropped and the remaining weights are renormalised.
-    MATCH_WEIGHTS = {
-        "interests": 0.45,
-        "route": 0.25,
-        "education": 0.20,
-        "conversation": 0.10,
-    }
-    # Route factor R = split * spatial + (1 - split) * time when both parts exist (design assumption, to be evaluated).
-    MATCH_ROUTE_TIME_SPLIT = float(os.environ.get("MATCH_ROUTE_TIME_SPLIT", "0.75"))
-    MATCH_MAX_DETOUR_M = int(os.environ.get("MATCH_MAX_DETOUR_M", "3000"))  # spatial score reaches 0 here
-    MATCH_TIME_WINDOW_MIN = int(os.environ.get("MATCH_TIME_WINDOW_MIN", "120"))  # hard filter when a time is given
-    MATCH_MAX_REASONS = int(os.environ.get("MATCH_MAX_REASONS", "3"))
+    # Matching is the Naive Bayes model + hard constraints in app/ai (app/services/ai_matching.py); its limits
+    # (10 min detour, +-15 min pickup time, 1.5 km to a supported point) are part of the frozen protocol, not settings.
+    # Below this match percentage the card shows a neutral hint instead of reasons.
     MATCH_LOW_SCORE = int(os.environ.get("MATCH_LOW_SCORE", "35"))
-    MATCH_CHAT_MATRIX = {
-        "same": 1.0,               # talkative+talkative, quiet+quiet, depends+depends
-        "talkative_quiet": 0.2,
-        "depends": 0.7,            # "depends" with talkative or quiet
-    }
+    # Shown on the search page: the pickup-time window of the arrival_time_ok constraint (display only).
+    MATCH_TIME_WINDOW_MIN = 15
 
     # Maps (Leaflet + OpenStreetMap, no API keys). The public servers below are for development and light use
-    # only (see CLAUDE.md, "Maps"); point these URLs at another provider or a self-hosted server without code changes.
+    # only (see docs/development-guide.md, "Maps"); point these URLs at another provider or a self-hosted server without code changes.
     GEOCODER_URL = os.environ.get("GEOCODER_URL", "https://nominatim.openstreetmap.org")
     GEOCODER_COUNTRY_CODES = os.environ.get("GEOCODER_COUNTRY_CODES", "eg")  # bias results to Egypt; "" = worldwide
     ROUTING_URL = os.environ.get("ROUTING_URL", "https://router.project-osrm.org")
@@ -86,6 +131,9 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     LOGIN_RATE_LIMIT_ENABLED = False  # the rate-limit tests switch it on
     INSTANT_RATE_LIMIT_ENABLED = False
+    PAYMENT_RATE_LIMIT_ENABLED = False  # the payment rate-limit test switches it on
+    QUOTE_RATE_LIMIT_ENABLED = False    # the quote rate-limit test switches it on
+    TRACKING_ROUTE_ETA = False          # tests that check the pickup ETA switch it on and mock the routing call
 
 
 class ProductionConfig(BaseConfig):

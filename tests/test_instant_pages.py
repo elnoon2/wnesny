@@ -35,16 +35,16 @@ def instant_ride(driver, fresh=True, **overrides):
     return make_ride(driver, mode="instant", departure_time=local_now(),
                      origin=overrides.pop("origin", "Current location"),
                      destination=overrides.pop("destination", "Smart Village"),
-                     origin_lat=30.0, origin_lng=31.0, destination_lat=30.07, destination_lng=31.02,
-                     current_lat=30.0, current_lng=31.0, location_updated_at=seen, **overrides)
+                     origin_lat=30.04439, origin_lng=31.23575, destination_lat=30.07327, destination_lng=31.34587,
+                     current_lat=30.04439, current_lng=31.23575, location_updated_at=seen, **overrides)
 
 
 def instant_request(ride, passenger, status="pending", seconds=30, **overrides):
     req = RideRequest(ride=ride, passenger=passenger, status=status, is_instant=True,
                       offer_expires_at=local_now() + timedelta(seconds=seconds),
-                      pickup_text=overrides.get("pickup_text", "Arkan Plaza gate"), pickup_lat=30.01, pickup_lng=31.0,
-                      dropoff_text=overrides.get("dropoff_text", "Smart Village gate 2"), dropoff_lat=30.06,
-                      dropoff_lng=31.02)
+                      pickup_text=overrides.get("pickup_text", "Arkan Plaza gate"), pickup_lat=30.05314, pickup_lng=31.2544,
+                      dropoff_text=overrides.get("dropoff_text", "Smart Village gate 2"), dropoff_lat=30.06355,
+                      dropoff_lng=31.3219)
     db.session.add(req)
     db.session.flush()
     return req
@@ -125,7 +125,7 @@ def test_driver_state_returns_the_online_ride(app, client_for):
     state = client_for(driver).get("/api/instant/driver/state").get_json()
     assert state["accepted"] is None
     assert state["ride"]["id"] == ride.id and state["ride"]["destination"] == "Smart Village"
-    assert state["ride"]["position"] == {"lat": 30.0, "lng": 31.0}
+    assert state["ride"]["position"] == {"lat": 30.04439, "lng": 31.23575}
     assert state["ride"]["fresh"] is True and state["ride"]["updated_at"]
 
 
@@ -182,7 +182,7 @@ def test_passenger_state_returns_accepted_with_live_driver_position(app, client_
     db.session.commit()
     status = client_for(passenger).get("/api/instant/passenger/state").get_json()["request"]["status"]
     assert status["state"] == "accepted" and status["request_id"] == req.id
-    assert status["driver_location"]["lat"] == 30.0 and status["location_age_s"] is not None
+    assert status["driver_location"]["lat"] == 30.04439 and status["location_age_s"] is not None
 
 
 def test_passenger_state_is_null_after_the_passenger_withdrew(app, client_for):
@@ -229,8 +229,8 @@ def test_instant_request_notification_links_to_the_drive_page(app):
     driver, passenger = make_user(), make_user()
     ride = instant_ride(driver)
     db.session.commit()
-    request_service.create_request(ride.id, passenger, pickup_text="Gate", pickup_lat=30.01, pickup_lng=31.0,
-                                   dropoff_text="Mall", dropoff_lat=30.05, dropoff_lng=31.01,
+    request_service.create_request(ride.id, passenger, pickup_text="Gate", pickup_lat=30.05314, pickup_lng=31.2544,
+                                   dropoff_text="Mall", dropoff_lat=30.06355, dropoff_lng=31.3219,
                                    offer_expires_at=local_now() + timedelta(seconds=30))
     note = db.session.query(Notification).filter_by(type="instant_request").one()
     assert note.link == "/instant/drive"

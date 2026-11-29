@@ -37,6 +37,7 @@
   let ride = null, accepted = null;
   const offers = new Map();       // request_id -> {el, countdown, layers}
   let acceptedLayers = [];
+  let paySignature = null;        // simulated payments: re-render the section only when its state changes
 
   // ---- small UI helpers ---------------------------------------------------------------------------
 
@@ -89,9 +90,13 @@
 
   function round5(x) { return Math.round(x * 1e5) / 1e5; }
 
-  function setPosition(lat, lng, source, recenter) {
+  // heading/speed come from the browser's GPS only; the server decides whether they are reliable
+  // (tracking_service.next_heading) and otherwise uses the movement between positions.
+  function setPosition(lat, lng, source, recenter, heading, speed) {
     placeholder = false;
-    position = { lat: round5(lat), lng: round5(lng) };
+    position = { lat: round5(lat), lng: round5(lng),
+                 heading: typeof heading === "number" && isFinite(heading) ? heading : null,
+                 speed: typeof speed === "number" && isFinite(speed) ? speed : null };
     placeMe(position.lat, position.lng, recenter);
     els.posStatus.textContent = source === "gps"
       ? "Using your browser's location."
@@ -121,7 +126,8 @@
     let first = true;
     watchId = navigator.geolocation.watchPosition(function (pos) {
       mode = "gps";
-      setPosition(pos.coords.latitude, pos.coords.longitude, "gps", recenter && first);
+      setPosition(pos.coords.latitude, pos.coords.longitude, "gps", recenter && first, pos.coords.heading,
+                  pos.coords.speed);
       first = false;
     }, function (err) {
       stopWatch();
@@ -147,7 +153,7 @@
       if (!pendingSend) pendingSend = window.setTimeout(function () { pendingSend = null; sendLocation(true); }, wait);
       return;
     }
-    const sent = { lat: position.lat, lng: position.lng };
+    const sent = { lat: position.lat, lng: position.lng, heading: position.heading, speed: position.speed };
     lastSent.at = now;                      // also counts on failure, so a 429 slows us down quietly
     try {
       await api(cfg.locationUrl, { method: "POST", body: sent });
@@ -207,6 +213,8 @@
       el.querySelector("[data-person]").appendChild(W.personSummary(data.passenger, data.match));
       el.querySelector("[data-person-wrap]").hidden = false;
     }
+    // The amount the passenger saw before asking: shown BEFORE Accept, and it never changes after.
+    el.querySelector("[data-price]").textContent = W.priceText(data.price, true);
     const pts = data.points || {};
     el.querySelector("[data-route]").append(
       W.routeStrip(pts.pickup && pts.pickup.label, pts.dropoff && pts.dropoff.label));
@@ -275,6 +283,18 @@
     }
   }
 
+  // Simulated payments for the accepted passenger: the amount, the status and, for cash, "Confirm cash received".
+  function renderPayment(payment) {
+    const signature = W.paymentSignature(payment);
+    if (signature === paySignature) return;
+    paySignature = signature;
+    $("acc-pay").replaceChildren(...(payment ? [W.paymentBox(payment, {
+      role: "driver", api: api,
+      onChange: function (next) { paySignature = null; renderPayment(next); },
+      onError: function (err) { return handleError(err); },
+    })] : []));
+  }
+
   function renderAccepted(a) {
     acceptedLayers.forEach(function (l) { if (map) map.removeLayer(l); });
     acceptedLayers = [];
@@ -285,10 +305,14 @@
     const badge = W.matchBadge(a.match, cfg.matchLowScore);
     $("acc-badge").replaceChildren(...(badge ? [badge] : []));
     $("acc-person").replaceChildren(...(a.passenger || a.match ? [W.personSummary(a.passenger, a.match)] : []));
+    renderPayment(a.payment || null);
+    $("acc-price").textContent = W.priceText(a.price, true);
     const pts = a.points || {};
     $("acc-route").replaceChildren(W.routeStrip(pts.pickup && pts.pickup.label, pts.dropoff && pts.dropoff.label));
     $("acc-chat").href = a.chat_url;
-    $("online-hint").textContent = "Pick up your passenger, then complete the ride when you arrive.";
+    if (ride) $("acc-trip").href = W.urlFor(cfg.rideUrl, ride.id);
+    $("online-hint").textContent = "On the ride page: mark that you are on the way and have arrived, start the ride " +
+      "with the passenger's PIN, then complete it at the drop-off.";
     acceptedLayers = pointLayers(pts, null);
     fitTo(acceptedLayers);
   }
@@ -311,6 +335,8 @@
     }
     renderAccepted(accepted);
     if (!ride.fresh && !locationLoop.active) {      // stale position: ask before resuming
+      // Riders cannot be matched with a stale position, so do not claim "Online" until the driver resumes.
+      W.setBadge(els.badge, "offline");
       W.show(els.stale, true);
       return;
     }
@@ -370,7 +396,12 @@
     const lat = $("dest_lat").value, lng = $("dest_lng").value;
     if (!destText) { setNotice(els.onlineError, "Type your destination, then choose it on the map."); return; }
     if (!lat || !lng) { setNotice(els.onlineError, "Choose your destination on the map: search for it or click the map."); return; }
-    if (!position) { setNotice(els.onlineError, "Set your position first: use your location or click the map."); return; }
+    // The starting marker sits at the map centre (Cairo by default) only as a placeholder. Going online there would
+    // put the driver somewhere they are not, and nearby riders would get "No drivers": ask for a real position.
+    if (!position || placeholder) {
+      setNotice(els.onlineError, "Set where you are first: use your location, or drag the amber marker (or click the map) to your position.");
+      return;
+    }
     els.onlineBtn.disabled = true;
     try {
       await api(cfg.onlineUrl, { method: "POST", body: {
@@ -406,6 +437,7 @@
 
   $("resume-btn").addEventListener("click", function () {
     W.show(els.stale, false);
+    W.setBadge(els.badge, "online");
     startLoops();
     sendLocation(true);
   });

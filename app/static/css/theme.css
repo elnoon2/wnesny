@@ -2,7 +2,7 @@
    Bootstrap 5 stays (grid, utilities, JS); its look is overridden here through its CSS variables.
    Contrast (WCAG, measured): Ink on Paper 13.6, Muted on Paper 6.1, Teal on Paper 5.65, white on Teal 6.1,
    Ink on Amber 7.3, Error on Paper 6.1, white on Error 6.5. Amber is never text on Paper (1.86).
-   See CLAUDE.md "Design system" and .claude/skills/wnesny-design. */
+   See docs/development-guide.md "Design system" and docs/design-system.md. */
 
 /* ---- Fonts (self-hosted, latin subset, only the weights used) -------------------------------- */
 @font-face {
@@ -264,10 +264,11 @@ a { text-underline-offset: 0.15em; }
 .wn-status { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.55rem 0.15rem 0.4rem;
              border: 1px solid currentColor; border-radius: var(--wn-radius-control); font-size: var(--wn-fs-small);
              font-weight: 700; line-height: 1.4; white-space: nowrap; background: var(--wn-surface); }
-.wn-status--open, .wn-status--accepted, .wn-status--active { color: var(--wn-teal); background: var(--wn-teal-tint); }
+.wn-status--open, .wn-status--accepted, .wn-status--active, .wn-status--pay_paid { color: var(--wn-teal); background: var(--wn-teal-tint); }
 .wn-status--pending { color: var(--wn-ink); background: var(--wn-amber-tint); border-color: var(--wn-amber); }
-.wn-status--cancelled { color: var(--wn-error); background: var(--wn-error-tint); }
-.wn-status--full, .wn-status--completed, .wn-status--rejected, .wn-status--closed { color: var(--wn-muted); background: var(--wn-rule-tint); }
+.wn-status--cancelled, .wn-status--pay_failed { color: var(--wn-error); background: var(--wn-error-tint); }
+.wn-status--pay_pending { color: var(--wn-ink); background: var(--wn-rule-tint); border-color: var(--wn-muted); }
+.wn-status--full, .wn-status--completed, .wn-status--rejected, .wn-status--closed, .wn-status--pay_refunded { color: var(--wn-muted); background: var(--wn-rule-tint); }
 /* Instant mode: amber = live (online driver, an offer waiting for an answer). */
 .wn-status--online, .wn-status--waiting { color: var(--wn-ink); background: var(--wn-amber-tint); border-color: var(--wn-amber); }
 .wn-status--offline, .wn-status--no_driver { color: var(--wn-muted); background: var(--wn-rule-tint); }
@@ -333,6 +334,11 @@ a { text-underline-offset: 0.15em; }
 
 /* Home */
 .wn-hero h1 { max-width: 18ch; }
+.wn-hero__kicker { color: var(--wn-teal); font-family: var(--wn-font-display); font-weight: 700;
+                   font-size: var(--wn-fs-small); letter-spacing: 0.06em; text-transform: uppercase; }
+.wn-hero__points { display: flex; flex-wrap: wrap; gap: var(--wn-space-2) var(--wn-space-5); }
+.wn-hero__points li { display: flex; align-items: center; gap: var(--wn-space-2); font-weight: 700; }
+.wn-hero__points .wn-icon { color: var(--wn-teal); flex: none; }
 .wn-search { display: grid; gap: var(--wn-space-3); }
 @media (min-width: 768px) { .wn-search { grid-template-columns: 1fr 1fr; } .wn-search__wide { grid-column: 1 / -1; } }
 
@@ -643,7 +649,60 @@ a { text-underline-offset: 0.15em; }
 .wn-try__more > summary { font-weight: 700; cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
 .wn-try__result { margin-top: var(--wn-space-5); padding-top: var(--wn-space-4); border-top: 2px solid var(--wn-ink); }
 
+/* ---- Simulated payments ------------------------------------------------------------------------- */
+.wn-contribution__amount { font-family: var(--wn-font-display); font-weight: 800; font-size: var(--wn-fs-h3); line-height: 1.2; }
+.wn-contribution__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wn-space-2) var(--wn-space-3); }
+.wn-contribution .alert { margin: var(--wn-space-3) 0; }
+.wn-pay { margin-top: var(--wn-space-3); }
+.wn-pay .wn-segments__list { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .wn-pay .wn-segments__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.wn-pay__card { margin: var(--wn-space-3) 0; }
+.wn-pay__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--wn-space-3); }
+.wn-pay__row .wn-field + .wn-field { margin-top: 0; }
+.wn-pay .btn[data-pay-button] { min-height: 2.75rem; margin-top: var(--wn-space-2); }
+.wn-receipt__amount { font-family: var(--wn-font-display); font-weight: 800; font-size: var(--wn-fs-h2); line-height: 1.1; }
+.wn-receipt__facts { margin-top: var(--wn-space-4); }
+.wn-receipt__ref { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; font-weight: 700; }
+.wn-payrow { position: relative; grid-template-columns: minmax(0, 1fr) auto; }
+.wn-payrow p { margin: 0; }
+.wn-payrow__title a { color: var(--wn-ink); font-weight: 700; text-decoration: none; }
+.wn-payrow__title a:focus-visible { outline: none; }
+.wn-payrow:focus-within { outline: 3px solid var(--wn-teal); outline-offset: 2px; }
+.wn-demo-note { margin: var(--wn-space-2) 0 var(--wn-space-3); font-size: var(--wn-fs-small); color: var(--wn-ink); max-width: 60ch; }
+.wn-sheet .wn-pay .wn-segments__list, .wn-drive .wn-pay .wn-segments__list { grid-template-columns: 1fr; }
+.wn-sheet .wn-contribution { margin-top: var(--wn-space-3); padding-top: var(--wn-space-3); border-top: 1px solid var(--wn-rule); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
                            transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* ---- Trip stages, quotes and Best Value (uses the tokens above) ---- */
+.wn-question { border: 0; padding: 0; }
+.wn-snippet { color: var(--wn-muted); font-size: var(--wn-fs-small); }
+.wn-steps { display: flex; flex-wrap: wrap; gap: var(--wn-space-2); list-style: none; padding: 0; margin: 0 0 var(--wn-space-3); }
+.wn-step { border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-control); padding: 0.25rem 0.5rem;
+  font-size: var(--wn-fs-small); color: var(--wn-muted); display: inline-flex; gap: 0.25rem; align-items: center; }
+.wn-step--done { border-color: var(--wn-teal); color: var(--wn-ink); font-weight: 700; background: var(--wn-teal-tint); }
+.wn-pin { display: flex; flex-direction: column; gap: var(--wn-space-1); border: 1px solid var(--wn-teal);
+  border-radius: var(--wn-radius-panel); padding: var(--wn-space-3); max-width: 22rem; }
+.wn-pin__code { font-family: var(--wn-font-display); font-weight: 800; font-size: 2.4rem; letter-spacing: 0.4em; color: var(--wn-ink); }
+.wn-quote__total { font-size: var(--wn-fs-lead); }
+.wn-ride-card__offer { font-size: var(--wn-fs-small); margin: var(--wn-space-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--wn-space-2); align-items: center; }
+.wn-best-badge { display: inline-flex; gap: 0.25rem; align-items: center; border: 2px solid var(--wn-teal);
+  border-radius: var(--wn-radius-control); padding: 0 0.4rem; font-weight: 700; color: var(--wn-teal); }
+.wn-best > .wn-ride-card { border-color: var(--wn-teal); border-width: 2px; }
+.wn-best-note { font-size: var(--wn-fs-small); }
+.wn-path { padding-inline-start: 1.25rem; }
+.wn-path li { margin-bottom: 0.25rem; }
+
+/* ---- Price before booking and live pickup tracking ---- */
+.wn-fare { border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-panel); padding: var(--wn-space-3); background: var(--wn-surface); }
+.wn-fare__total strong { font-family: var(--wn-font-display); font-size: var(--wn-fs-lead); color: var(--wn-ink); }
+.wn-price-line { font-size: var(--wn-fs-small); }
+.wn-price-line strong { font-weight: 700; }
+.wn-eta { border-left: 4px solid var(--wn-teal); padding: var(--wn-space-2) var(--wn-space-3); background: var(--wn-teal-tint);
+  border-radius: var(--wn-radius-control); }
+.wn-eta[data-state="stale"], .wn-eta[data-state="none"] { border-left-color: var(--wn-muted); background: var(--wn-rule-tint); }
+.wn-eta__headline { font-weight: 700; color: var(--wn-ink); }

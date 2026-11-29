@@ -14,7 +14,8 @@ from app.exceptions import BusinessRuleError
 from app.extensions import db
 from app.models import Ride, RideRequest, User
 from app.models.base import local_now
-from app.services import links, notification_service, ride_service, safety_service, validation
+from app.services import (ai_matching, fare_service, gender_service, links, notification_service, payment_service,
+                          ride_service, safety_service, trip_service, validation)
 
 ALREADY_FULL_MESSAGE = "This ride is already full."
 ALREADY_ACCEPTED_MESSAGE = "This ride already has an accepted passenger."
@@ -44,6 +45,7 @@ def _check_can_request(ride: Ride, passenger: User) -> None:
         raise BusinessRuleError("You cannot request your own ride.")
     if safety_service.is_blocked_between(ride.driver_id, passenger.id):
         raise BusinessRuleError(safety_service.GENERIC_REQUEST_MESSAGE)  # silent: never mention the block
+    gender_service.check_pair(ride.driver, passenger)
     if ride.status != "open":
         raise BusinessRuleError(f"This ride is {ride.status} and no longer accepts requests.")
     if ride.mode == "instant":
@@ -57,14 +59,40 @@ def _check_can_request(ride: Ride, passenger: User) -> None:
         raise BusinessRuleError(DUPLICATE_MESSAGE)
 
 
+def measure_detour(ride: Ride, passenger: User, pickup: tuple | None, dropoff: tuple | None) -> tuple[int | None, str | None]:
+    """Check a request with map points against every AI constraint (app/services/ai_matching.check_pair) and return
+    the driver's detour in seconds with status "ok".
+
+    The detour is T(A,B) + T(B,C) + T(C,D) - T(A,D) from the stored travel-time matrix: offline and deterministic,
+    so it is never "unverified". A broken rule (detour over 10 model minutes, wrong direction, unsupported place,
+    overlapping trip, ...) refuses the request with that rule's plain reason. (None, None) without points.
+    """
+    if pickup is None or dropoff is None:
+        return None, None
+    report, plan, failed = ai_matching.check_pair(ride, passenger, pickup, dropoff, None, local_now())
+    if failed is not None:
+        raise BusinessRuleError(failed.reason)
+    return round(report.detour_min * 60), "ok"
+
+
 def create_request(ride_id: int, passenger: User,
                    pickup_text=None, pickup_lat=None, pickup_lng=None,
                    dropoff_text=None, dropoff_lat=None, dropoff_lng=None,
-                   offer_expires_at=None, cancel_previous: RideRequest | None = None) -> RideRequest:
+                   offer_expires_at=None, cancel_previous: RideRequest | None = None,
+                   quote_id=None, unpriced: bool = False, claimed_quote=None,
+                   inherit_price_from: RideRequest | None = None) -> RideRequest:
     """Pickup and drop-off are optional and private (only the driver and this passenger may see them).
 
     "Ride now" (instant_service) passes offer_expires_at to make it an instant offer, and cancel_previous to
     retire an expired offer in the same transaction. Every other rule is the same for both kinds of request.
+
+    quote_id (optional) confirms a pre-booking quote: fare_service.claim_quote checks ownership, expiry, single use,
+    the ride and the points, and the quote's amount becomes the request's confirmed amount (integer piasters).
+    The price is agreed BEFORE anyone commits, and price_status records how:
+    - "quoted": the passenger saw the amount (quote_id, or a "Ride now" quote already claimed by instant_service, or
+      the price of the previous offer in the same "Ride now" search via inherit_price_from);
+    - "unpriced" (unpriced=True): no price could be calculated and the passenger chose to send anyway;
+    - NULL: an internal caller that does not deal with prices (older behaviour, the suggested contribution).
     """
     ride = ride_service.get_ride(ride_id)
     _check_can_request(ride, passenger)
@@ -73,15 +101,32 @@ def create_request(ride_id: int, passenger: User,
         dropoff_text, dropoff_lat, dropoff_lng, "Drop-off point"
     )
 
+    pickup = (pickup_lat, pickup_lng) if pickup_lat is not None else None
+    dropoff = (dropoff_lat, dropoff_lng) if dropoff_lat is not None else None
+    detour_s, detour_status = measure_detour(ride, passenger, pickup, dropoff)  # may refuse; nothing changes before
+    quote, amount, price_status = claimed_quote, None, None
+    if quote is None and quote_id not in (None, ""):
+        quote = fare_service.claim_quote(quote_id, passenger, ride, pickup, dropoff)
+    if quote is not None:
+        amount, price_status = quote.total_piasters, "quoted"
+    elif inherit_price_from is not None:
+        amount, price_status = inherit_price_from.confirmed_amount_piasters, inherit_price_from.price_status
+    elif unpriced:
+        price_status = "unpriced"
+
     request = RideRequest(
         ride=ride, passenger=passenger, status="pending",
         pickup_text=pickup_text or None, pickup_lat=pickup_lat, pickup_lng=pickup_lng,
         dropoff_text=dropoff_text or None, dropoff_lat=dropoff_lat, dropoff_lng=dropoff_lng,
         is_instant=offer_expires_at is not None, offer_expires_at=offer_expires_at,
+        quote_id=quote.id if quote else None,
+        confirmed_amount_piasters=amount, price_status=price_status,
+        detour_s=detour_s, detour_status=detour_status,
     )
-    db.session.add(request)
     if cancel_previous is not None:
         cancel_previous.status = "cancelled"
+        db.session.flush()  # retire the previous offer first, so the one-pending-offer index sees it gone
+    db.session.add(request)
     if offer_expires_at is not None:
         notification_service.create_notification(
             ride.driver_id, "instant_request", f"{passenger.name} wants a ride now. Answer quickly!",
@@ -95,13 +140,49 @@ def create_request(ride_id: int, passenger: User,
     try:
         db.session.commit()
     except IntegrityError:
-        # The same passenger sent a second request at the same moment.
+        # The same passenger sent a second request at the same moment, the quote was used twice at once, or (Ride
+        # now) another dispatch already offered the trip: the partial unique indexes refuse the second one.
         db.session.rollback()
         raise BusinessRuleError(DUPLICATE_MESSAGE) from None
     except Exception:
         db.session.rollback()
         raise
     return request
+
+
+def send_request(ride_id: int, passenger: User, form) -> tuple[str, object, str | None]:
+    """The "Join this ride" form: never send a request whose price the passenger has not seen.
+
+    Returns ("sent", request, None) or ("priced", quote, why) where why is the reason a NEW price is shown (the old
+    one expired, or the points changed), or None for a first price. With a quote_id the request is sent at that amount (an expired
+    quote or changed points give a fresh quote to confirm instead). Without one, the price is calculated and shown
+    first ("priced"), and nothing is sent. When no price can be calculated at all (the ride has no map route), the
+    request is sent as "unpriced" (agree in the chat); when routing is only unavailable for now, the error says so and
+    the passenger can retry or explicitly choose without_price.
+    """
+    points = [form.get(name) for name in ("pickup_text", "pickup_lat", "pickup_lng",
+                                          "dropoff_text", "dropoff_lat", "dropoff_lng")]
+    quote_id = form.get("quote_id") or None
+    if quote_id:
+        try:
+            return "sent", create_request(ride_id, passenger, *points, quote_id=quote_id), None
+        except BusinessRuleError as error:
+            if error.message not in (fare_service.QUOTE_EXPIRED, fare_service.QUOTE_CHANGED):
+                raise
+            db.session.rollback()
+            fresh = fare_service.create_quote(passenger, ride_id, *points)
+            return "priced", fresh, error.message
+    if form.get("without_price"):
+        return "sent", create_request(ride_id, passenger, *points, unpriced=True), None
+    ride = ride_service.get_ride(ride_id)
+    _check_can_request(ride, passenger)
+    _, p_lat, p_lng = validation.clean_point(points[0], points[1], points[2], "Pickup point")
+    _, d_lat, d_lng = validation.clean_point(points[3], points[4], points[5], "Drop-off point")
+    pickup = (p_lat, p_lng) if p_lat is not None else None
+    dropoff = (d_lat, d_lng) if d_lat is not None else None
+    if not fare_service.can_price(ride, pickup, dropoff):
+        return "sent", create_request(ride_id, passenger, *points, unpriced=True), None
+    return "priced", fare_service.create_quote(passenger, ride_id, *points), None
 
 
 def accept_request(request_id: int, acting_user: User) -> RideRequest:
@@ -118,9 +199,14 @@ def accept_request(request_id: int, acting_user: User) -> RideRequest:
         raise BusinessRuleError(f"This ride is {ride.status}, so requests can no longer be accepted.")
     if ride_service.accepted_request(ride) is not None:
         raise BusinessRuleError(ALREADY_ACCEPTED_MESSAGE)
+    overlap = ai_matching.overlap_problem(request)     # no two confirmed trips at the same time, for either person
+    if overlap is not None:
+        raise BusinessRuleError(overlap)
 
     try:
         request.status = "accepted"
+        request.pickup_pin = trip_service.new_pin()  # one-time pickup PIN, shown only to this passenger
+        request.pin_attempts = 0
         # Flush first so the database's one-accepted-per-ride index is checked before anything else changes.
         db.session.flush()
 
@@ -175,6 +261,7 @@ def _check_can_cancel(request: RideRequest, user: User | None) -> None:
         raise BusinessRuleError(f"Only a pending or accepted request can be cancelled. This request is {request.status}.")
     if request.ride.status != "open":
         raise BusinessRuleError(f"This ride is {request.ride.status}, so the request can no longer be cancelled.")
+    trip_service.check_can_withdraw(request)
 
 
 def cancel_request(request_id: int, acting_user: User) -> RideRequest:
@@ -184,6 +271,9 @@ def cancel_request(request_id: int, acting_user: User) -> RideRequest:
     _check_can_cancel(request, acting_user)
 
     was_accepted = request.status == "accepted"
+    if was_accepted:
+        payment_service.refund_on_cancel(request)  # simulated payments: same transaction as the cancel
+        trip_service.reset_for_withdrawal(ride)    # the ride is open for a new passenger again
     request.status = "cancelled"
     if request.is_instant:
         request.offer_expires_at = None  # withdrawn by the passenger: "Ride now" dispatch must never resume it
@@ -226,6 +316,9 @@ def list_my_requests(passenger: User) -> list[RideRequest]:
         RideRequest.created_at.desc(), RideRequest.id.desc()
     ).options(selectinload(RideRequest.ride).selectinload(Ride.driver))  # read-only: no query per row
     return list(db.session.scalars(query))
+
+
+check_can_request = _check_can_request
 
 
 def can_cancel(request: RideRequest, user: User | None) -> bool:

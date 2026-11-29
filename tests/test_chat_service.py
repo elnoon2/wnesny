@@ -9,7 +9,7 @@ from app.models import Message, Notification
 from app.models.base import local_now
 from app.services import chat_service, links, notification_service, request_service, ride_service
 from app.services.chat_service import ChatNotFound
-from tests.factories import make_message, make_request, make_ride, make_user
+from tests.factories import start_trip, make_message, make_request, make_ride, make_user
 
 
 @pytest.fixture
@@ -127,6 +127,7 @@ def test_no_messages_after_ride_is_cancelled_but_history_is_readable(chat):
 def test_no_messages_after_ride_is_completed_but_history_is_readable(chat):
     request, driver, passenger = chat
     hello = chat_service.send_message(request.id, driver, "See you tomorrow")
+    start_trip(request.ride_id, driver)  # en route, arrived, started with the PIN
     ride_service.complete_ride(request.ride_id, driver)
 
     with pytest.raises(BusinessRuleError, match="This conversation is closed."):

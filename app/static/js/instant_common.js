@@ -366,11 +366,121 @@
     return box;
   }
 
+  // ---- Simulated payments (the "payment" key of the instant status/state) ----------------------------
+  // Built from <template>s rendered by components/payment.html and filled with textContent only. Card fields are
+  // read once by FormData for the POST and then cleared; nothing keeps them.
+  function paymentFailureHelp(payment) {
+    if (payment.failure_reason === "Card declined") return "Card declined. Try another card or choose cash.";
+    return (payment.failure_reason || "The payment did not go through.") + " Try again or choose cash.";
+  }
+
+  // opts: { role: "passenger"|"driver", api, onChange(payment), onSync(payment), onError(err) -> message|null }
+  function paymentBox(payment, opts) {
+    const box = clone("tpl-pay-box");
+    const q = function (sel) { return box.querySelector(sel); };
+    const errorBox = q("[data-error]");
+    function setError(text) {
+      errorBox.querySelector(".wn-notice > div").textContent = text || "";
+      show(errorBox, Boolean(text));
+    }
+    function waiting(text) { q("[data-waiting]").textContent = text; show(q("[data-waiting]"), true); }
+
+    if (payment.amount === null || payment.amount === undefined) {
+      show(q("[data-none]"), true);
+    } else {
+      q("[data-amount]").textContent = (payment.status && payment.status !== "failed" ? "" : "About ") + payment.amount_label;
+      show(q("[data-amount]"), true);
+      q("[data-explain]").textContent = "Based on the distance, shared between you and " +
+        (opts.role === "passenger" ? "the driver." : "your passenger.");
+      show(q("[data-explain]"), true);
+    }
+    if (payment.status && payment.status !== "failed") {
+      q("[data-badge]").replaceChildren(clone("tpl-pay-badge-" + payment.badge));
+      q("[data-method]").textContent = payment.method_label || "";
+      if (payment.receipt_url) { q("[data-receipt]").href = payment.receipt_url; show(q("[data-receipt]"), true); }
+      show(q("[data-status]"), true);
+    }
+    if (opts.role === "passenger") {
+      if (payment.status === "failed") setError(paymentFailureHelp(payment));
+      if (payment.status === "pending") waiting("Pay the driver in cash. They confirm it here when they receive it.");
+    } else if (!payment.status) {
+      waiting(payment.amount === null || payment.amount === undefined ? "No payment yet." : "Not paid yet.");
+    } else if (payment.status === "failed") {
+      waiting("The last payment attempt did not go through.");
+    }
+
+    if (payment.pay_url) {
+      const form = clone("tpl-pay-form");
+      form.setAttribute("action", payment.pay_url);
+      const button = form.querySelector("[data-pay-button]");
+      button.dataset.labelPay = "Pay " + payment.amount_label;
+      button.textContent = button.dataset.labelPay;
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        button.disabled = true;
+        setError("");
+        const data = new FormData(form);
+        ["card_number", "card_cvv"].forEach(function (name) {   // never kept on screen after the attempt
+          const input = form.querySelector('[name="' + name + '"]');
+          if (input) input.value = "";
+        });
+        try {
+          const result = await opts.api(payment.pay_url, { method: "POST", form: data });
+          if (result && result.error) {          // a declined card: same row, try again
+            setError(result.error);
+            if (result.payment && opts.onSync) opts.onSync(result.payment);
+          } else if (result && result.payment) {
+            opts.onChange(result.payment);
+          }
+        } catch (err) {
+          const message = opts.onError ? opts.onError(err) : err.message;
+          if (message) setError(message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      q("[data-form-slot]").appendChild(form);
+      if (window.WnPayment) window.WnPayment.sync(form);
+    }
+
+    if (payment.confirm_url) {
+      const confirmButton = clone("tpl-pay-confirm");
+      confirmButton.addEventListener("click", async function () {
+        if (!window.confirm("Confirm that you received " + payment.amount_label + " in cash?")) return;
+        confirmButton.disabled = true;
+        try {
+          const result = await opts.api(payment.confirm_url, { method: "POST", form: {} });
+          if (result && result.payment) opts.onChange(result.payment);
+        } catch (err) {
+          const message = opts.onError ? opts.onError(err) : err.message;
+          if (message) setError(message);
+          confirmButton.disabled = false;
+        }
+      });
+      q("[data-confirm-slot]").appendChild(confirmButton);
+    }
+    return box;
+  }
+
+  // The same payment state twice renders nothing new (polling must not wipe a half-typed form).
+  // The amount agreed before anyone committed (fare_service.price_view), as the driver reads it.
+  function priceText(price, forDriver) {
+    if (!price) return "";
+    if (price.status === "quoted") return (forDriver ? "Passenger's " + price.kind.toLowerCase() : price.kind) + ": " +
+      price.amount_label;
+    return price.text || "";
+  }
+
+  function paymentSignature(payment) {
+    return payment ? [payment.status, payment.amount, payment.method, payment.pay_url, payment.confirm_url].join("|") : "";
+  }
+
   window.WnInstant = {
+    paymentBox: paymentBox, paymentSignature: paymentSignature,
     matchBadge: matchBadge, personName: personName, personSummary: personSummary,
     readJson: readJson, createApi: createApi, ApiError: ApiError, loop: loop, onCleanup: onCleanup, stopAll: stopAll,
     countdown: countdown, clone: clone, setBadge: setBadge, routeStrip: routeStrip, show: show, urlFor: urlFor,
-    agoText: agoText, glide: glide, reducedMotion: reducedMotion, setPickerPoint: setPickerPoint,
+    agoText: agoText, glide: glide, priceText: priceText, reducedMotion: reducedMotion, setPickerPoint: setPickerPoint,
     refreshPickers: refreshPickers, geolocationProblem: geolocationProblem,
   };
 })();

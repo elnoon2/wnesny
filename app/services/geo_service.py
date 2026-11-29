@@ -1,6 +1,6 @@
 """Geocoding and routing. This is the ONLY module that talks to the network.
 
-Uses the standard library only (urllib). Providers are configured by URL (see config.py / CLAUDE.md "Maps").
+Uses the standard library only (urllib). Providers are configured by URL (see config.py / docs/development-guide.md "Maps").
 Every network problem becomes BusinessRuleError(UNAVAILABLE_MESSAGE), never an unhandled error.
 """
 
@@ -146,6 +146,90 @@ def reverse_geocode(lat, lng) -> str | None:
     label = str(data.get("display_name") or "").strip() if "error" not in data else ""
     _cache_set(key, label)
     return label or None
+
+
+TABLE_MAX_POINTS = 60  # keep one table request small and polite on the public demo server
+
+
+def get_route_table(points) -> dict:
+    """Road distances and durations between every ordered pair of points in ONE routing request (OSRM table).
+
+    points: [(lat, lng), ...] (2 to TABLE_MAX_POINTS). Returns {"distance_m": [[int | None]], "duration_s":
+    [[int | None]]}, where row i, column j is the trip from point i to point j and None means no route was found for
+    that pair (callers may retry it with get_route). Used by the dataset builder and the zone graph, never per page.
+    """
+    cleaned = []
+    for index, (lat, lng) in enumerate(points or ()):
+        _, lat, lng = clean_point(f"point {index + 1}", lat, lng, "Point")
+        if lat is None:
+            raise BusinessRuleError("Every point needs both coordinates.")
+        cleaned.append((lat, lng))
+    if not 2 <= len(cleaned) <= TABLE_MAX_POINTS:
+        raise BusinessRuleError(f"A route table needs between 2 and {TABLE_MAX_POINTS} points.")
+
+    key = ("table", tuple(cleaned))
+    cached = _cache_get(key)
+    if cached is not None:
+        return cached
+
+    coordinates = quote(";".join(f"{lng},{lat}" for lat, lng in cleaned), safe=",;.-")
+    params = urlencode({"annotations": "distance,duration"})
+    _wait_for_turn("routing")
+    data = _fetch_json(f"{current_app.config['ROUTING_URL'].rstrip('/')}/table/v1/driving/{coordinates}?{params}")
+
+    def matrix(name):
+        rows = data[name]
+        if len(rows) != len(cleaned) or any(len(row) != len(cleaned) for row in rows):
+            raise ValueError("wrong shape")
+        return [[None if value is None else int(round(_number(value))) for value in row] for row in rows]
+
+    try:
+        if data.get("code") != "Ok":
+            raise ValueError(data.get("code"))
+        result = {"distance_m": matrix("distances"), "duration_s": matrix("durations")}
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise BusinessRuleError(UNAVAILABLE_MESSAGE) from None
+    _cache_set(key, result)
+    return result
+
+
+def get_route_via(points) -> dict:
+    """Driving route through several stops in order (origin, stops..., destination), ONE routing request.
+
+    Returns {"distance_m", "duration_s", "legs": [{"distance_m", "duration_s"}, ...]} without geometry. Used to
+    measure a driver's detour (origin -> pickup -> drop-off -> destination). Errors as get_route.
+    """
+    cleaned = []
+    for index, (lat, lng) in enumerate(points or ()):
+        _, lat, lng = clean_point(f"stop {index + 1}", lat, lng, "Stop")
+        if lat is None:
+            raise BusinessRuleError("Every stop needs both coordinates.")
+        cleaned.append((lat, lng))
+    if not 2 <= len(cleaned) <= 10:
+        raise BusinessRuleError("A route needs between 2 and 10 stops.")
+
+    key = ("via", tuple(cleaned))
+    cached = _cache_get(key)
+    if cached is not None:
+        return cached
+
+    coordinates = quote(";".join(f"{lng},{lat}" for lat, lng in cleaned), safe=",;.-")
+    _wait_for_turn("routing")
+    data = _fetch_json(f"{current_app.config['ROUTING_URL'].rstrip('/')}/route/v1/driving/{coordinates}?overview=false")
+    try:
+        if data.get("code") != "Ok":
+            raise ValueError(data.get("code"))
+        route = data["routes"][0]
+        legs = [{"distance_m": int(round(_number(leg["distance"]))), "duration_s": int(round(_number(leg["duration"])))}
+                for leg in route["legs"]]
+        if len(legs) != len(cleaned) - 1:
+            raise ValueError("legs")
+        result = {"distance_m": int(round(_number(route["distance"]))),
+                  "duration_s": int(round(_number(route["duration"]))), "legs": legs}
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        raise BusinessRuleError(UNAVAILABLE_MESSAGE) from None
+    _cache_set(key, result)
+    return result
 
 
 def get_route(origin_lat, origin_lng, dest_lat, dest_lng) -> dict:

@@ -1,241 +1,138 @@
 {% extends "base.html" %}
-{% from "components/forms.html" import field %}
-{% from "components/choices.html" import radio_list, name_chips %}
 {% from "components/notice.html" import form_summary %}
-{% from "components/rows.html" import section_heading %}
 
-{% set NOTE = "Results come from synthetic data. They support the design but do not replace testing with real users. The match score is a recommendation score, not a safety or trust rating." %}
-{% macro pct(value) %}{{ '%.3f'|format(value) if value is not none else 'not available' }}{% endmacro %}
-{# Alt text that says what each chart shows (the caption gives its title). #}
-{% set CHART_ALT = {
-  'method_comparison': 'Bar chart of NDCG@5, MRR and precision@3 for the engine, the baseline and random choice, each with its 95% confidence interval.',
-  'interests_sweep': 'Line chart of NDCG@5 as the weight of shared interests changes, with the default weight marked.',
-  'weight_vectors': 'Histogram of NDCG@5 for many random weight vectors, with the score of the default weights marked.',
-  'missing_data': 'Line chart of NDCG@5 for the engine and the baseline as a growing share of users hide their interests and education.',
-  'route_time_split': 'Line chart of NDCG@5 for different splits between place and time inside the route factor.',
-} %}
+{% set NOTE = "Results come from simulated data (protocol v1.2, one run on the held-out test split). They support the design but do not replace testing with real users. The match percentage estimates the trip, not the person." %}
+{% macro num(value, digits=3) %}{{ ('%.' ~ digits ~ 'f')|format(value) if value is number and value == value else '—' }}{% endmacro %}
 
-{% block title %}Matching Results · Wnesny{% endblock %}
-{% block flashes %}{% endblock %}{# "Try the engine" shows its messages inside its form #}
+{% set PEAK_CHOICES = {'': 'Not given', 'yes': 'Yes', 'no': 'No'} %}
+
+{% block title %}AI matching results{% endblock %}
 
 {% block content %}
-<article class="wn-report">
-<h1 class="mb-3">Matching Results</h1>
-<p class="wn-note wn-note--lead" id="synthetic-note">{{ NOTE }}</p>
+<div class="container py-4">
+  <h1>AI matching results</h1>
+  <p class="text-muted" id="results-note">{{ NOTE }}</p>
 
-{% if not summary %}
-  <section id="no-results" class="wn-report__section" aria-labelledby="no-results-heading">
-    <h2 class="h3" id="no-results-heading">No results to show yet</h2>
-    <p class="mb-0">{{ problem }}</p>
-  </section>
-{% else %}
-  {% set ds = summary.get('dataset', {}) %}
-  {% set engine = summary.methods['engine'].metrics['ndcg@5'] %}
-  {% set baseline = summary.methods['baseline'].metrics['ndcg@5'] %}
-  {% set rnd = summary.methods['random'].metrics['ndcg@5'] %}
-
-  {# 1. The plain summary sentence #}
-  <section class="wn-report__section" id="summary" aria-labelledby="summary-heading">
-    <h2 class="visually-hidden" id="summary-heading">Summary</h2>
-    <p class="lead mb-0">On NDCG@5, the engine scored {{ pct(engine.mean) }} (95% confidence interval {{ pct(engine.ci_low) }}
-      to {{ pct(engine.ci_high) }}), against {{ pct(baseline.mean) }} for the baseline and {{ pct(rnd.mean) }} for random
-      choice.</p>
+  {% if problem %}
+    <div class="alert alert-info" id="results-missing">{{ problem }}</div>
+  {% else %}
+  <section class="mt-4" id="h1-verdict" aria-labelledby="h1-title">
+    <h2 id="h1-title">Hypothesis H1: {{ 'supported' if summary.h1.supported else 'not supported' }}</h2>
+    <p>{{ summary.scenarios }} test scenarios, {{ summary.pairs }} rider–ride pairs.</p>
   </section>
 
-  {# 2. The comparison #}
-  <section class="wn-report__section" id="key-numbers" aria-labelledby="key-heading">
-    {{ section_heading('Engine, baseline and random', id='key-heading') }}
-    <div class="table-responsive">
-      <table class="table wn-table">
-        <caption>Mean of each metric with its 95% bootstrap confidence interval in brackets.</caption>
-        <thead><tr><th scope="col">Method</th>{% for m in headline_metrics %}<th scope="col">{{ m|upper }}</th>{% endfor %}</tr></thead>
-        <tbody>
-          {% for name in headline %}
-            {% set method = summary.methods[name] %}
-            <tr{% if name == 'engine' %} class="wn-table__key"{% endif %}>
-              <th scope="row">{{ method.get('label', name) }}</th>
-              {% for m in headline_metrics %}
-                {% set v = method.metrics[m] %}
-                <td><strong>{{ pct(v.mean) }}</strong> <span class="text-muted small">[{{ pct(v.ci_low) }} – {{ pct(v.ci_high) }}]</span></td>
-              {% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% if summary.get('tests') %}
-      <h3 class="h6 mt-3" id="tests-heading">Statistical tests (paired Wilcoxon, Holm-corrected)</h3>
-      <ul class="wn-rows" id="tests" aria-labelledby="tests-heading">
-        {% for test in summary.tests %}
-          <li class="wn-row wn-report__test">
-            <p class="mb-0"><strong>{{ 'Significant' if test.get('significant') else 'Not significant' }}.</strong>
-              {{ test.get('interpretation', '') }}</p>
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  </section>
-
-  {# 3. Charts, each with a caption and alt text that states what it shows #}
-  {% if charts %}
-    <section class="wn-report__section" id="charts" aria-labelledby="charts-heading">
-      {{ section_heading('Charts', id='charts-heading') }}
-      <div class="wn-report__charts">
-        {% for chart in charts %}
-          <figure class="wn-figure{% if chart.key == 'method_comparison' %} wn-figure--wide{% endif %}">
-            <img src="{{ url_for('static', filename=chart.filename) }}" alt="{{ CHART_ALT.get(chart.key, chart.title) }}" loading="lazy">
-            <figcaption>{{ chart.title }}</figcaption>
-          </figure>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
-
-  {# 4. Default weights #}
-  <section class="wn-report__section" id="weights" aria-labelledby="weights-heading">
-    {{ section_heading('Default weights', id='weights-heading') }}
-    <table class="table wn-table wn-table--narrow">
-      <caption>The weights the engine uses unless configured otherwise.</caption>
-      <thead><tr><th scope="col">Factor</th><th scope="col" class="text-end">Weight</th></tr></thead>
+  <section class="mt-4" id="comparisons" aria-labelledby="comparisons-title">
+    <h2 id="comparisons-title">Planned comparisons (Holm-corrected)</h2>
+    <table class="wn-table table table-sm">
+      <thead><tr><th scope="col">Comparison</th><th scope="col">Metric</th><th scope="col">Mean difference [95% CI]</th><th scope="col">Holm p</th><th scope="col">Significant</th></tr></thead>
       <tbody>
-        {% for factor, weight in summary.get('weights_default', {}).items() %}
-          <tr><th scope="row">{{ factor|capitalize }}</th><td class="text-end">{{ '%.2f'|format(weight) }}</td></tr>
+        {% for c in summary.comparisons %}
+          <tr><th scope="row">{{ c.comparison }}</th><td>{{ c.metric }}</td>
+            <td>{{ num(c.mean_difference) }} [{{ num(c.ci_low) }}, {{ num(c.ci_high) }}]</td>
+            <td>{{ '< 0.0001' if c.p_holm is number and c.p_holm < 0.0001 else num(c.p_holm, 4) }}</td>
+            <td>{{ 'Yes' if c.significant_after_holm else 'No' }}</td></tr>
         {% endfor %}
-        <tr><th scope="row">Route and time split</th><td class="text-end">{{ summary.get('route_time_split_default', 'not set') }}</td></tr>
       </tbody>
     </table>
   </section>
 
-  {# 5. Sensitivity highlights #}
-  {% set sens = summary.get('sensitivity', {}) %}
-  <section class="wn-report__section" id="sensitivity" aria-labelledby="sensitivity-heading">
-    {{ section_heading('Sensitivity highlights', id='sensitivity-heading') }}
-    <ul class="wn-report__list">
-      {% set wv = sens.get('weight_vectors') %}
-      {% if wv %}
-        <li>The default weights scored NDCG@5 {{ pct(wv.get('default_ndcg5')) }}, rank {{ wv.get('default_rank') }} of
-          {{ wv.get('n') }} random weight vectors (better than {{ '%.0f'|format(wv.get('default_percentile', 0)) }}% of
-          them). Best vector: {{ pct(wv.get('best', {}).get('ndcg5')) }}, worst: {{ pct(wv.get('worst', {}).get('ndcg5')) }}.</li>
-      {% endif %}
-      {% set sweep = sens.get('interests_sweep') %}
-      {% if sweep %}
-        {% set best = sweep|sort(attribute='ndcg5', reverse=true)|first %}
-        <li>Interests-weight sweep: NDCG@5 was highest ({{ pct(best.ndcg5) }}) at an interests weight of
-          {{ best.interests_weight }}.</li>
-      {% endif %}
-      {% set st = sens.get('stability') %}
-      {% if st %}
-        <li>Stability: changing one weight by 20% up or down keeps rankings very similar (average Kendall tau
-          {{ pct(st.get('kendall_tau_mean')) }}, top-3 overlap {{ '%.0f'|format(100 * st.get('top3_overlap_mean', 0)) }}%).</li>
-      {% endif %}
-      {% set split = sens.get('route_time_split') %}
-      {% if split %}
-        {% set best_split = split|sort(attribute='ndcg5', reverse=true)|first %}
-        <li>Route and time split: best NDCG@5 ({{ pct(best_split.ndcg5) }}) at split {{ best_split.split }} (the default
-          is {{ summary.get('route_time_split_default', 0.75) }}).</li>
-      {% endif %}
-    </ul>
+  <section class="mt-4" id="ranking" aria-labelledby="ranking-title">
+    <h2 id="ranking-title">Ranking quality (mean [95% CI])</h2>
+    <table class="wn-table table table-sm">
+      <thead><tr><th scope="col">Method</th><th scope="col">NDCG@3</th><th scope="col">MRR</th><th scope="col">Precision@3</th></tr></thead>
+      <tbody>
+        {% for r in summary.ranking %}
+          <tr><th scope="row">{{ r.label or r.method }}</th>
+            {% for m in ('ndcg3', 'mrr', 'precision3') %}<td>{{ num(r[m].mean) }} [{{ num(r[m].ci_low) }}, {{ num(r[m].ci_high) }}]</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </section>
 
-  {# 6. Missing data #}
-  {% set missing = sens.get('missing_data') %}
-  {% if missing %}
-    <section class="wn-report__section" id="missing-data" aria-labelledby="missing-heading">
-      {{ section_heading('Missing data', id='missing-heading') }}
-      <p>When a growing share of users hide their interests and education, the engine skips those factors and
-        re-normalises the others instead of giving a penalty, so it stays useful.</p>
-      <table class="table wn-table wn-table--narrow">
-        <caption>NDCG@5 by the share of users who hide their data.</caption>
-        <thead><tr><th scope="col">Users hiding data</th><th scope="col">Engine</th><th scope="col">Baseline</th></tr></thead>
-        <tbody>
-          {% for row in missing %}
-            <tr><th scope="row">{{ '%.0f'|format(100 * row.hidden_share) }}%</th><td>{{ pct(row.engine_ndcg5) }}</td><td>{{ pct(row.baseline_ndcg5) }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </section>
+  <section class="mt-4" id="classifier" aria-labelledby="classifier-title">
+    <h2 id="classifier-title">Classifier and calibration</h2>
+    <table class="wn-table table table-sm">
+      <thead><tr><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Log loss</th><th scope="col">Brier</th><th scope="col">ECE</th></tr></thead>
+      <tbody>
+        {% for name, c in summary.classifier.items() %}
+          <tr><th scope="row">{{ name|replace('_', ' ') }}</th><td>{{ num(c.auc) }}</td><td>{{ num(c.log_loss) }}</td><td>{{ num(c.brier) }}</td><td>{{ num(c.ece) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="mt-4" id="assignment" aria-labelledby="assignment-title">
+    <h2 id="assignment-title">Assigning riders to rides (solver vs alternatives)</h2>
+    <p>Node limit {{ summary.assignment.node_limit }}; {{ summary.assignment.instances_per_size }} instances per size. The solver is for the demo and small batches only.</p>
+    <table class="wn-table table table-sm">
+      <thead><tr><th scope="col">Riders</th><th scope="col">Method</th><th scope="col">Matched</th><th scope="col">Total probability</th><th scope="col">Violations</th><th scope="col">Median seconds</th></tr></thead>
+      <tbody>
+        {% for a in summary.assignment.rows %}
+          <tr><td>{{ a.riders }}</td><th scope="row">{{ a.method|replace('_', ' ') }}</th><td>{{ num(a.matched_rate, 2) }}</td>
+            <td>{{ num(a.total_probability, 2) }}</td><td>{{ a.violations_total }}</td><td>{{ num(a.seconds_median, 5) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if chart %}<img class="img-fluid" src="{{ url_for('static', filename=chart) }}" alt="Line chart of the median run time of each assignment method as the number of riders grows.">{% endif %}
+  </section>
   {% endif %}
 
-  {# 7. Seed and dataset sizes #}
-  <section class="wn-report__section" id="run" aria-labelledby="run-heading">
-    {{ section_heading('About this run', id='run-heading') }}
-    <p class="mb-0">Generated {{ summary.get('generated_at', 'on an unknown date') }} with seed {{ summary.get('seed', 'unknown') }}
-      on {{ ds.get('users', '?') }} users, {{ ds.get('rides', '?') }} rides, {{ ds.get('scenarios', '?') }} scenarios
-      ({{ ds.get('scenarios_evaluated', '?') }} evaluated){% if summary.get('quick') %}, as a quick run{% endif %}.</p>
-  </section>
-{% endif %}
-
-{# Try the engine #}
-<section class="wn-report__section" id="try-engine" aria-labelledby="try-heading">
-  {{ section_heading('Try the engine', id='try-heading') }}
-  <p>Describe two people. The engine scores Person B as a driver for Person A with the same functions as Find a ride.
-    Nothing is saved. Without a ride there is no route factor, so the other weights are re-normalised.</p>
-  <form method="post" action="{{ url_for('matching_demo.index') }}#try-engine" novalidate>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {{ form_summary() }}
-    <div class="wn-try">
-      {% for prefix, label in (('a', 'Person A (passenger)'), ('b', 'Person B (driver)')) %}
-        <fieldset class="wn-try__person">
-          <legend class="h5">{{ label }}</legend>
-          {{ field(prefix ~ '_name', 'Name', value=form.get(prefix ~ '_name', ''), attrs={'maxlength': 60}) }}
-          {{ name_chips(prefix ~ '_interests', interest_names, form.getlist(prefix ~ '_interests') if form else [],
-                        'Interests', prefix ~ '-int') }}
-          {{ radio_list(prefix ~ '_preference', 'Conversation preference', preferences.items()|list,
-                        chosen=form.get(prefix ~ '_preference', 'depends')) }}
-          <details class="wn-try__more" {% if form.get(prefix ~ '_level') or form.get(prefix ~ '_institution') %}open{% endif %}>
-            <summary>Education (optional)</summary>
-            <div class="wn-field">
-              <label class="form-label" for="{{ prefix }}_level">Education level <span class="fw-normal text-muted small">(optional)</span></label>
-              <select class="form-select" id="{{ prefix }}_level" name="{{ prefix }}_level">
-                <option value="">Not given</option>
-                {% for key, text in education_levels.items() %}
-                  <option value="{{ key }}" {% if form.get(prefix ~ '_level') == key %}selected{% endif %}>{{ text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            {{ field(prefix ~ '_institution', 'Institution', value=form.get(prefix ~ '_institution', ''), attrs={'maxlength': 150}) }}
-            {{ field(prefix ~ '_field_of_study', 'Field of study', value=form.get(prefix ~ '_field_of_study', ''), attrs={'maxlength': 150}) }}
-            <div class="form-check wn-field">
-              <input class="form-check-input" type="checkbox" name="{{ prefix }}_public" id="{{ prefix }}_public" value="1"
-                     {% if form.get(prefix ~ '_public') %}checked{% endif %}>
-              <label class="form-check-label" for="{{ prefix }}_public">Education visible to everyone (only then is it used)</label>
-            </div>
-          </details>
+  <section class="mt-5" id="try-model" aria-labelledby="try-title">
+    <h2 id="try-title">Try the model</h2>
+    <p>Score a made-up pair with the same Naive Bayes model Find a ride uses. Blank fields are skipped, not counted as zero.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        {% for prefix, label in (('a', 'Person A (rider)'), ('b', 'Person B (driver)')) %}
+        <fieldset class="col-md-6">
+          <legend>{{ label }}</legend>
+          <label class="form-label" for="{{ prefix }}_name">Name</label>
+          <input class="form-control" id="{{ prefix }}_name" name="{{ prefix }}_name" maxlength="60" value="{{ form.get(prefix ~ '_name', '') }}">
+          <p class="mt-2 mb-1">Interests</p>
+          {% for name in interest_names %}
+            {% set box_id = prefix ~ '_interest_' ~ loop.index %}
+            <span class="me-2"><input type="checkbox" id="{{ box_id }}" name="{{ prefix }}_interests" value="{{ name }}" {{ 'checked' if name in form.getlist(prefix ~ '_interests') }}>
+              <label for="{{ box_id }}">{{ name }}</label></span>
+          {% endfor %}
+          <label class="form-label mt-2" for="{{ prefix }}_preference">Conversation</label>
+          <select class="form-select" id="{{ prefix }}_preference" name="{{ prefix }}_preference">
+            {% for value, text in preferences.items() %}<option value="{{ value }}" {{ 'selected' if form.get(prefix ~ '_preference') == value }}>{{ text }}</option>{% endfor %}
+          </select>
         </fieldset>
-      {% endfor %}
-    </div>
-    <button type="submit" class="btn btn-primary mt-3">Score this pair</button>
-  </form>
+        {% endfor %}
+        <div class="col-md-3"><label class="form-label" for="detour_min">Driver's detour (min, 0–10)</label>
+          <input class="form-control" id="detour_min" name="detour_min" inputmode="decimal" value="{{ form.get('detour_min', '') }}"></div>
+        <div class="col-md-3"><label class="form-label" for="gap_min">Pickup time difference (min, 0–15)</label>
+          <input class="form-control" id="gap_min" name="gap_min" inputmode="decimal" value="{{ form.get('gap_min', '') }}"></div>
+        <div class="col-md-3"><label class="form-label" for="trip_km">Trip length (km)</label>
+          <input class="form-control" id="trip_km" name="trip_km" inputmode="decimal" value="{{ form.get('trip_km', '') }}"></div>
+        <div class="col-md-3"><label class="form-label" for="peak">Busy hour</label>
+          <select class="form-select" id="peak" name="peak">
+            {% for value, text in PEAK_CHOICES.items() %}<option value="{{ value }}" {{ 'selected' if form.get('peak', '') == value }}>{{ text }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-4"><label class="form-label" for="education">Study background</label>
+          <select class="form-select" id="education" name="education">
+            {% for value, text in education_choices.items() %}<option value="{{ value }}" {{ 'selected' if form.get('education', 'hidden') == value }}>{{ text }}</option>{% endfor %}
+          </select></div>
+      </div>
+      <button class="btn btn-primary mt-3" type="submit">Score this pair</button>
+    </form>
 
-  {% if trial %}
-    <div id="trial-result" class="wn-try__result" aria-live="polite">
-      <h3 class="h4">{{ trial.b.name }} as a driver for {{ trial.a.name }}</h3>
-      <p class="wn-try__score">
-        {% if trial.score is not none %}<span class="wn-match">Match {{ trial.score }}%</span>
-        {% else %}<span class="wn-match wn-match--low">No score (no usable information)</span>{% endif %}
-      </p>
-      <table class="table wn-table wn-table--narrow">
-        <caption>How each factor contributed. Skipped factors are not a penalty.</caption>
-        <thead><tr><th scope="col">Factor</th><th scope="col">Score</th><th scope="col">Weight used</th><th scope="col">Points</th></tr></thead>
+    {% if trial %}
+    <div class="mt-4" id="try-result">
+      <h3>{{ trial.score }}% match for {{ trial.a.name }} with {{ trial.b.name }}</h3>
+      <p class="text-muted">Starting point (prior) {{ (trial.prior * 100)|round|int }}%.</p>
+      {% if trial.reasons %}<ul>{% for r in trial.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+      <table class="wn-table table table-sm">
+        <thead><tr><th scope="col">Evidence</th><th scope="col">Bin</th><th scope="col">Log-odds</th></tr></thead>
         <tbody>
           {% for row in trial.rows %}
-            <tr{% if not row.used %} class="wn-table__skipped"{% endif %}>
-              <th scope="row">{{ row.label }}</th>
-              {% if row.used %}<td>{{ row.score }}%</td><td>{{ row.weight }}%</td><td>{{ row.points }}</td>
-              {% else %}<td colspan="3">skipped (no usable data)</td>{% endif %}
-            </tr>
+            <tr><th scope="row">{{ row.label }}</th><td>{{ row.bin if row.used else 'skipped (missing)' }}</td><td>{{ num(row.log_odds) if row.used else '—' }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
-      {% if trial.reasons %}
-        <h4 class="h6 mt-4">Why</h4>
-        <ul class="wn-report__list">{% for reason in trial.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
-      {% endif %}
-      <p class="wn-note">The match score is a recommendation score, not a safety or trust rating.</p>
     </div>
-  {% endif %}
-</section>
-</article>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
-
-{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

@@ -63,9 +63,15 @@
                 {%- if pending_incoming_count %} <span class="wn-count">{{ pending_incoming_count }}</span>{% endif %}</a></li>
               <li><a class="dropdown-item" href="{{ url_for('requests.mine') }}">{{ icon('send') }} My requests</a></li>
               <li><a class="dropdown-item" href="{{ url_for('dashboard.history') }}">{{ icon('history') }} History</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('payments.index') }}">{{ icon('receipt') }} Payments</a></li>
               <li><a class="dropdown-item" href="{{ url_for('profile.edit') }}">{{ icon('user') }} Profile</a></li>
               <li><a class="dropdown-item" href="{{ url_for('safety.blocks') }}">{{ icon('user-off') }} Blocked users</a></li>
               <li><a class="dropdown-item" href="{{ url_for('matching_demo.index') }}">{{ icon('chart-dots') }} Matching</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('zones.ai_demo') }}">{{ icon('chart-dots') }} AI demo</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('zones.shortest_path') }}">{{ icon('route') }} Zone graph</a></li>
+              {% if current_user.is_admin %}
+                <li><a class="dropdown-item" href="{{ url_for('admin.reports') }}">{{ icon('inbox') }} Admin: reports</a></li>
+              {% endif %}
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form method="post" action="{{ url_for('auth.logout') }}">

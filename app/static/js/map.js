@@ -42,6 +42,34 @@
     return map;
   }
 
+  // ---- Covered area (the places matching supports: within radiusKm of a stored point) ----------------
+
+  const OUTSIDE_MESSAGE = "This place is outside the area Wnesny covers (the shaded circles). Choose a point inside it.";
+
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const rad = Math.PI / 180;
+    const h = Math.pow(Math.sin((lat2 - lat1) * rad / 2), 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.pow(Math.sin((lng2 - lng1) * rad / 2), 2);
+    return 2 * 6371.0088 * Math.asin(Math.sqrt(h));
+  }
+
+  function isCovered(lat, lng) {
+    const area = config.coverage;
+    if (!area || !area.points || !area.points.length) return true;   // nothing to check against: never block
+    return area.points.some(function (p) { return distanceKm(lat, lng, p[0], p[1]) <= area.radiusKm; });
+  }
+
+  function drawCoverage(map) {
+    const area = config.coverage;
+    if (!area || !area.points) return;
+    const layer = L.layerGroup();
+    area.points.forEach(function (p) {
+      L.circle(p, { radius: area.radiusKm * 1000, stroke: false, fillColor: ROUTE_TEAL, fillOpacity: 0.07,
+                    interactive: false }).addTo(layer);
+    });
+    layer.addTo(map);
+  }
+
   // ---- Marker factories (DOM built with createElement: no HTML strings, no user text) --------------
 
   function markerIcon(kind, size) {
@@ -54,6 +82,18 @@
       use.setAttribute("href", (config.iconSprite || "") + "#car");
       svg.appendChild(use);
       shape.appendChild(svg);
+      // Direction of travel: a small wedge on a ring around the car, rotated by setHeading(). Hidden until known.
+      const heading = document.createElement("span");
+      heading.className = "wn-heading";
+      heading.hidden = true;
+      const wedge = document.createElementNS(svgNS, "svg");
+      wedge.setAttribute("viewBox", "0 0 20 20");
+      wedge.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M10 0 L16 9 L10 7 L4 9 Z");
+      wedge.appendChild(path);
+      heading.appendChild(wedge);
+      shape.appendChild(heading);
     }
     return L.divIcon({ className: "wn-marker wn-marker--" + kind, html: shape,
                        iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
@@ -67,9 +107,20 @@
     picker: function (latlng, options) { return L.marker(latlng, Object.assign({ icon: markerIcon("picker", 24) }, options)); },
   };
   // Shared with the instant pages (instant_driver.js, instant_passenger.js).
-  window.WnesnyMap = { markers: markers, baseMap: function (el) { return baseMap(el); },
+  // Rotate a driver marker's direction wedge (degrees from north, clockwise). null hides it (direction unknown).
+  function setHeading(marker, degrees) {
+    const el = marker && marker.getElement && marker.getElement();
+    const wedge = el && el.querySelector(".wn-heading");
+    if (!wedge) return;
+    const known = typeof degrees === "number" && isFinite(degrees);
+    wedge.hidden = !known;
+    if (known) wedge.style.transform = "rotate(" + degrees + "deg)";
+  }
+
+  window.WnesnyMap = { markers: markers, setHeading: setHeading, baseMap: function (el) { return baseMap(el); },
                        drawRoute: function (map, pts) { return drawRoute(map, pts); },
-                       label: function (text) { return textElement("span", text); }, config: config };
+                       label: function (text) { return textElement("span", text); }, config: config,
+                       isCovered: function (lat, lng) { return isCovered(lat, lng); } };
 
   function drawRoute(map, points) {
     // White casing under the teal line keeps it readable on any tile.
@@ -136,13 +187,20 @@
     const errorBox = root.querySelector("[data-error]");
     const clearButton = root.querySelector("[data-clear]");
     const map = baseMap(root.querySelector("[data-map]"));
+    drawCoverage(map);
     let marker = null;
 
     function showError(message) { errorBox.textContent = message || ""; }
 
+    // Other scripts (js/fare.js: the price before booking) listen for "wn:pointchange" on the hidden inputs.
+    function announce() {
+      latInput.dispatchEvent(new CustomEvent("wn:pointchange", { bubbles: true }));
+    }
+
     function setPoint(lat, lng, label, recenter) {
       latInput.value = lat.toFixed(5);
       lngInput.value = lng.toFixed(5);
+      announce();
       if (!marker) {
         marker = markers.picker([lat, lng], { draggable: true, keyboard: true,
                                               title: root.dataset.label || "Chosen point" }).addTo(map);
@@ -156,11 +214,13 @@
       }
       if (label && textInput && !textInput.value.trim()) textInput.value = label;
       if (recenter) map.setView([lat, lng], Math.max(map.getZoom(), 15));
+      showError(isCovered(lat, lng) ? "" : OUTSIDE_MESSAGE);
     }
 
     function clearPoint() {
       latInput.value = "";
       lngInput.value = "";
+      announce();
       if (marker) { map.removeLayer(marker); marker = null; }
       showError("");
     }
