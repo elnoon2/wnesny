@@ -27,6 +27,19 @@ To give someone admin rights (there is no web form for this):
 
 Tests: `venv\Scripts\python -m pytest`. The analysis-only tests run with `venv-analysis\Scripts\python -m pytest`.
 
+## Milestones, team documents and history
+
+- **M1 and M2** were delivered from this repository's `main` on 2026-11-15 (tag `M2`): the proposal
+  (`docs/proposal/`, `docs/M1_Proposal_Updated_Wnesny.pdf`), the M2 report (`docs/M2_Report_Wnesny.pdf`), the first
+  EDA notebook (`notebooks/01_eda.ipynb`, kept with its saved results) and a 10-model database.
+- **M3** (tag `M3`) replaces that code with the full application built since: the web app, the AI matching (hard
+  constraints, Naive Bayes, CSP) with its frozen evaluation (`docs/ai/FINAL_RESULTS.md`), and the statistics
+  notebook `notebooks/m3_statistical_analysis.ipynb`. The schema and the data generator changed between M2 and M3
+  (see `docs/database-schema.md` and `ai_lab/data_dictionary.md`); the M2 code stays in the Git history at tag `M2`.
+- **To update before M4:** `docs/requirements.md`, `docs/diagrams/use-cases.md`, `docs/diagrams/class-diagram.md`
+  and `docs/diagrams/architecture.md` still describe the M2 system. AI use is recorded in `docs/ai_use_statement.md`
+  (team, M2) and `docs/AI_USE_LOG.md` (entry by entry, from M3).
+
 ## What's new in this release
 
 | Area | Where |
@@ -93,6 +106,20 @@ site. Re-fetch the zone catalog and the old matrix with `simulation.build_zones`
 request per second). Generated data goes to `data/raw/` and `data/cleaned/`, experiment results to `evaluation/output/` (all git-ignored). The small summaries are copied to
 `app/static/evaluation/` for the AI demo page. Results and limitations are in `evaluation/README.md` and
 `simulation/README.md`.
+
+## Docker (optional)
+
+Builds the web application only (the analysis packages stay outside the image). The database lives in a volume, so
+it survives restarts. On start the container upgrades the database, loads the interests and the zones, and with
+`WNESNY_DEMO=1` also the demo accounts.
+
+```powershell
+docker build -t wnesny .
+docker run --rm -p 5050:5000 -v wnesny-data:/data -e SECRET_KEY=change-me -e WNESNY_DEMO=1 wnesny
+```
+
+Then open http://127.0.0.1:5050. Environment variables: `SECRET_KEY` (set your own), `DATABASE_URL` (default
+`sqlite:////data/wnesny.db`), `WNESNY_DEMO` (`1` loads the demo data), and the optional ones in `.env.example`.
 
 ## External services and what depends on them
 
