@@ -252,3 +252,53 @@ One entry per use of an AI tool on this project: what it produced, how it was ch
   1.1 s, authorised by the project owner. A second run used only the disk cache (0 requests).
 - **Frozen results:** unchanged; `ai_lab` still reads v2.
 - **Reviewed and understood by:**
+
+## 2026-11-29: End-to-end check, v3 coverage numbers, and the Ride now limit (commit 2692c2a)
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** the project owner asked for the AI part to be "100% ready", and had been locked out of Ride now by
+  refused attempts.
+- **What was generated:**
+  - `docs/ai/TRAVEL_TIME.md` and `docs/ai/COVERAGE.md`: v3 sections. Coverage of populated Cairo and Giza measured
+    by running the code (3,109 grid points, snap limit 1.5 km): 27.1% with v2, 81.1% with v3. README data note fixed.
+  - `app/routes/instant.py`: `rate_limited(count_refused=False)` for Ride now requests, so only created requests use
+    up the 6-per-hour limit. The old limit test was replaced by two tests, with the owner's approval.
+  - `app/services/request_service.py`: when Ride now passes an offer to the next driver, the previous offer is
+    retired before the new request is built (a flush in between raised an SQLAlchemy warning and skipped a link).
+  - `tests/test_trip_service.py`: the PIN check ignores the public map settings (775 of 10,000 PINs occurred inside
+    the coverage coordinates, so the test failed about once in 13 runs).
+- **Checks run:** an end-to-end run on a separate copy (throwaway database, port 5055, external services off):
+  offer, search with and without points, opposite direction hidden, request, accept, Ride now, the AI dashboard.
+  Both test suites passed (venv 1397, venv-analysis 1468).
+- **Not changed:** the development database, the frozen evaluation, `ai_lab`.
+- **Reviewed and understood by:**
+
+## 2026-11-29: Full-system test of every service
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **What was done:** a scripted test of the whole site on a separate copy (throwaway database, port 5055) with a
+  local stand-in for the routing and place-search services, so no request left the machine. 94 checks: accounts,
+  onboarding interests, offer a ride, find a ride with and without points, requests with a quoted price, accept and
+  reject, cancellations, chat, notifications, trip stages with the PIN, live location, demo card and cash payments,
+  reviews, reports, blocks, admin, Drive now and Ride now end to end, the AI pages, and 128 page loads for 4 roles.
+  All 94 passed after the script's own mistakes were fixed; the run found the SQLAlchemy warning above (fixed in
+  2692c2a). Pages were also opened in the browser with no JavaScript errors.
+- **Not covered:** the real public routing server (a local stand-in was used), real phones and GPS.
+- **The test script is not part of the repository** (it lived in a temporary folder).
+- **Reviewed and understood by:**
+
+## 2026-11-30: The trip step by step on the live screens, Uber style (commit d12e84e)
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** the project owner found that after acceptance nothing guided the trip: the stages existed only on the
+  ride page, behind a link.
+- **What was generated:** the trip panels on Drive now (one button for the current step: on my way, arrived, PIN and
+  start, complete) and Ride now (the current step, the PIN until the start, payment and rating at the end); JSON
+  answers for the trip actions, `GET /rides/<id>/trip` and `POST /rides/<id>/trip/complete`; the "Trip in progress"
+  banner and `static/js/trip_watch.js` on the ride page; `tests/test_trip_flow_live.py` (9 tests). The trip rules
+  themselves (`trip_service`) were not changed.
+- **Checks run:** both suites (venv 1406, venv-analysis 1477). The existing bad-input test caught a server error in
+  the new error path (a missing ride), which was fixed. The whole trip was run in the browser with a driver and a
+  passenger on a separate test copy, including a wrong PIN and the scheduled ride page updating itself.
+- **Known limit:** live tracking still stops when the passenger is picked up (a deliberate privacy rule with tests).
+- **Reviewed and understood by:**
