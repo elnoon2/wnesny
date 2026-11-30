@@ -302,3 +302,24 @@ One entry per use of an AI tool on this project: what it produced, how it was ch
   passenger on a separate test copy, including a wrong PIN and the scheduled ride page updating itself.
 - **Known limit:** live tracking still stops when the passenger is picked up (a deliberate privacy rule with tests).
 - **Reviewed and understood by:**
+
+## 2026-11-30: M3 statistical analysis notebook
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** checked against the course rubric (M3 and the B2 minimums), the project had intervals, a Wilcoxon test, a
+  chi-square test and correlations, but no parametric test with its assumptions checked, no fitted distribution with
+  a check, and no EDA notebook with plots.
+- **What was generated:** `ai_lab/stats_analysis.py` (the analysis functions), `tests/test_stats_analysis.py`
+  (10 tests on made-up data), and `notebooks/m3_statistical_analysis.ipynb`, run and saved with its results. TRAIN
+  split only. Contents: summary statistics and 6 figures; a lognormal fit of ride distance compared by AIC with
+  gamma, Weibull and normal, with a Q-Q plot and a KS statistic; a binomial model of good options per rider with a
+  chi-square goodness-of-fit test (rejected, overdispersion 1.76); Wilson and t intervals; a paired t-test and a
+  Wilcoxon test on one detour difference per rider (normality checked with Shapiro-Wilk, a Q-Q plot and skewness);
+  chi-square tests with expected counts and Cramer's V; point-biserial and Spearman correlations; a logistic
+  regression with rider-clustered standard errors, odds ratios and VIFs; a limitations section.
+- **Checks run:** the tests pass; every number written in the notebook's text was compared with the printed output
+  and corrected where it differed (three statements and two observations were fixed this way); the figures were
+  looked at one by one. A bin-merging bug in the goodness-of-fit function was found and fixed.
+- **Packages:** nbformat, nbclient and ipykernel installed into `venv-analysis` with the owner's approval.
+- **Not changed:** the test split, the frozen results, the app.
+- **Reviewed and understood by:**

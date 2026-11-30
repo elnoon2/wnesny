@@ -11,6 +11,9 @@ statsmodels>=0.14.5,<0.16
 matplotlib>=3.10,<4
 scikit-learn>=1.6,<2      # fare prediction experiment (evaluation/pricing)
 tzdata>=2024.1            # Africa/Cairo and America/New_York on Windows (no system time-zone database)
+nbformat>=5.10,<6         # the M3 statistics notebook (ai_lab.stats_analysis re-runs it); tested 5.11.1
+nbclient>=0.10,<1         # tested 0.11.0
+ipykernel>=6.29,<8        # tested 7.4.0
 # OPTIONAL, only for the multilingual embedding model in evaluation/interests (large: PyTorch CPU + about 470 MB of
 # model weights downloaded to the Hugging Face cache, never into Git). Tested: sentence-transformers 6.3.0, torch 2.15.
 #   venv-analysis\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu

@@ -75,7 +75,16 @@ venv-analysis\Scripts\python -m simulation.generate_egypt          # 12,000 trip
 venv-analysis\Scripts\python -m evaluation.pricing.run_pricing              # baseline, Linear, Gradient Boosting
 venv-analysis\Scripts\python -m evaluation.interests.run_interests          # add --no-embedding without the optional model
 venv-analysis\Scripts\python -m ai_lab.export_dashboard                     # copy the final matching results to the site
+venv-analysis\Scripts\python -m ai_lab.generate                             # pairs.csv for the matching AI (not in Git)
+venv-analysis\Scripts\python -m ai_lab.stats_analysis                       # re-run the M3 statistics notebook
 ```
+
+**Statistical analysis (M3):** [`notebooks/m3_statistical_analysis.ipynb`](notebooks/m3_statistical_analysis.ipynb),
+on the training split of the matching data only: EDA, a fitted distribution with a Q-Q plot, a binomial
+goodness-of-fit test, confidence intervals, a paired t-test and a Wilcoxon test, chi-square tests, correlations and a
+logistic regression with rider-clustered errors, each with its assumptions checked and read in plain words. The
+functions are in `ai_lab/stats_analysis.py` (tests: `tests/test_stats_analysis.py`). Open the notebook in VS Code
+or Jupyter with the `venv-analysis` interpreter; it is saved with its results.
 
 The old OSRM matrix and the zone catalog (`simulation/`) are committed, so all of this works offline (except
 `profile_boston`, which needs the Kaggle CSV). The AI travel-time files in `app/ai/data/` are committed too: v2 (66
