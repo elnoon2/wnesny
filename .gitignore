@@ -42,3 +42,8 @@ data/cleaned/*
 # Large simulated AI data: python -m ai_lab.generate rebuilds them byte for byte
 ai_lab/data/pairs.csv
 ai_lab/data/hidden_truth.csv
+
+# Demo video: the tool environment and the large outputs (the scripts and the storyboard are committed)
+venv-video/
+video/raw/
+video/out/
