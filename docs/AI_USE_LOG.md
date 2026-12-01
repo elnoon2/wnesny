@@ -323,3 +323,24 @@ One entry per use of an AI tool on this project: what it produced, how it was ch
 - **Packages:** nbformat, nbclient and ipykernel installed into `venv-analysis` with the owner's approval.
 - **Not changed:** the test split, the frozen results, the app.
 - **Reviewed and understood by:**
+
+## 2026-12-01: Demo video tooling (video/)
+
+- **Tool:** Claude Code (model Claude Opus 5.5).
+- **Why:** the team needed a demo video of the whole system for the defense, recorded from the real app.
+- **What was generated:** the `video/` folder: `make_video.py` (command line with `--list` and `--scene`),
+  `storyboard.py` (scenes, captions, narration), `scratch_app.py` (a throwaway copy of the app on port 5098 with its
+  own temporary database), `browser.py` and `scenes/` (Playwright recorders for eight scenes), `cards.py` (title,
+  closing and caption band), `editing.py` (ffmpeg editing), `srt.py`; `storyboard.md`, `narration_script.md`,
+  `README.md`, `config.json` (team names left as placeholders); `requirements-video.txt`; `tests/test_video_tooling.py`
+  (13 tests); three lines in `.gitignore`. The app, its templates, data and existing tests were not changed.
+- **Result:** `video/out/wnesny_demo.mp4`, 4:58, 1920x1080, 30 fps, captions burned in and as `.srt`, a silent track
+  for the team's own voice. Every screen is the real app with demo accounts.
+- **Checks run:** the tooling tests; ffmpeg probe and a full decode of the final file; frames of every scene and the
+  contact sheet looked at one by one (fixed: hidden headings, a result shown off screen, captions that said more than
+  the screen showed).
+- **Network:** packages into the new `venv-video`, the map tiles and the public OSRM routing server (approved by the
+  owner); no geocoding searches.
+- **App issue found, not fixed:** the pickup and drop-off from a search are not carried into the request form on the
+  ride page, so the rider marks them again (`templates/rides/detail.html` prefills only from a saved quote).
+- **Reviewed and understood by:**
