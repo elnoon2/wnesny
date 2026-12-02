@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import textarea_field %}
+{% from "components/choices.html" import star_input %}
+{% from "components/notice.html" import form_summary %}
+{% from "components/rows.html" import ride_route %}
+
+{% set ride = context.ride %}
+{% set role = 'passenger' if context.role == 'driver' else 'driver' %}
+{% block title %}Rate your {{ role }} · Wnesny{% endblock %}
+{% block flashes %}{% endblock %}{# messages appear inside the form, as its summary #}
+
+{% block content %}
+<div class="wn-column">
+  <p class="small mb-2"><a href="{{ url_for('rides.detail', ride_id=ride.id) }}">Back to the ride</a></p>
+  {# The reviewee is decided by review_service (get_review_context), never by this form. #}
+  <h1 class="mb-1">Rate your {{ role }}</h1>
+  <p class="lead mb-1" id="reviewee">{{ context.reviewee.name }}</p>
+  <p class="text-muted mb-3">Your {{ role }} on this ride.</p>
+  <div class="wn-column__ride">{{ ride_route(ride, link=false) }}</div>
+
+  <form method="post" action="{{ url_for('reviews.new', ride_id=ride.id) }}" novalidate data-check class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ form_summary() }}
+    {{ star_input('rating', 'How was the ride with ' ~ context.reviewee.name ~ '?', chosen=form.get('rating'),
+                  required_message='Choose a rating from 1 to 5 stars.') }}
+    {{ textarea_field('comment', 'Comment', value=form.get('comment', ''), rows=4, maxlength=max_length,
+                      placeholder='What was the shared journey like?', count_from=max_length - 50) }}
+    <p class="wn-explain" id="review-explain">Your rating and comment appear on their public profile with your name.
+      You can't edit them afterwards.</p>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Submit rating</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

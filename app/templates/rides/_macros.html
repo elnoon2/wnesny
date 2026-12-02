@@ -1,0 +1,73 @@
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge as component_status_badge %}
+{% from "components/route.html" import route_strip %}
+{% from "_people.html" import rating_summary %}
+
+{# Kept for the pages that import it from here; the badge itself lives in components/badges.html. #}
+{% macro status_badge(status) -%}{{ component_status_badge(status) }}{%- endmacro %}
+
+{% set MATCH_NOTE = "Match = the model's expected chance of a good trip (rated 4 or 5), from shared interests, the route, the time and preferences. It describes the trip estimate only, not the person." %}
+
+{# The match note as visible plain text (once on the list page, and on the ride page). #}
+{% macro match_note() %}
+  <p class="wn-note" id="match-note">{{ icon('info-circle', size="sm") }}<span>{{ MATCH_NOTE }}</span></p>
+{% endmacro %}
+
+{# "Match 82%". Quieter below the low-score threshold. The info icon points to the visible note. #}
+{% macro match_badge(score, low=35) -%}
+  {%- if score is not none -%}
+    <span class="wn-match{% if score < low %} wn-match--low{% endif %}" aria-describedby="match-note">Match {{ score }}%</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{# Reasons on the ride page, followed by the visible note. #}
+{% macro match_reasons(match) %}
+  {% if match and match.score is not none %}
+    {% if match.reasons %}
+      <ul class="mb-2 ps-3 match-reasons">
+        {% for reason in match.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {{ match_note() }}
+  {% endif %}
+{% endmacro %}
+
+{# Ride card: the whole card is one link (stretched over the card from the route's first stop). #}
+{% macro ride_card(ride, show_status=false, show_driver=true, match=none, rating=none, low=35, link_args={}) %}
+<article class="wn-ride-card">
+  <div class="d-flex justify-content-between align-items-center gap-2">
+    <span class="wn-meta">{{ ride.departure_time|datetime('%a %d %b') }}</span>
+    {% if show_status %}{{ status_badge(ride.status) }}{% endif %}
+  </div>
+  {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival,
+                 origin_link=url_for('rides.detail', ride_id=ride.id, **link_args),
+                 link_label='Ride from ' ~ ride.origin ~ ' to ' ~ ride.destination ~ ', ' ~ ride.departure_time|datetime('%a %d %b at %H:%M')) }}
+  {% if show_driver %}
+    <div class="wn-ride-card__people">
+      <span class="wn-ride-card__driver">{{ ride.driver.name }}</span>
+      {% if rating is not none %}{{ rating_summary(rating) }}{% endif %}
+    </div>
+  {% endif %}
+  {% if match and match.get('offer') %}
+    <p class="wn-ride-card__offer">
+      {% if match.get('best_value') %}<span class="wn-best-badge">{{ icon('circle-check', size="sm") }}Best value</span>{% endif %}
+      Estimated contribution {{ match.offer.total_label }}, pickup about {{ match.offer.pickup_at|datetime('%H:%M') }}
+    </p>
+  {% endif %}
+  {% if match %}
+    {% set shared = match.get('shared_interests') or [] %}
+    {% if shared %}<p class="wn-ride-card__shares">Shares {{ shared|join(', ') }}</p>{% endif %}
+    {% set other_reasons = (match.get('reason_items') or [])|rejectattr('0', 'equalto', 'interests')|map(attribute='1')|list %}
+    {% if other_reasons %}
+      <ul class="wn-ride-card__reasons">{% for reason in other_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    {% endif %}
+  {% endif %}
+  {% set has_map = ride.origin_lat is not none or ride.destination_lat is not none %}
+  {% if has_map or (match and match.score is not none) %}
+    <div class="wn-ride-card__foot">
+      <span>{% if has_map %}<span class="wn-meta">{{ icon('map-2', size="sm") }}Map available</span>{% endif %}</span>
+      {% if match %}{{ match_badge(match.score, low) }}{% endif %}
+    </div>
+  {% endif %}
+</article>
+{% endmacro %}

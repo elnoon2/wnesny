@@ -1,0 +1,8 @@
+{# Tabler icon from the self-hosted sprite (app/static/icons). Decorative by default; pass `label` when the icon
+   carries meaning on its own. Usage: {% from "components/icon.html" import icon %} {{ icon("car") }} #}
+{% macro icon(name, label=none, size="") -%}
+  <svg class="wn-icon{% if size %} wn-icon--{{ size }}{% endif %}"
+       {%- if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true" focusable="false"{% endif %}>
+    <use href="{{ url_for('static', filename='icons/tabler-sprite.svg') }}#{{ name }}"></use>
+  </svg>
+{%- endmacro %}

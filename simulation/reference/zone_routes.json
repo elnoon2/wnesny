@@ -1,0 +1,3207 @@
+{
+ "source": "OSRM demo server (router.project-osrm.org) via app.services.geo_service.get_route_table; car profile, free-flow durations (no live traffic). Map data (c) OpenStreetMap contributors.",
+ "retrieved": "2026-11-23",
+ "verified": true,
+ "points": [
+  {
+   "id": "downtown:0",
+   "zone": "downtown",
+   "name": "Tahrir Square",
+   "lat": 30.04439,
+   "lng": 31.23575
+  },
+  {
+   "id": "downtown:1",
+   "zone": "downtown",
+   "name": "Ramses Station",
+   "lat": 30.06185,
+   "lng": 31.24602
+  },
+  {
+   "id": "zamalek:0",
+   "zone": "zamalek",
+   "name": "Cairo Opera House",
+   "lat": 30.04258,
+   "lng": 31.22407
+  },
+  {
+   "id": "dokki:0",
+   "zone": "dokki",
+   "name": "Dokki Square",
+   "lat": 30.03823,
+   "lng": 31.21136
+  },
+  {
+   "id": "mohandessin:0",
+   "zone": "mohandessin",
+   "name": "Mostafa Mahmoud Square",
+   "lat": 30.05326,
+   "lng": 31.20186
+  },
+  {
+   "id": "giza_square:0",
+   "zone": "giza_square",
+   "name": "Cairo University",
+   "lat": 30.02681,
+   "lng": 31.20592
+  },
+  {
+   "id": "haram:0",
+   "zone": "haram",
+   "name": "Great Pyramid of Giza",
+   "lat": 29.97916,
+   "lng": 31.13421
+  },
+  {
+   "id": "haram:1",
+   "zone": "haram",
+   "name": "Grand Egyptian Museum",
+   "lat": 29.99458,
+   "lng": 31.11907
+  },
+  {
+   "id": "maadi:0",
+   "zone": "maadi",
+   "name": "Maadi Metro Station",
+   "lat": 29.97018,
+   "lng": 31.25056
+  },
+  {
+   "id": "maadi:1",
+   "zone": "maadi",
+   "name": "Maadi Grand Mall",
+   "lat": 29.96557,
+   "lng": 31.27012
+  },
+  {
+   "id": "nasr_city:0",
+   "zone": "nasr_city",
+   "name": "City Stars",
+   "lat": 30.07327,
+   "lng": 31.34587
+  },
+  {
+   "id": "nasr_city:1",
+   "zone": "nasr_city",
+   "name": "Al-Azhar University (Nasr City)",
+   "lat": 30.05375,
+   "lng": 31.32475
+  },
+  {
+   "id": "heliopolis:0",
+   "zone": "heliopolis",
+   "name": "Baron Empain Palace",
+   "lat": 30.08665,
+   "lng": 31.33024
+  },
+  {
+   "id": "heliopolis:1",
+   "zone": "heliopolis",
+   "name": "Korba",
+   "lat": 30.09079,
+   "lng": 31.32405
+  },
+  {
+   "id": "abbassia:0",
+   "zone": "abbassia",
+   "name": "Ain Shams University",
+   "lat": 30.07547,
+   "lng": 31.29041
+  },
+  {
+   "id": "mokattam:0",
+   "zone": "mokattam",
+   "name": "Middle Plateau",
+   "lat": 29.99967,
+   "lng": 31.29245
+  },
+  {
+   "id": "new_cairo:0",
+   "zone": "new_cairo",
+   "name": "American University in Cairo (New Cairo)",
+   "lat": 30.01917,
+   "lng": 31.50374
+  },
+  {
+   "id": "new_cairo:1",
+   "zone": "new_cairo",
+   "name": "Point 90 Mall",
+   "lat": 30.02026,
+   "lng": 31.49472
+  },
+  {
+   "id": "sixth_october:0",
+   "zone": "sixth_october",
+   "name": "Mall of Arabia",
+   "lat": 29.99728,
+   "lng": 30.96498
+  },
+  {
+   "id": "sixth_october:1",
+   "zone": "sixth_october",
+   "name": "El Hosary Square",
+   "lat": 29.97245,
+   "lng": 30.94481
+  },
+  {
+   "id": "sixth_october:2",
+   "zone": "sixth_october",
+   "name": "Mall of Egypt",
+   "lat": 29.97213,
+   "lng": 31.01706
+  },
+  {
+   "id": "sheikh_zayed:0",
+   "zone": "sheikh_zayed",
+   "name": "Arkan Plaza",
+   "lat": 30.02022,
+   "lng": 31.0033
+  },
+  {
+   "id": "sheikh_zayed:1",
+   "zone": "sheikh_zayed",
+   "name": "Zayed Mall area",
+   "lat": 30.03088,
+   "lng": 30.99735
+  }
+ ],
+ "routes": [
+  {
+   "from": "downtown:0",
+   "to": "downtown:1",
+   "distance_m": 5339,
+   "duration_s": 306
+  },
+  {
+   "from": "downtown:0",
+   "to": "zamalek:0",
+   "distance_m": 1943,
+   "duration_s": 198
+  },
+  {
+   "from": "downtown:0",
+   "to": "dokki:0",
+   "distance_m": 4108,
+   "duration_s": 244
+  },
+  {
+   "from": "downtown:0",
+   "to": "mohandessin:0",
+   "distance_m": 4756,
+   "duration_s": 265
+  },
+  {
+   "from": "downtown:0",
+   "to": "giza_square:0",
+   "distance_m": 4995,
+   "duration_s": 358
+  },
+  {
+   "from": "downtown:0",
+   "to": "haram:0",
+   "distance_m": 16463,
+   "duration_s": 1202
+  },
+  {
+   "from": "downtown:0",
+   "to": "haram:1",
+   "distance_m": 16830,
+   "duration_s": 1163
+  },
+  {
+   "from": "downtown:0",
+   "to": "maadi:0",
+   "distance_m": 9941,
+   "duration_s": 869
+  },
+  {
+   "from": "downtown:0",
+   "to": "maadi:1",
+   "distance_m": 13641,
+   "duration_s": 1044
+  },
+  {
+   "from": "downtown:0",
+   "to": "nasr_city:0",
+   "distance_m": 15250,
+   "duration_s": 847
+  },
+  {
+   "from": "downtown:0",
+   "to": "nasr_city:1",
+   "distance_m": 12819,
+   "duration_s": 736
+  },
+  {
+   "from": "downtown:0",
+   "to": "heliopolis:0",
+   "distance_m": 12128,
+   "duration_s": 718
+  },
+  {
+   "from": "downtown:0",
+   "to": "heliopolis:1",
+   "distance_m": 11481,
+   "duration_s": 650
+  },
+  {
+   "from": "downtown:0",
+   "to": "abbassia:0",
+   "distance_m": 7294,
+   "duration_s": 460
+  },
+  {
+   "from": "downtown:0",
+   "to": "mokattam:0",
+   "distance_m": 12224,
+   "duration_s": 779
+  },
+  {
+   "from": "downtown:0",
+   "to": "new_cairo:0",
+   "distance_m": 35985,
+   "duration_s": 2107
+  },
+  {
+   "from": "downtown:0",
+   "to": "new_cairo:1",
+   "distance_m": 35522,
+   "duration_s": 1959
+  },
+  {
+   "from": "downtown:0",
+   "to": "sixth_october:0",
+   "distance_m": 30826,
+   "duration_s": 1694
+  },
+  {
+   "from": "downtown:0",
+   "to": "sixth_october:1",
+   "distance_m": 34832,
+   "duration_s": 1917
+  },
+  {
+   "from": "downtown:0",
+   "to": "sixth_october:2",
+   "distance_m": 30100,
+   "duration_s": 1463
+  },
+  {
+   "from": "downtown:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 26195,
+   "duration_s": 1444
+  },
+  {
+   "from": "downtown:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 27038,
+   "duration_s": 1472
+  },
+  {
+   "from": "downtown:1",
+   "to": "downtown:0",
+   "distance_m": 2942,
+   "duration_s": 220
+  },
+  {
+   "from": "downtown:1",
+   "to": "zamalek:0",
+   "distance_m": 4622,
+   "duration_s": 404
+  },
+  {
+   "from": "downtown:1",
+   "to": "dokki:0",
+   "distance_m": 6787,
+   "duration_s": 450
+  },
+  {
+   "from": "downtown:1",
+   "to": "mohandessin:0",
+   "distance_m": 6073,
+   "duration_s": 375
+  },
+  {
+   "from": "downtown:1",
+   "to": "giza_square:0",
+   "distance_m": 7673,
+   "duration_s": 564
+  },
+  {
+   "from": "downtown:1",
+   "to": "haram:0",
+   "distance_m": 19142,
+   "duration_s": 1407
+  },
+  {
+   "from": "downtown:1",
+   "to": "haram:1",
+   "distance_m": 20786,
+   "duration_s": 1299
+  },
+  {
+   "from": "downtown:1",
+   "to": "maadi:0",
+   "distance_m": 12412,
+   "duration_s": 1056
+  },
+  {
+   "from": "downtown:1",
+   "to": "maadi:1",
+   "distance_m": 16112,
+   "duration_s": 1231
+  },
+  {
+   "from": "downtown:1",
+   "to": "nasr_city:0",
+   "distance_m": 13745,
+   "duration_s": 839
+  },
+  {
+   "from": "downtown:1",
+   "to": "nasr_city:1",
+   "distance_m": 11313,
+   "duration_s": 727
+  },
+  {
+   "from": "downtown:1",
+   "to": "heliopolis:0",
+   "distance_m": 10623,
+   "duration_s": 709
+  },
+  {
+   "from": "downtown:1",
+   "to": "heliopolis:1",
+   "distance_m": 9976,
+   "duration_s": 641
+  },
+  {
+   "from": "downtown:1",
+   "to": "abbassia:0",
+   "distance_m": 5788,
+   "duration_s": 451
+  },
+  {
+   "from": "downtown:1",
+   "to": "mokattam:0",
+   "distance_m": 13154,
+   "duration_s": 960
+  },
+  {
+   "from": "downtown:1",
+   "to": "new_cairo:0",
+   "distance_m": 34479,
+   "duration_s": 2098
+  },
+  {
+   "from": "downtown:1",
+   "to": "new_cairo:1",
+   "distance_m": 34016,
+   "duration_s": 1950
+  },
+  {
+   "from": "downtown:1",
+   "to": "sixth_october:0",
+   "distance_m": 31157,
+   "duration_s": 1750
+  },
+  {
+   "from": "downtown:1",
+   "to": "sixth_october:1",
+   "distance_m": 35163,
+   "duration_s": 1972
+  },
+  {
+   "from": "downtown:1",
+   "to": "sixth_october:2",
+   "distance_m": 32778,
+   "duration_s": 1669
+  },
+  {
+   "from": "downtown:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 26527,
+   "duration_s": 1499
+  },
+  {
+   "from": "downtown:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 27370,
+   "duration_s": 1527
+  },
+  {
+   "from": "zamalek:0",
+   "to": "downtown:0",
+   "distance_m": 1648,
+   "duration_s": 197
+  },
+  {
+   "from": "zamalek:0",
+   "to": "downtown:1",
+   "distance_m": 6632,
+   "duration_s": 477
+  },
+  {
+   "from": "zamalek:0",
+   "to": "dokki:0",
+   "distance_m": 3015,
+   "duration_s": 281
+  },
+  {
+   "from": "zamalek:0",
+   "to": "mohandessin:0",
+   "distance_m": 4403,
+   "duration_s": 394
+  },
+  {
+   "from": "zamalek:0",
+   "to": "giza_square:0",
+   "distance_m": 3902,
+   "duration_s": 395
+  },
+  {
+   "from": "zamalek:0",
+   "to": "haram:0",
+   "distance_m": 15370,
+   "duration_s": 1239
+  },
+  {
+   "from": "zamalek:0",
+   "to": "haram:1",
+   "distance_m": 15737,
+   "duration_s": 1200
+  },
+  {
+   "from": "zamalek:0",
+   "to": "maadi:0",
+   "distance_m": 10677,
+   "duration_s": 1004
+  },
+  {
+   "from": "zamalek:0",
+   "to": "maadi:1",
+   "distance_m": 14377,
+   "duration_s": 1179
+  },
+  {
+   "from": "zamalek:0",
+   "to": "nasr_city:0",
+   "distance_m": 16542,
+   "duration_s": 1018
+  },
+  {
+   "from": "zamalek:0",
+   "to": "nasr_city:1",
+   "distance_m": 14111,
+   "duration_s": 907
+  },
+  {
+   "from": "zamalek:0",
+   "to": "heliopolis:0",
+   "distance_m": 13421,
+   "duration_s": 889
+  },
+  {
+   "from": "zamalek:0",
+   "to": "heliopolis:1",
+   "distance_m": 12774,
+   "duration_s": 821
+  },
+  {
+   "from": "zamalek:0",
+   "to": "abbassia:0",
+   "distance_m": 8586,
+   "duration_s": 631
+  },
+  {
+   "from": "zamalek:0",
+   "to": "mokattam:0",
+   "distance_m": 12960,
+   "duration_s": 914
+  },
+  {
+   "from": "zamalek:0",
+   "to": "new_cairo:0",
+   "distance_m": 37277,
+   "duration_s": 2278
+  },
+  {
+   "from": "zamalek:0",
+   "to": "new_cairo:1",
+   "distance_m": 36814,
+   "duration_s": 2130
+  },
+  {
+   "from": "zamalek:0",
+   "to": "sixth_october:0",
+   "distance_m": 30858,
+   "duration_s": 1795
+  },
+  {
+   "from": "zamalek:0",
+   "to": "sixth_october:1",
+   "distance_m": 34863,
+   "duration_s": 2017
+  },
+  {
+   "from": "zamalek:0",
+   "to": "sixth_october:2",
+   "distance_m": 29006,
+   "duration_s": 1500
+  },
+  {
+   "from": "zamalek:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 26227,
+   "duration_s": 1544
+  },
+  {
+   "from": "zamalek:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 27070,
+   "duration_s": 1572
+  },
+  {
+   "from": "dokki:0",
+   "to": "downtown:0",
+   "distance_m": 3806,
+   "duration_s": 210
+  },
+  {
+   "from": "dokki:0",
+   "to": "downtown:1",
+   "distance_m": 7907,
+   "duration_s": 413
+  },
+  {
+   "from": "dokki:0",
+   "to": "zamalek:0",
+   "distance_m": 2836,
+   "duration_s": 269
+  },
+  {
+   "from": "dokki:0",
+   "to": "mohandessin:0",
+   "distance_m": 2880,
+   "duration_s": 191
+  },
+  {
+   "from": "dokki:0",
+   "to": "giza_square:0",
+   "distance_m": 4216,
+   "duration_s": 348
+  },
+  {
+   "from": "dokki:0",
+   "to": "haram:0",
+   "distance_m": 16013,
+   "duration_s": 1220
+  },
+  {
+   "from": "dokki:0",
+   "to": "haram:1",
+   "distance_m": 16051,
+   "duration_s": 1154
+  },
+  {
+   "from": "dokki:0",
+   "to": "maadi:0",
+   "distance_m": 12940,
+   "duration_s": 1018
+  },
+  {
+   "from": "dokki:0",
+   "to": "maadi:1",
+   "distance_m": 16640,
+   "duration_s": 1193
+  },
+  {
+   "from": "dokki:0",
+   "to": "nasr_city:0",
+   "distance_m": 17818,
+   "duration_s": 955
+  },
+  {
+   "from": "dokki:0",
+   "to": "nasr_city:1",
+   "distance_m": 15386,
+   "duration_s": 843
+  },
+  {
+   "from": "dokki:0",
+   "to": "heliopolis:0",
+   "distance_m": 14696,
+   "duration_s": 825
+  },
+  {
+   "from": "dokki:0",
+   "to": "heliopolis:1",
+   "distance_m": 14049,
+   "duration_s": 757
+  },
+  {
+   "from": "dokki:0",
+   "to": "abbassia:0",
+   "distance_m": 9861,
+   "duration_s": 567
+  },
+  {
+   "from": "dokki:0",
+   "to": "mokattam:0",
+   "distance_m": 15223,
+   "duration_s": 928
+  },
+  {
+   "from": "dokki:0",
+   "to": "new_cairo:0",
+   "distance_m": 38552,
+   "duration_s": 2214
+  },
+  {
+   "from": "dokki:0",
+   "to": "new_cairo:1",
+   "distance_m": 38089,
+   "duration_s": 2066
+  },
+  {
+   "from": "dokki:0",
+   "to": "sixth_october:0",
+   "distance_m": 30159,
+   "duration_s": 1674
+  },
+  {
+   "from": "dokki:0",
+   "to": "sixth_october:1",
+   "distance_m": 34165,
+   "duration_s": 1896
+  },
+  {
+   "from": "dokki:0",
+   "to": "sixth_october:2",
+   "distance_m": 29652,
+   "duration_s": 1482
+  },
+  {
+   "from": "dokki:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 25528,
+   "duration_s": 1423
+  },
+  {
+   "from": "dokki:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 26371,
+   "duration_s": 1450
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "downtown:0",
+   "distance_m": 4473,
+   "duration_s": 254
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "downtown:1",
+   "distance_m": 8574,
+   "duration_s": 458
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "zamalek:0",
+   "distance_m": 3503,
+   "duration_s": 313
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "dokki:0",
+   "distance_m": 4351,
+   "duration_s": 297
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "giza_square:0",
+   "distance_m": 4296,
+   "duration_s": 375
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "haram:0",
+   "distance_m": 15705,
+   "duration_s": 1160
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "haram:1",
+   "distance_m": 14785,
+   "duration_s": 1050
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "maadi:0",
+   "distance_m": 13606,
+   "duration_s": 1063
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "maadi:1",
+   "distance_m": 19535,
+   "duration_s": 1216
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "nasr_city:0",
+   "distance_m": 18484,
+   "duration_s": 999
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "nasr_city:1",
+   "distance_m": 16053,
+   "duration_s": 888
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "heliopolis:0",
+   "distance_m": 15363,
+   "duration_s": 870
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "heliopolis:1",
+   "distance_m": 14716,
+   "duration_s": 802
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "abbassia:0",
+   "distance_m": 10528,
+   "duration_s": 612
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "mokattam:0",
+   "distance_m": 15890,
+   "duration_s": 973
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "new_cairo:0",
+   "distance_m": 39219,
+   "duration_s": 2259
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "new_cairo:1",
+   "distance_m": 38756,
+   "duration_s": 2111
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "sixth_october:0",
+   "distance_m": 28334,
+   "duration_s": 1546
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "sixth_october:1",
+   "distance_m": 32340,
+   "duration_s": 1768
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "sixth_october:2",
+   "distance_m": 30351,
+   "duration_s": 1494
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 23704,
+   "duration_s": 1296
+  },
+  {
+   "from": "mohandessin:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 24547,
+   "duration_s": 1323
+  },
+  {
+   "from": "giza_square:0",
+   "to": "downtown:0",
+   "distance_m": 4483,
+   "duration_s": 344
+  },
+  {
+   "from": "giza_square:0",
+   "to": "downtown:1",
+   "distance_m": 9866,
+   "duration_s": 604
+  },
+  {
+   "from": "giza_square:0",
+   "to": "zamalek:0",
+   "distance_m": 4796,
+   "duration_s": 459
+  },
+  {
+   "from": "giza_square:0",
+   "to": "dokki:0",
+   "distance_m": 1960,
+   "duration_s": 191
+  },
+  {
+   "from": "giza_square:0",
+   "to": "mohandessin:0",
+   "distance_m": 5294,
+   "duration_s": 379
+  },
+  {
+   "from": "giza_square:0",
+   "to": "haram:0",
+   "distance_m": 14069,
+   "duration_s": 1135
+  },
+  {
+   "from": "giza_square:0",
+   "to": "haram:1",
+   "distance_m": 14020,
+   "duration_s": 1078
+  },
+  {
+   "from": "giza_square:0",
+   "to": "maadi:0",
+   "distance_m": 11153,
+   "duration_s": 971
+  },
+  {
+   "from": "giza_square:0",
+   "to": "maadi:1",
+   "distance_m": 16893,
+   "duration_s": 1118
+  },
+  {
+   "from": "giza_square:0",
+   "to": "nasr_city:0",
+   "distance_m": 19777,
+   "duration_s": 1145
+  },
+  {
+   "from": "giza_square:0",
+   "to": "nasr_city:1",
+   "distance_m": 17346,
+   "duration_s": 1034
+  },
+  {
+   "from": "giza_square:0",
+   "to": "heliopolis:0",
+   "distance_m": 16656,
+   "duration_s": 1016
+  },
+  {
+   "from": "giza_square:0",
+   "to": "heliopolis:1",
+   "distance_m": 16008,
+   "duration_s": 948
+  },
+  {
+   "from": "giza_square:0",
+   "to": "abbassia:0",
+   "distance_m": 11821,
+   "duration_s": 758
+  },
+  {
+   "from": "giza_square:0",
+   "to": "mokattam:0",
+   "distance_m": 13436,
+   "duration_s": 875
+  },
+  {
+   "from": "giza_square:0",
+   "to": "new_cairo:0",
+   "distance_m": 41345,
+   "duration_s": 2351
+  },
+  {
+   "from": "giza_square:0",
+   "to": "new_cairo:1",
+   "distance_m": 39574,
+   "duration_s": 2137
+  },
+  {
+   "from": "giza_square:0",
+   "to": "sixth_october:0",
+   "distance_m": 32119,
+   "duration_s": 1864
+  },
+  {
+   "from": "giza_square:0",
+   "to": "sixth_october:1",
+   "distance_m": 37751,
+   "duration_s": 1933
+  },
+  {
+   "from": "giza_square:0",
+   "to": "sixth_october:2",
+   "distance_m": 27708,
+   "duration_s": 1397
+  },
+  {
+   "from": "giza_square:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 27488,
+   "duration_s": 1614
+  },
+  {
+   "from": "giza_square:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 28331,
+   "duration_s": 1641
+  },
+  {
+   "from": "haram:0",
+   "to": "downtown:0",
+   "distance_m": 14849,
+   "duration_s": 1080
+  },
+  {
+   "from": "haram:0",
+   "to": "downtown:1",
+   "distance_m": 20366,
+   "duration_s": 1358
+  },
+  {
+   "from": "haram:0",
+   "to": "zamalek:0",
+   "distance_m": 15010,
+   "duration_s": 1176
+  },
+  {
+   "from": "haram:0",
+   "to": "dokki:0",
+   "distance_m": 12949,
+   "duration_s": 988
+  },
+  {
+   "from": "haram:0",
+   "to": "mohandessin:0",
+   "distance_m": 14668,
+   "duration_s": 1072
+  },
+  {
+   "from": "haram:0",
+   "to": "giza_square:0",
+   "distance_m": 11572,
+   "duration_s": 954
+  },
+  {
+   "from": "haram:0",
+   "to": "haram:1",
+   "distance_m": 5657,
+   "duration_s": 562
+  },
+  {
+   "from": "haram:0",
+   "to": "maadi:0",
+   "distance_m": 15954,
+   "duration_s": 1257
+  },
+  {
+   "from": "haram:0",
+   "to": "maadi:1",
+   "distance_m": 18806,
+   "duration_s": 1336
+  },
+  {
+   "from": "haram:0",
+   "to": "nasr_city:0",
+   "distance_m": 30277,
+   "duration_s": 1899
+  },
+  {
+   "from": "haram:0",
+   "to": "nasr_city:1",
+   "distance_m": 27846,
+   "duration_s": 1788
+  },
+  {
+   "from": "haram:0",
+   "to": "heliopolis:0",
+   "distance_m": 27155,
+   "duration_s": 1770
+  },
+  {
+   "from": "haram:0",
+   "to": "heliopolis:1",
+   "distance_m": 26508,
+   "duration_s": 1702
+  },
+  {
+   "from": "haram:0",
+   "to": "abbassia:0",
+   "distance_m": 22320,
+   "duration_s": 1512
+  },
+  {
+   "from": "haram:0",
+   "to": "mokattam:0",
+   "distance_m": 20187,
+   "duration_s": 1308
+  },
+  {
+   "from": "haram:0",
+   "to": "new_cairo:0",
+   "distance_m": 43258,
+   "duration_s": 2568
+  },
+  {
+   "from": "haram:0",
+   "to": "new_cairo:1",
+   "distance_m": 41487,
+   "duration_s": 2354
+  },
+  {
+   "from": "haram:0",
+   "to": "sixth_october:0",
+   "distance_m": 27388,
+   "duration_s": 1539
+  },
+  {
+   "from": "haram:0",
+   "to": "sixth_october:1",
+   "distance_m": 27644,
+   "duration_s": 1587
+  },
+  {
+   "from": "haram:0",
+   "to": "sixth_october:2",
+   "distance_m": 17601,
+   "duration_s": 1051
+  },
+  {
+   "from": "haram:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 22319,
+   "duration_s": 1448
+  },
+  {
+   "from": "haram:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 23162,
+   "duration_s": 1475
+  },
+  {
+   "from": "haram:1",
+   "to": "downtown:0",
+   "distance_m": 16704,
+   "duration_s": 1106
+  },
+  {
+   "from": "haram:1",
+   "to": "downtown:1",
+   "distance_m": 22088,
+   "duration_s": 1365
+  },
+  {
+   "from": "haram:1",
+   "to": "zamalek:0",
+   "distance_m": 17017,
+   "duration_s": 1220
+  },
+  {
+   "from": "haram:1",
+   "to": "dokki:0",
+   "distance_m": 14181,
+   "duration_s": 952
+  },
+  {
+   "from": "haram:1",
+   "to": "mohandessin:0",
+   "distance_m": 13734,
+   "duration_s": 931
+  },
+  {
+   "from": "haram:1",
+   "to": "giza_square:0",
+   "distance_m": 12804,
+   "duration_s": 918
+  },
+  {
+   "from": "haram:1",
+   "to": "haram:0",
+   "distance_m": 4869,
+   "duration_s": 516
+  },
+  {
+   "from": "haram:1",
+   "to": "maadi:0",
+   "distance_m": 18746,
+   "duration_s": 1394
+  },
+  {
+   "from": "haram:1",
+   "to": "maadi:1",
+   "distance_m": 21598,
+   "duration_s": 1472
+  },
+  {
+   "from": "haram:1",
+   "to": "nasr_city:0",
+   "distance_m": 31999,
+   "duration_s": 1906
+  },
+  {
+   "from": "haram:1",
+   "to": "nasr_city:1",
+   "distance_m": 29567,
+   "duration_s": 1795
+  },
+  {
+   "from": "haram:1",
+   "to": "heliopolis:0",
+   "distance_m": 28877,
+   "duration_s": 1777
+  },
+  {
+   "from": "haram:1",
+   "to": "heliopolis:1",
+   "distance_m": 28230,
+   "duration_s": 1709
+  },
+  {
+   "from": "haram:1",
+   "to": "abbassia:0",
+   "distance_m": 24042,
+   "duration_s": 1519
+  },
+  {
+   "from": "haram:1",
+   "to": "mokattam:0",
+   "distance_m": 22979,
+   "duration_s": 1445
+  },
+  {
+   "from": "haram:1",
+   "to": "new_cairo:0",
+   "distance_m": 46050,
+   "duration_s": 2705
+  },
+  {
+   "from": "haram:1",
+   "to": "new_cairo:1",
+   "distance_m": 44279,
+   "duration_s": 2491
+  },
+  {
+   "from": "haram:1",
+   "to": "sixth_october:0",
+   "distance_m": 23556,
+   "duration_s": 1408
+  },
+  {
+   "from": "haram:1",
+   "to": "sixth_october:1",
+   "distance_m": 23812,
+   "duration_s": 1456
+  },
+  {
+   "from": "haram:1",
+   "to": "sixth_october:2",
+   "distance_m": 13770,
+   "duration_s": 920
+  },
+  {
+   "from": "haram:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 17281,
+   "duration_s": 1167
+  },
+  {
+   "from": "haram:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 18124,
+   "duration_s": 1194
+  },
+  {
+   "from": "maadi:0",
+   "to": "downtown:0",
+   "distance_m": 9958,
+   "duration_s": 886
+  },
+  {
+   "from": "maadi:0",
+   "to": "downtown:1",
+   "distance_m": 15034,
+   "duration_s": 1178
+  },
+  {
+   "from": "maadi:0",
+   "to": "zamalek:0",
+   "distance_m": 11638,
+   "duration_s": 1070
+  },
+  {
+   "from": "maadi:0",
+   "to": "dokki:0",
+   "distance_m": 11105,
+   "duration_s": 958
+  },
+  {
+   "from": "maadi:0",
+   "to": "mohandessin:0",
+   "distance_m": 14450,
+   "duration_s": 1137
+  },
+  {
+   "from": "maadi:0",
+   "to": "giza_square:0",
+   "distance_m": 11504,
+   "duration_s": 1043
+  },
+  {
+   "from": "maadi:0",
+   "to": "haram:0",
+   "distance_m": 19163,
+   "duration_s": 1556
+  },
+  {
+   "from": "maadi:0",
+   "to": "haram:1",
+   "distance_m": 20285,
+   "duration_s": 1584
+  },
+  {
+   "from": "maadi:0",
+   "to": "maadi:1",
+   "distance_m": 2844,
+   "duration_s": 386
+  },
+  {
+   "from": "maadi:0",
+   "to": "nasr_city:0",
+   "distance_m": 24460,
+   "duration_s": 1630
+  },
+  {
+   "from": "maadi:0",
+   "to": "nasr_city:1",
+   "distance_m": 20445,
+   "duration_s": 1468
+  },
+  {
+   "from": "maadi:0",
+   "to": "heliopolis:0",
+   "distance_m": 21338,
+   "duration_s": 1500
+  },
+  {
+   "from": "maadi:0",
+   "to": "heliopolis:1",
+   "distance_m": 20711,
+   "duration_s": 1512
+  },
+  {
+   "from": "maadi:0",
+   "to": "abbassia:0",
+   "distance_m": 16524,
+   "duration_s": 1322
+  },
+  {
+   "from": "maadi:0",
+   "to": "mokattam:0",
+   "distance_m": 10188,
+   "duration_s": 909
+  },
+  {
+   "from": "maadi:0",
+   "to": "new_cairo:0",
+   "distance_m": 34148,
+   "duration_s": 2187
+  },
+  {
+   "from": "maadi:0",
+   "to": "new_cairo:1",
+   "distance_m": 32377,
+   "duration_s": 1974
+  },
+  {
+   "from": "maadi:0",
+   "to": "sixth_october:0",
+   "distance_m": 39730,
+   "duration_s": 2230
+  },
+  {
+   "from": "maadi:0",
+   "to": "sixth_october:1",
+   "distance_m": 39986,
+   "duration_s": 2278
+  },
+  {
+   "from": "maadi:0",
+   "to": "sixth_october:2",
+   "distance_m": 29943,
+   "duration_s": 1742
+  },
+  {
+   "from": "maadi:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 36519,
+   "duration_s": 2292
+  },
+  {
+   "from": "maadi:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 37363,
+   "duration_s": 2319
+  },
+  {
+   "from": "maadi:1",
+   "to": "downtown:0",
+   "distance_m": 12460,
+   "duration_s": 989
+  },
+  {
+   "from": "maadi:1",
+   "to": "downtown:1",
+   "distance_m": 17536,
+   "duration_s": 1281
+  },
+  {
+   "from": "maadi:1",
+   "to": "zamalek:0",
+   "distance_m": 14140,
+   "duration_s": 1173
+  },
+  {
+   "from": "maadi:1",
+   "to": "dokki:0",
+   "distance_m": 13607,
+   "duration_s": 1061
+  },
+  {
+   "from": "maadi:1",
+   "to": "mohandessin:0",
+   "distance_m": 17264,
+   "duration_s": 1147
+  },
+  {
+   "from": "maadi:1",
+   "to": "giza_square:0",
+   "distance_m": 14006,
+   "duration_s": 1146
+  },
+  {
+   "from": "maadi:1",
+   "to": "haram:0",
+   "distance_m": 20136,
+   "duration_s": 1512
+  },
+  {
+   "from": "maadi:1",
+   "to": "haram:1",
+   "distance_m": 21257,
+   "duration_s": 1540
+  },
+  {
+   "from": "maadi:1",
+   "to": "maadi:0",
+   "distance_m": 2419,
+   "duration_s": 304
+  },
+  {
+   "from": "maadi:1",
+   "to": "nasr_city:0",
+   "distance_m": 21416,
+   "duration_s": 1468
+  },
+  {
+   "from": "maadi:1",
+   "to": "nasr_city:1",
+   "distance_m": 18892,
+   "duration_s": 1268
+  },
+  {
+   "from": "maadi:1",
+   "to": "heliopolis:0",
+   "distance_m": 19930,
+   "duration_s": 1397
+  },
+  {
+   "from": "maadi:1",
+   "to": "heliopolis:1",
+   "distance_m": 21769,
+   "duration_s": 1431
+  },
+  {
+   "from": "maadi:1",
+   "to": "abbassia:0",
+   "distance_m": 17394,
+   "duration_s": 1256
+  },
+  {
+   "from": "maadi:1",
+   "to": "mokattam:0",
+   "distance_m": 7297,
+   "duration_s": 632
+  },
+  {
+   "from": "maadi:1",
+   "to": "new_cairo:0",
+   "distance_m": 31257,
+   "duration_s": 1910
+  },
+  {
+   "from": "maadi:1",
+   "to": "new_cairo:1",
+   "distance_m": 29486,
+   "duration_s": 1697
+  },
+  {
+   "from": "maadi:1",
+   "to": "sixth_october:0",
+   "distance_m": 40702,
+   "duration_s": 2186
+  },
+  {
+   "from": "maadi:1",
+   "to": "sixth_october:1",
+   "distance_m": 40958,
+   "duration_s": 2234
+  },
+  {
+   "from": "maadi:1",
+   "to": "sixth_october:2",
+   "distance_m": 30915,
+   "duration_s": 1698
+  },
+  {
+   "from": "maadi:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 37492,
+   "duration_s": 2248
+  },
+  {
+   "from": "maadi:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 38335,
+   "duration_s": 2275
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "downtown:0",
+   "distance_m": 14875,
+   "duration_s": 954
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "downtown:1",
+   "distance_m": 12236,
+   "duration_s": 808
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "zamalek:0",
+   "distance_m": 16555,
+   "duration_s": 1138
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "dokki:0",
+   "distance_m": 19104,
+   "duration_s": 1168
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "mohandessin:0",
+   "distance_m": 18013,
+   "duration_s": 1086
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "giza_square:0",
+   "distance_m": 19991,
+   "duration_s": 1281
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "haram:0",
+   "distance_m": 31459,
+   "duration_s": 2125
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "haram:1",
+   "distance_m": 32726,
+   "duration_s": 2010
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "maadi:0",
+   "distance_m": 22590,
+   "duration_s": 1676
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "maadi:1",
+   "distance_m": 20540,
+   "duration_s": 1436
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "nasr_city:1",
+   "distance_m": 5388,
+   "duration_s": 443
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "heliopolis:0",
+   "distance_m": 5729,
+   "duration_s": 492
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "heliopolis:1",
+   "distance_m": 6626,
+   "duration_s": 480
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "abbassia:0",
+   "distance_m": 8494,
+   "duration_s": 658
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "mokattam:0",
+   "distance_m": 16697,
+   "duration_s": 1204
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "new_cairo:0",
+   "distance_m": 23485,
+   "duration_s": 1500
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "new_cairo:1",
+   "distance_m": 23022,
+   "duration_s": 1352
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "sixth_october:0",
+   "distance_m": 43098,
+   "duration_s": 2461
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "sixth_october:1",
+   "distance_m": 47104,
+   "duration_s": 2683
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "sixth_october:2",
+   "distance_m": 42436,
+   "duration_s": 2366
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 38467,
+   "duration_s": 2210
+  },
+  {
+   "from": "nasr_city:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 39310,
+   "duration_s": 2238
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "downtown:0",
+   "distance_m": 13509,
+   "duration_s": 782
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "downtown:1",
+   "distance_m": 10870,
+   "duration_s": 636
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "zamalek:0",
+   "distance_m": 15189,
+   "duration_s": 966
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "dokki:0",
+   "distance_m": 17738,
+   "duration_s": 996
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "mohandessin:0",
+   "distance_m": 16647,
+   "duration_s": 914
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "giza_square:0",
+   "distance_m": 18625,
+   "duration_s": 1109
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "haram:0",
+   "distance_m": 30093,
+   "duration_s": 1953
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "haram:1",
+   "distance_m": 31360,
+   "duration_s": 1839
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "maadi:0",
+   "distance_m": 21279,
+   "duration_s": 1513
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "maadi:1",
+   "distance_m": 18693,
+   "duration_s": 1317
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "nasr_city:0",
+   "distance_m": 5501,
+   "duration_s": 442
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "heliopolis:0",
+   "distance_m": 5376,
+   "duration_s": 391
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "heliopolis:1",
+   "distance_m": 7215,
+   "duration_s": 425
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "abbassia:0",
+   "distance_m": 7128,
+   "duration_s": 486
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "mokattam:0",
+   "distance_m": 15570,
+   "duration_s": 1053
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "new_cairo:0",
+   "distance_m": 24389,
+   "duration_s": 1722
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "new_cairo:1",
+   "distance_m": 23926,
+   "duration_s": 1574
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "sixth_october:0",
+   "distance_m": 41732,
+   "duration_s": 2289
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "sixth_october:1",
+   "distance_m": 45738,
+   "duration_s": 2511
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "sixth_october:2",
+   "distance_m": 41309,
+   "duration_s": 2215
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 37101,
+   "duration_s": 2038
+  },
+  {
+   "from": "nasr_city:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 37944,
+   "duration_s": 2066
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "downtown:0",
+   "distance_m": 12737,
+   "duration_s": 802
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "downtown:1",
+   "distance_m": 10098,
+   "duration_s": 656
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "zamalek:0",
+   "distance_m": 14417,
+   "duration_s": 986
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "dokki:0",
+   "distance_m": 16967,
+   "duration_s": 1016
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "mohandessin:0",
+   "distance_m": 15876,
+   "duration_s": 934
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "giza_square:0",
+   "distance_m": 17853,
+   "duration_s": 1129
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "haram:0",
+   "distance_m": 29322,
+   "duration_s": 1973
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "haram:1",
+   "distance_m": 30589,
+   "duration_s": 1858
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "maadi:0",
+   "distance_m": 21022,
+   "duration_s": 1549
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "maadi:1",
+   "distance_m": 21215,
+   "duration_s": 1481
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "nasr_city:0",
+   "distance_m": 4226,
+   "duration_s": 374
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "nasr_city:1",
+   "distance_m": 6895,
+   "duration_s": 515
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "heliopolis:1",
+   "distance_m": 2555,
+   "duration_s": 232
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "abbassia:0",
+   "distance_m": 7462,
+   "duration_s": 528
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "mokattam:0",
+   "distance_m": 18087,
+   "duration_s": 1149
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "new_cairo:0",
+   "distance_m": 24960,
+   "duration_s": 1633
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "new_cairo:1",
+   "distance_m": 24497,
+   "duration_s": 1485
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "sixth_october:0",
+   "distance_m": 40960,
+   "duration_s": 2309
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "sixth_october:1",
+   "distance_m": 44966,
+   "duration_s": 2531
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "sixth_october:2",
+   "distance_m": 42958,
+   "duration_s": 2234
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 36329,
+   "duration_s": 2058
+  },
+  {
+   "from": "heliopolis:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 37172,
+   "duration_s": 2086
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "downtown:0",
+   "distance_m": 12706,
+   "duration_s": 693
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "downtown:1",
+   "distance_m": 10066,
+   "duration_s": 547
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "zamalek:0",
+   "distance_m": 14385,
+   "duration_s": 877
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "dokki:0",
+   "distance_m": 16935,
+   "duration_s": 907
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "mohandessin:0",
+   "distance_m": 15844,
+   "duration_s": 826
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "giza_square:0",
+   "distance_m": 17821,
+   "duration_s": 1020
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "haram:0",
+   "distance_m": 29290,
+   "duration_s": 1864
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "haram:1",
+   "distance_m": 30557,
+   "duration_s": 1750
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "maadi:0",
+   "distance_m": 19885,
+   "duration_s": 1418
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "maadi:1",
+   "distance_m": 20077,
+   "duration_s": 1350
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "nasr_city:0",
+   "distance_m": 4224,
+   "duration_s": 294
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "nasr_city:1",
+   "distance_m": 5757,
+   "duration_s": 384
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "heliopolis:0",
+   "distance_m": 2044,
+   "duration_s": 209
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "abbassia:0",
+   "distance_m": 6324,
+   "duration_s": 397
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "mokattam:0",
+   "distance_m": 16950,
+   "duration_s": 1018
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "new_cairo:0",
+   "distance_m": 24958,
+   "duration_s": 1553
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "new_cairo:1",
+   "distance_m": 24495,
+   "duration_s": 1405
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "sixth_october:0",
+   "distance_m": 40928,
+   "duration_s": 2200
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "sixth_october:1",
+   "distance_m": 44934,
+   "duration_s": 2422
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "sixth_october:2",
+   "distance_m": 42926,
+   "duration_s": 2126
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 36297,
+   "duration_s": 1950
+  },
+  {
+   "from": "heliopolis:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 37140,
+   "duration_s": 1977
+  },
+  {
+   "from": "abbassia:0",
+   "to": "downtown:0",
+   "distance_m": 8069,
+   "duration_s": 530
+  },
+  {
+   "from": "abbassia:0",
+   "to": "downtown:1",
+   "distance_m": 5429,
+   "duration_s": 384
+  },
+  {
+   "from": "abbassia:0",
+   "to": "zamalek:0",
+   "distance_m": 9748,
+   "duration_s": 714
+  },
+  {
+   "from": "abbassia:0",
+   "to": "dokki:0",
+   "distance_m": 12298,
+   "duration_s": 744
+  },
+  {
+   "from": "abbassia:0",
+   "to": "mohandessin:0",
+   "distance_m": 11207,
+   "duration_s": 663
+  },
+  {
+   "from": "abbassia:0",
+   "to": "giza_square:0",
+   "distance_m": 13184,
+   "duration_s": 858
+  },
+  {
+   "from": "abbassia:0",
+   "to": "haram:0",
+   "distance_m": 24653,
+   "duration_s": 1701
+  },
+  {
+   "from": "abbassia:0",
+   "to": "haram:1",
+   "distance_m": 25920,
+   "duration_s": 1587
+  },
+  {
+   "from": "abbassia:0",
+   "to": "maadi:0",
+   "distance_m": 17496,
+   "duration_s": 1369
+  },
+  {
+   "from": "abbassia:0",
+   "to": "maadi:1",
+   "distance_m": 16898,
+   "duration_s": 1278
+  },
+  {
+   "from": "abbassia:0",
+   "to": "nasr_city:0",
+   "distance_m": 8609,
+   "duration_s": 616
+  },
+  {
+   "from": "abbassia:0",
+   "to": "nasr_city:1",
+   "distance_m": 7355,
+   "duration_s": 522
+  },
+  {
+   "from": "abbassia:0",
+   "to": "heliopolis:0",
+   "distance_m": 6665,
+   "duration_s": 503
+  },
+  {
+   "from": "abbassia:0",
+   "to": "heliopolis:1",
+   "distance_m": 4734,
+   "duration_s": 343
+  },
+  {
+   "from": "abbassia:0",
+   "to": "mokattam:0",
+   "distance_m": 13945,
+   "duration_s": 971
+  },
+  {
+   "from": "abbassia:0",
+   "to": "new_cairo:0",
+   "distance_m": 29476,
+   "duration_s": 1876
+  },
+  {
+   "from": "abbassia:0",
+   "to": "new_cairo:1",
+   "distance_m": 29013,
+   "duration_s": 1728
+  },
+  {
+   "from": "abbassia:0",
+   "to": "sixth_october:0",
+   "distance_m": 36291,
+   "duration_s": 2037
+  },
+  {
+   "from": "abbassia:0",
+   "to": "sixth_october:1",
+   "distance_m": 40297,
+   "duration_s": 2259
+  },
+  {
+   "from": "abbassia:0",
+   "to": "sixth_october:2",
+   "distance_m": 38289,
+   "duration_s": 1963
+  },
+  {
+   "from": "abbassia:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 31660,
+   "duration_s": 1787
+  },
+  {
+   "from": "abbassia:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 32504,
+   "duration_s": 1814
+  },
+  {
+   "from": "mokattam:0",
+   "to": "downtown:0",
+   "distance_m": 13297,
+   "duration_s": 858
+  },
+  {
+   "from": "mokattam:0",
+   "to": "downtown:1",
+   "distance_m": 14516,
+   "duration_s": 1012
+  },
+  {
+   "from": "mokattam:0",
+   "to": "zamalek:0",
+   "distance_m": 14977,
+   "duration_s": 1042
+  },
+  {
+   "from": "mokattam:0",
+   "to": "dokki:0",
+   "distance_m": 14443,
+   "duration_s": 930
+  },
+  {
+   "from": "mokattam:0",
+   "to": "mohandessin:0",
+   "distance_m": 15478,
+   "duration_s": 1084
+  },
+  {
+   "from": "mokattam:0",
+   "to": "giza_square:0",
+   "distance_m": 14843,
+   "duration_s": 1015
+  },
+  {
+   "from": "mokattam:0",
+   "to": "haram:0",
+   "distance_m": 22536,
+   "duration_s": 1506
+  },
+  {
+   "from": "mokattam:0",
+   "to": "haram:1",
+   "distance_m": 23658,
+   "duration_s": 1534
+  },
+  {
+   "from": "mokattam:0",
+   "to": "maadi:0",
+   "distance_m": 10476,
+   "duration_s": 954
+  },
+  {
+   "from": "mokattam:0",
+   "to": "maadi:1",
+   "distance_m": 8101,
+   "duration_s": 709
+  },
+  {
+   "from": "mokattam:0",
+   "to": "nasr_city:0",
+   "distance_m": 18943,
+   "duration_s": 1182
+  },
+  {
+   "from": "mokattam:0",
+   "to": "nasr_city:1",
+   "distance_m": 14828,
+   "duration_s": 971
+  },
+  {
+   "from": "mokattam:0",
+   "to": "heliopolis:0",
+   "distance_m": 15821,
+   "duration_s": 1052
+  },
+  {
+   "from": "mokattam:0",
+   "to": "heliopolis:1",
+   "distance_m": 17660,
+   "duration_s": 1086
+  },
+  {
+   "from": "mokattam:0",
+   "to": "abbassia:0",
+   "distance_m": 13285,
+   "duration_s": 911
+  },
+  {
+   "from": "mokattam:0",
+   "to": "new_cairo:0",
+   "distance_m": 27605,
+   "duration_s": 1873
+  },
+  {
+   "from": "mokattam:0",
+   "to": "new_cairo:1",
+   "distance_m": 25833,
+   "duration_s": 1660
+  },
+  {
+   "from": "mokattam:0",
+   "to": "sixth_october:0",
+   "distance_m": 43102,
+   "duration_s": 2181
+  },
+  {
+   "from": "mokattam:0",
+   "to": "sixth_october:1",
+   "distance_m": 43358,
+   "duration_s": 2228
+  },
+  {
+   "from": "mokattam:0",
+   "to": "sixth_october:2",
+   "distance_m": 33316,
+   "duration_s": 1692
+  },
+  {
+   "from": "mokattam:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 39892,
+   "duration_s": 2242
+  },
+  {
+   "from": "mokattam:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 40736,
+   "duration_s": 2270
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "downtown:0",
+   "distance_m": 41741,
+   "duration_s": 2266
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "downtown:1",
+   "distance_m": 33862,
+   "duration_s": 2183
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "zamalek:0",
+   "distance_m": 43421,
+   "duration_s": 2450
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "dokki:0",
+   "distance_m": 42888,
+   "duration_s": 2338
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "mohandessin:0",
+   "distance_m": 39640,
+   "duration_s": 2461
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "giza_square:0",
+   "distance_m": 43287,
+   "duration_s": 2423
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "haram:0",
+   "distance_m": 49647,
+   "duration_s": 2864
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "haram:1",
+   "distance_m": 50768,
+   "duration_s": 2892
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "maadi:0",
+   "distance_m": 35271,
+   "duration_s": 2288
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "maadi:1",
+   "distance_m": 33221,
+   "duration_s": 2048
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "nasr_city:0",
+   "distance_m": 24948,
+   "duration_s": 1660
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "nasr_city:1",
+   "distance_m": 24920,
+   "duration_s": 1755
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "heliopolis:0",
+   "distance_m": 26747,
+   "duration_s": 1801
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "heliopolis:1",
+   "distance_m": 27643,
+   "duration_s": 1790
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "abbassia:0",
+   "distance_m": 30120,
+   "duration_s": 2033
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "mokattam:0",
+   "distance_m": 31635,
+   "duration_s": 1888
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "new_cairo:1",
+   "distance_m": 2856,
+   "duration_s": 461
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "sixth_october:0",
+   "distance_m": 70213,
+   "duration_s": 3538
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "sixth_october:1",
+   "distance_m": 70469,
+   "duration_s": 3586
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "sixth_october:2",
+   "distance_m": 60426,
+   "duration_s": 3050
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 60093,
+   "duration_s": 3586
+  },
+  {
+   "from": "new_cairo:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 60936,
+   "duration_s": 3613
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "downtown:0",
+   "distance_m": 38712,
+   "duration_s": 1946
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "downtown:1",
+   "distance_m": 31885,
+   "duration_s": 1967
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "zamalek:0",
+   "distance_m": 40391,
+   "duration_s": 2130
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "dokki:0",
+   "distance_m": 39858,
+   "duration_s": 2018
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "mohandessin:0",
+   "distance_m": 43746,
+   "duration_s": 2179
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "giza_square:0",
+   "distance_m": 40258,
+   "duration_s": 2103
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "haram:0",
+   "distance_m": 46618,
+   "duration_s": 2544
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "haram:1",
+   "distance_m": 47739,
+   "duration_s": 2572
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "maadi:0",
+   "distance_m": 32242,
+   "duration_s": 1969
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "maadi:1",
+   "distance_m": 30192,
+   "duration_s": 1729
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "nasr_city:0",
+   "distance_m": 24034,
+   "duration_s": 1490
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "nasr_city:1",
+   "distance_m": 23919,
+   "duration_s": 1546
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "heliopolis:0",
+   "distance_m": 25834,
+   "duration_s": 1631
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "heliopolis:1",
+   "distance_m": 26730,
+   "duration_s": 1620
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "abbassia:0",
+   "distance_m": 28143,
+   "duration_s": 1818
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "mokattam:0",
+   "distance_m": 28605,
+   "duration_s": 1569
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "new_cairo:0",
+   "distance_m": 2428,
+   "duration_s": 352
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "sixth_october:0",
+   "distance_m": 67184,
+   "duration_s": 3219
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "sixth_october:1",
+   "distance_m": 67440,
+   "duration_s": 3267
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "sixth_october:2",
+   "distance_m": 57397,
+   "duration_s": 2730
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 63974,
+   "duration_s": 3280
+  },
+  {
+   "from": "new_cairo:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 64817,
+   "duration_s": 3308
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "downtown:0",
+   "distance_m": 31792,
+   "duration_s": 1643
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "downtown:1",
+   "distance_m": 34578,
+   "duration_s": 1873
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "zamalek:0",
+   "distance_m": 30940,
+   "duration_s": 1762
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "dokki:0",
+   "distance_m": 32118,
+   "duration_s": 1696
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "mohandessin:0",
+   "distance_m": 27989,
+   "duration_s": 1454
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "giza_square:0",
+   "distance_m": 30740,
+   "duration_s": 1663
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "haram:0",
+   "distance_m": 26891,
+   "duration_s": 1564
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "haram:1",
+   "distance_m": 20698,
+   "duration_s": 1494
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "maadi:0",
+   "distance_m": 37410,
+   "duration_s": 2223
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "maadi:1",
+   "distance_m": 40262,
+   "duration_s": 2302
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "nasr_city:0",
+   "distance_m": 44795,
+   "duration_s": 2423
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "nasr_city:1",
+   "distance_m": 42363,
+   "duration_s": 2312
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "heliopolis:0",
+   "distance_m": 41673,
+   "duration_s": 2293
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "heliopolis:1",
+   "distance_m": 41026,
+   "duration_s": 2225
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "abbassia:0",
+   "distance_m": 36838,
+   "duration_s": 2036
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "mokattam:0",
+   "distance_m": 41643,
+   "duration_s": 2274
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "new_cairo:0",
+   "distance_m": 64714,
+   "duration_s": 3534
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "new_cairo:1",
+   "distance_m": 62943,
+   "duration_s": 3321
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "sixth_october:1",
+   "distance_m": 5983,
+   "duration_s": 405
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "sixth_october:2",
+   "distance_m": 10461,
+   "duration_s": 990
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "sheikh_zayed:0",
+   "distance_m": 7379,
+   "duration_s": 528
+  },
+  {
+   "from": "sixth_october:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 8222,
+   "duration_s": 556
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "downtown:0",
+   "distance_m": 36223,
+   "duration_s": 1860
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "downtown:1",
+   "distance_m": 39009,
+   "duration_s": 2090
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "zamalek:0",
+   "distance_m": 35371,
+   "duration_s": 1979
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "dokki:0",
+   "distance_m": 36549,
+   "duration_s": 1913
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "mohandessin:0",
+   "distance_m": 32420,
+   "duration_s": 1671
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "giza_square:0",
+   "distance_m": 35172,
+   "duration_s": 1880
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "haram:0",
+   "distance_m": 28558,
+   "duration_s": 1590
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "haram:1",
+   "distance_m": 25766,
+   "duration_s": 1561
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "maadi:0",
+   "distance_m": 39077,
+   "duration_s": 2249
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "maadi:1",
+   "distance_m": 41928,
+   "duration_s": 2328
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "nasr_city:0",
+   "distance_m": 49226,
+   "duration_s": 2640
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "nasr_city:1",
+   "distance_m": 46795,
+   "duration_s": 2529
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "heliopolis:0",
+   "distance_m": 46104,
+   "duration_s": 2510
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "heliopolis:1",
+   "distance_m": 45457,
+   "duration_s": 2442
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "abbassia:0",
+   "distance_m": 41270,
+   "duration_s": 2253
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "mokattam:0",
+   "distance_m": 43310,
+   "duration_s": 2300
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "new_cairo:0",
+   "distance_m": 66381,
+   "duration_s": 3560
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "new_cairo:1",
+   "distance_m": 64610,
+   "duration_s": 3347
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "sixth_october:0",
+   "distance_m": 4476,
+   "duration_s": 259
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "sixth_october:2",
+   "distance_m": 13287,
+   "duration_s": 1052
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 11810,
+   "duration_s": 745
+  },
+  {
+   "from": "sixth_october:1",
+   "to": "sheikh_zayed:1",
+   "distance_m": 12653,
+   "duration_s": 773
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "downtown:0",
+   "distance_m": 30546,
+   "duration_s": 1679
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "downtown:1",
+   "distance_m": 36064,
+   "duration_s": 1956
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "zamalek:0",
+   "distance_m": 30708,
+   "duration_s": 1774
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "dokki:0",
+   "distance_m": 28667,
+   "duration_s": 1598
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "mohandessin:0",
+   "distance_m": 25640,
+   "duration_s": 1602
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "giza_square:0",
+   "distance_m": 24710,
+   "duration_s": 1589
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "haram:0",
+   "distance_m": 17386,
+   "duration_s": 1139
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "haram:1",
+   "distance_m": 14594,
+   "duration_s": 1110
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "maadi:0",
+   "distance_m": 27905,
+   "duration_s": 1798
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "maadi:1",
+   "distance_m": 30756,
+   "duration_s": 1877
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "nasr_city:0",
+   "distance_m": 45975,
+   "duration_s": 2498
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "nasr_city:1",
+   "distance_m": 41303,
+   "duration_s": 2357
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "heliopolis:0",
+   "distance_m": 42853,
+   "duration_s": 2368
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "heliopolis:1",
+   "distance_m": 42206,
+   "duration_s": 2300
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "abbassia:0",
+   "distance_m": 38018,
+   "duration_s": 2110
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "mokattam:0",
+   "distance_m": 32138,
+   "duration_s": 1849
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "new_cairo:0",
+   "distance_m": 55209,
+   "duration_s": 3109
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "new_cairo:1",
+   "distance_m": 53437,
+   "duration_s": 2895
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "sixth_october:0",
+   "distance_m": 10942,
+   "duration_s": 764
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "sixth_october:1",
+   "distance_m": 11198,
+   "duration_s": 812
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "sheikh_zayed:0",
+   "distance_m": 10659,
+   "duration_s": 817
+  },
+  {
+   "from": "sixth_october:2",
+   "to": "sheikh_zayed:1",
+   "distance_m": 10933,
+   "duration_s": 836
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "downtown:0",
+   "distance_m": 29181,
+   "duration_s": 1570
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "downtown:1",
+   "distance_m": 31967,
+   "duration_s": 1800
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "zamalek:0",
+   "distance_m": 28329,
+   "duration_s": 1688
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "dokki:0",
+   "distance_m": 29507,
+   "duration_s": 1623
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "mohandessin:0",
+   "distance_m": 25378,
+   "duration_s": 1381
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "giza_square:0",
+   "distance_m": 28130,
+   "duration_s": 1590
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "haram:0",
+   "distance_m": 21224,
+   "duration_s": 1580
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "haram:1",
+   "distance_m": 18087,
+   "duration_s": 1420
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "maadi:0",
+   "distance_m": 37753,
+   "duration_s": 2376
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "maadi:1",
+   "distance_m": 37652,
+   "duration_s": 2464
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "nasr_city:0",
+   "distance_m": 42184,
+   "duration_s": 2350
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "nasr_city:1",
+   "distance_m": 39753,
+   "duration_s": 2239
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "heliopolis:0",
+   "distance_m": 39062,
+   "duration_s": 2220
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "heliopolis:1",
+   "distance_m": 38415,
+   "duration_s": 2152
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "abbassia:0",
+   "distance_m": 34228,
+   "duration_s": 1962
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "mokattam:0",
+   "distance_m": 40036,
+   "duration_s": 2286
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "new_cairo:0",
+   "distance_m": 62919,
+   "duration_s": 3610
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "new_cairo:1",
+   "distance_m": 62456,
+   "duration_s": 3462
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "sixth_october:0",
+   "distance_m": 6388,
+   "duration_s": 485
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "sixth_october:1",
+   "distance_m": 10393,
+   "duration_s": 707
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "sixth_october:2",
+   "distance_m": 11262,
+   "duration_s": 1212
+  },
+  {
+   "from": "sheikh_zayed:0",
+   "to": "sheikh_zayed:1",
+   "distance_m": 1992,
+   "duration_s": 220
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "downtown:0",
+   "distance_m": 30490,
+   "duration_s": 1682
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "downtown:1",
+   "distance_m": 33276,
+   "duration_s": 1912
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "zamalek:0",
+   "distance_m": 29638,
+   "duration_s": 1801
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "dokki:0",
+   "distance_m": 30816,
+   "duration_s": 1736
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "mohandessin:0",
+   "distance_m": 26687,
+   "duration_s": 1493
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "giza_square:0",
+   "distance_m": 29439,
+   "duration_s": 1702
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "haram:0",
+   "distance_m": 22533,
+   "duration_s": 1692
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "haram:1",
+   "distance_m": 19396,
+   "duration_s": 1533
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "maadi:0",
+   "distance_m": 39062,
+   "duration_s": 2488
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "maadi:1",
+   "distance_m": 38961,
+   "duration_s": 2576
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "nasr_city:0",
+   "distance_m": 43493,
+   "duration_s": 2462
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "nasr_city:1",
+   "distance_m": 41062,
+   "duration_s": 2351
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "heliopolis:0",
+   "distance_m": 40371,
+   "duration_s": 2332
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "heliopolis:1",
+   "distance_m": 39724,
+   "duration_s": 2265
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "abbassia:0",
+   "distance_m": 35536,
+   "duration_s": 2075
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "mokattam:0",
+   "distance_m": 41345,
+   "duration_s": 2398
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "new_cairo:0",
+   "distance_m": 64228,
+   "duration_s": 3722
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "new_cairo:1",
+   "distance_m": 63765,
+   "duration_s": 3574
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "sixth_october:0",
+   "distance_m": 7696,
+   "duration_s": 598
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "sixth_october:1",
+   "distance_m": 11702,
+   "duration_s": 820
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "sixth_october:2",
+   "distance_m": 12571,
+   "duration_s": 1324
+  },
+  {
+   "from": "sheikh_zayed:1",
+   "to": "sheikh_zayed:0",
+   "distance_m": 2828,
+   "duration_s": 330
+  }
+ ],
+ "failures": []
+}

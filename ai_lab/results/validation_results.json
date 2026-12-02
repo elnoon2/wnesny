@@ -1,0 +1,788 @@
+{
+ "label": "development result, not a final claim",
+ "split": "validation",
+ "protocol_version": "1.1",
+ "freeze": {
+  "version": "1.1",
+  "date": "2026-11-28",
+  "seed": 2026,
+  "protocol_file": "EVALUATION_PROTOCOL.md",
+  "protocol_sha256": "9a157518234a4731b320480ec0297b386ca5a32e3f2b48c76e5a7afc9cb787e6",
+  "config_file": "config.py",
+  "config_sha256": "6cf891fb8f6ab1f6bd1528e8e8239a26f568f9fcce6edc28e00b39920d5f8d66"
+ },
+ "train_rows": 11850,
+ "validation_rows": 1917,
+ "validation_scenarios": 310,
+ "primary_evidence": [
+  "shared_interest_count",
+  "detour_min",
+  "arrival_gap_abs_min",
+  "peak_flag",
+  "conversation_pair",
+  "education_match",
+  "ride_distance_km"
+ ],
+ "mutual_information_nats": {
+  "shared_interest_count": 0.030533798409435587,
+  "jaccard": 0.029712950455533245,
+  "arrival_gap_min": 0.012274932665725602,
+  "arrival_gap_abs_min": 0.013023399528571587
+ },
+ "alpha": 0.5,
+ "tuning": [
+  {
+   "alpha": 0.5,
+   "validation_log_loss": 0.5888407751019626,
+   "validation_brier": 0.20234989508376927
+  },
+  {
+   "alpha": 1.0,
+   "validation_log_loss": 0.588842759292338,
+   "validation_brier": 0.20234996190530338
+  },
+  {
+   "alpha": 2.0,
+   "validation_log_loss": 0.5888468156032179,
+   "validation_brier": 0.2023501294972867
+  }
+ ],
+ "engine_config": {
+  "weights": {
+   "interests": 0.45,
+   "route": 0.25,
+   "education": 0.2,
+   "conversation": 0.1,
+   "field": 0.1
+  },
+  "split": 0.75,
+  "chat_matrix": {
+   "same": 1.0,
+   "talkative_quiet": 0.2,
+   "depends": 0.7
+  }
+ },
+ "logistic_fits": {
+  "logistic_regression": {
+   "method": "maximum likelihood",
+   "columns": 21
+  },
+  "logistic_regression_interaction": {
+   "method": "maximum likelihood",
+   "columns": 24
+  }
+ },
+ "classifier": {
+  "naive_bayes": {
+   "auc": 0.7188318676232354,
+   "log_loss": 0.5888407751019626,
+   "brier": 0.20234989508376927,
+   "accuracy": 0.684924360980699,
+   "ece": 0.02942533106606089,
+   "n": 1917
+  },
+  "naive_full_diagnostic": {
+   "auc": 0.7052678778060634,
+   "log_loss": 0.6158370815048843,
+   "brier": 0.21193152821373593,
+   "accuracy": 0.6770996348461137,
+   "ece": 0.06916751832972418,
+   "n": 1917
+  },
+  "nb_without_shared_interest_count": {
+   "auc": 0.6908250404998842,
+   "log_loss": 0.6069790251831092,
+   "brier": 0.2099792214619481,
+   "accuracy": 0.6661450182576943,
+   "ece": 0.028865533021566057,
+   "n": 1917
+  },
+  "nb_without_detour_min": {
+   "auc": 0.6947593149733858,
+   "log_loss": 0.6055598999630778,
+   "brier": 0.20927516096149887,
+   "accuracy": 0.6682316118935837,
+   "ece": 0.017853895080601662,
+   "n": 1917
+  },
+  "nb_without_arrival_gap_abs_min": {
+   "auc": 0.7006699838000463,
+   "log_loss": 0.6024264177194593,
+   "brier": 0.20798991710173095,
+   "accuracy": 0.6666666666666666,
+   "ece": 0.02358459947614244,
+   "n": 1917
+  },
+  "nb_without_peak_flag": {
+   "auc": 0.7135240685026614,
+   "log_loss": 0.591299628484119,
+   "brier": 0.20375610298372304,
+   "accuracy": 0.6786645800730308,
+   "ece": 0.021358017237726273,
+   "n": 1917
+  },
+  "nb_without_conversation_pair": {
+   "auc": 0.6840343670446656,
+   "log_loss": 0.612981606780678,
+   "brier": 0.21258185659814105,
+   "accuracy": 0.6651017214397497,
+   "ece": 0.020102377784871422,
+   "n": 1917
+  },
+  "nb_without_education_match": {
+   "auc": 0.7186120111085397,
+   "log_loss": 0.5889862433343223,
+   "brier": 0.20238759970711012,
+   "accuracy": 0.6859676577986437,
+   "ece": 0.035589815477786065,
+   "n": 1917
+  },
+  "nb_without_ride_distance_km": {
+   "auc": 0.7192386021754223,
+   "log_loss": 0.5887026938925078,
+   "brier": 0.20214921490665952,
+   "accuracy": 0.6880542514345331,
+   "ece": 0.01935270960469015,
+   "n": 1917
+  },
+  "logistic_regression": {
+   "auc": 0.7185518398518861,
+   "log_loss": 0.5906343265570444,
+   "brier": 0.202934672162216,
+   "accuracy": 0.6854460093896714,
+   "ece": 0.03170216773509165,
+   "n": 1917
+  },
+  "logistic_regression_interaction": {
+   "auc": 0.7173547789863457,
+   "log_loss": 0.5915357388190455,
+   "brier": 0.20324695509214022,
+   "accuracy": 0.6844027125717267,
+   "ece": 0.027288829974798246,
+   "n": 1917
+  }
+ },
+ "ranking": [
+  {
+   "method": "random",
+   "metric": "ndcg3",
+   "mean": 0.7118424037184204,
+   "ci_low": 0.6781238681584529,
+   "ci_high": 0.7443193818410343,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "random",
+   "metric": "mrr",
+   "mean": 0.7949444444444445,
+   "ci_low": 0.7627362392036305,
+   "ci_high": 0.8267300189889043,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "random",
+   "metric": "precision3",
+   "mean": 0.6455555555555557,
+   "ci_low": 0.6131504717439936,
+   "ci_high": 0.6777041942604857,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "random",
+   "metric": "ndcg3_graded",
+   "mean": 0.8160856048559924,
+   "ci_low": 0.7974704749145483,
+   "ci_high": 0.8336733941651417,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nearest_driver",
+   "metric": "ndcg3",
+   "mean": 0.7195045963875523,
+   "ci_low": 0.6869345694512866,
+   "ci_high": 0.7519143708226528,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nearest_driver",
+   "metric": "mrr",
+   "mean": 0.809063492063492,
+   "ci_low": 0.7768646873288353,
+   "ci_high": 0.84069731486675,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nearest_driver",
+   "metric": "precision3",
+   "mean": 0.6466666666666666,
+   "ci_low": 0.6167772108843538,
+   "ci_high": 0.677597431874335,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nearest_driver",
+   "metric": "ndcg3_graded",
+   "mean": 0.8194071838005168,
+   "ci_low": 0.8021080497843321,
+   "ci_high": 0.8365675557622729,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "route_and_time",
+   "metric": "ndcg3",
+   "mean": 0.7655924012702486,
+   "ci_low": 0.7351282685448013,
+   "ci_high": 0.7958135953609593,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "route_and_time",
+   "metric": "mrr",
+   "mean": 0.8570555555555556,
+   "ci_low": 0.8281666666666667,
+   "ci_high": 0.8835595662215227,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "route_and_time",
+   "metric": "precision3",
+   "mean": 0.68,
+   "ci_low": 0.6501062223600375,
+   "ci_high": 0.7105263157894737,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "route_and_time",
+   "metric": "ndcg3_graded",
+   "mean": 0.8427284136187362,
+   "ci_low": 0.8266504624428765,
+   "ci_high": 0.8588218531110234,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "weighted_engine_adapted",
+   "metric": "ndcg3",
+   "mean": 0.8222535911448919,
+   "ci_low": 0.7944781081611686,
+   "ci_high": 0.8488021526296794,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "weighted_engine_adapted",
+   "metric": "mrr",
+   "mean": 0.9045555555555556,
+   "ci_low": 0.8790384100496142,
+   "ci_high": 0.9269446507150714,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "weighted_engine_adapted",
+   "metric": "precision3",
+   "mean": 0.7222222222222223,
+   "ci_low": 0.6916036785084404,
+   "ci_high": 0.7508481193514088,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "weighted_engine_adapted",
+   "metric": "ndcg3_graded",
+   "mean": 0.8898539608919482,
+   "ci_low": 0.8766756114740815,
+   "ci_high": 0.9022787101840468,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_bayes",
+   "metric": "ndcg3",
+   "mean": 0.8356951012222652,
+   "ci_low": 0.8101217402128664,
+   "ci_high": 0.8607004182524225,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_bayes",
+   "metric": "mrr",
+   "mean": 0.9105555555555557,
+   "ci_low": 0.8862864106598016,
+   "ci_high": 0.9328318673722349,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_bayes",
+   "metric": "precision3",
+   "mean": 0.7366666666666667,
+   "ci_low": 0.7080505031735275,
+   "ci_high": 0.7652270210409745,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_bayes",
+   "metric": "ndcg3_graded",
+   "mean": 0.8984071385096132,
+   "ci_low": 0.8850107740231596,
+   "ci_high": 0.9111988193253231,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_full_diagnostic",
+   "metric": "ndcg3",
+   "mean": 0.832829530666076,
+   "ci_low": 0.8066955728943666,
+   "ci_high": 0.8586764976534579,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_full_diagnostic",
+   "metric": "mrr",
+   "mean": 0.9013888888888888,
+   "ci_low": 0.8758350295228665,
+   "ci_high": 0.9249730066445183,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_full_diagnostic",
+   "metric": "precision3",
+   "mean": 0.7366666666666667,
+   "ci_low": 0.7079152731326643,
+   "ci_high": 0.7652301174447746,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "naive_full_diagnostic",
+   "metric": "ndcg3_graded",
+   "mean": 0.896464305896338,
+   "ci_low": 0.8832388387202831,
+   "ci_high": 0.9096032885121873,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_shared_interest_count",
+   "metric": "ndcg3",
+   "mean": 0.8196095276377843,
+   "ci_low": 0.7940207850711851,
+   "ci_high": 0.8452651265709286,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_shared_interest_count",
+   "metric": "mrr",
+   "mean": 0.8924444444444443,
+   "ci_low": 0.8683605357406589,
+   "ci_high": 0.9165036231884058,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_shared_interest_count",
+   "metric": "precision3",
+   "mean": 0.73,
+   "ci_low": 0.7018672919923571,
+   "ci_high": 0.759009009009009,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_shared_interest_count",
+   "metric": "ndcg3_graded",
+   "mean": 0.8826085867702824,
+   "ci_low": 0.8691878426670285,
+   "ci_high": 0.8961476504496417,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_detour_min",
+   "metric": "ndcg3",
+   "mean": 0.8224558870304957,
+   "ci_low": 0.7955149502435921,
+   "ci_high": 0.8482769873864189,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_detour_min",
+   "metric": "mrr",
+   "mean": 0.9005555555555557,
+   "ci_low": 0.8758156980994152,
+   "ci_high": 0.9233786409960905,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_detour_min",
+   "metric": "precision3",
+   "mean": 0.7277777777777777,
+   "ci_low": 0.6994267811777196,
+   "ci_high": 0.7562444056569996,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_detour_min",
+   "metric": "ndcg3_graded",
+   "mean": 0.8917659013534827,
+   "ci_low": 0.8784145532770521,
+   "ci_high": 0.9046775462172623,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_arrival_gap_abs_min",
+   "metric": "ndcg3",
+   "mean": 0.8211493587940505,
+   "ci_low": 0.7940317254668384,
+   "ci_high": 0.8472490634809786,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_arrival_gap_abs_min",
+   "metric": "mrr",
+   "mean": 0.9004761904761905,
+   "ci_low": 0.8770498265531377,
+   "ci_high": 0.9242693513809032,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_arrival_gap_abs_min",
+   "metric": "precision3",
+   "mean": 0.7222222222222222,
+   "ci_low": 0.693422519509476,
+   "ci_high": 0.7525477981067834,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_arrival_gap_abs_min",
+   "metric": "ndcg3_graded",
+   "mean": 0.8871745533782572,
+   "ci_low": 0.8735806254703975,
+   "ci_high": 0.9005017903365369,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_peak_flag",
+   "metric": "ndcg3",
+   "mean": 0.8356951012222652,
+   "ci_low": 0.8101217402128664,
+   "ci_high": 0.8607004182524225,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_peak_flag",
+   "metric": "mrr",
+   "mean": 0.9105555555555557,
+   "ci_low": 0.8862864106598016,
+   "ci_high": 0.9328318673722349,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_peak_flag",
+   "metric": "precision3",
+   "mean": 0.7366666666666667,
+   "ci_low": 0.7080505031735275,
+   "ci_high": 0.7652270210409745,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_peak_flag",
+   "metric": "ndcg3_graded",
+   "mean": 0.8984071385096132,
+   "ci_low": 0.8850107740231596,
+   "ci_high": 0.9111988193253231,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_conversation_pair",
+   "metric": "ndcg3",
+   "mean": 0.8114089277502212,
+   "ci_low": 0.7832714046972461,
+   "ci_high": 0.8391867316050275,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_conversation_pair",
+   "metric": "mrr",
+   "mean": 0.8931666666666667,
+   "ci_low": 0.8675638030686889,
+   "ci_high": 0.9173462837837837,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_conversation_pair",
+   "metric": "precision3",
+   "mean": 0.7155555555555555,
+   "ci_low": 0.6845039018952062,
+   "ci_high": 0.7439313436927383,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_conversation_pair",
+   "metric": "ndcg3_graded",
+   "mean": 0.8835900207698115,
+   "ci_low": 0.8683963159144562,
+   "ci_high": 0.898268598935897,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_education_match",
+   "metric": "ndcg3",
+   "mean": 0.834068049925865,
+   "ci_low": 0.8083897366581739,
+   "ci_high": 0.8587439979531464,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_education_match",
+   "metric": "mrr",
+   "mean": 0.908888888888889,
+   "ci_low": 0.88433626525553,
+   "ci_high": 0.9314256667211298,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_education_match",
+   "metric": "precision3",
+   "mean": 0.7355555555555556,
+   "ci_low": 0.7062706270627063,
+   "ci_high": 0.7633449227373068,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_education_match",
+   "metric": "ndcg3_graded",
+   "mean": 0.897166346860552,
+   "ci_low": 0.8838887567712145,
+   "ci_high": 0.9100479123554619,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_ride_distance_km",
+   "metric": "ndcg3",
+   "mean": 0.8356951012222652,
+   "ci_low": 0.8101217402128664,
+   "ci_high": 0.8607004182524225,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_ride_distance_km",
+   "metric": "mrr",
+   "mean": 0.9105555555555557,
+   "ci_low": 0.8862864106598016,
+   "ci_high": 0.9328318673722349,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_ride_distance_km",
+   "metric": "precision3",
+   "mean": 0.7366666666666667,
+   "ci_low": 0.7080505031735275,
+   "ci_high": 0.7652270210409745,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "nb_without_ride_distance_km",
+   "metric": "ndcg3_graded",
+   "mean": 0.8984071385096132,
+   "ci_low": 0.8850107740231596,
+   "ci_high": 0.9111988193253231,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression",
+   "metric": "ndcg3",
+   "mean": 0.8316002975773742,
+   "ci_low": 0.805710449723723,
+   "ci_high": 0.8565198659998478,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression",
+   "metric": "mrr",
+   "mean": 0.9055555555555557,
+   "ci_low": 0.8810227714457548,
+   "ci_high": 0.9276469306559035,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression",
+   "metric": "precision3",
+   "mean": 0.7344444444444445,
+   "ci_low": 0.7056791371755982,
+   "ci_high": 0.7625455897878876,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression",
+   "metric": "ndcg3_graded",
+   "mean": 0.8956900648029036,
+   "ci_low": 0.8826222057601123,
+   "ci_high": 0.9087274510762001,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression_interaction",
+   "metric": "ndcg3",
+   "mean": 0.8357703942378887,
+   "ci_low": 0.810729170272282,
+   "ci_high": 0.8597007173447127,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression_interaction",
+   "metric": "mrr",
+   "mean": 0.9080555555555556,
+   "ci_low": 0.8836620599559956,
+   "ci_high": 0.930372807017544,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression_interaction",
+   "metric": "precision3",
+   "mean": 0.7388888888888889,
+   "ci_low": 0.7114056549422759,
+   "ci_high": 0.7663399405647467,
+   "n_scenarios_scored": 300,
+   "label": "development result, not a final claim"
+  },
+  {
+   "method": "logistic_regression_interaction",
+   "metric": "ndcg3_graded",
+   "mean": 0.8973921704509944,
+   "ci_low": 0.8847566782707716,
+   "ci_high": 0.9100305595604077,
+   "n_scenarios_scored": 310,
+   "label": "development result, not a final claim"
+  }
+ ],
+ "wilcoxon_nb_vs_route_and_time": {
+  "comparison": "naive_bayes vs route_and_time",
+  "metric": "ndcg3",
+  "n_scenarios": 300,
+  "n_nonzero": 159,
+  "mean_difference": 0.07010269995201666,
+  "ci_low": 0.04185136450395865,
+  "ci_high": 0.0974801473515237,
+  "statistic": 3463.0,
+  "p_value": 6.159187617877354e-07,
+  "z": -4.986157704907798,
+  "effect_size_r": 0.3954280274517872,
+  "label": "development result, not a final claim (exploratory; the confirmatory test is on the test split)"
+ },
+ "calibration_table_naive_bayes": [
+  {
+   "bin": 1,
+   "n": 192,
+   "mean_predicted": 0.28243119034915504,
+   "observed": 0.28125
+  },
+  {
+   "bin": 2,
+   "n": 192,
+   "mean_predicted": 0.4137540971140951,
+   "observed": 0.4322916666666667
+  },
+  {
+   "bin": 3,
+   "n": 192,
+   "mean_predicted": 0.49219713598199544,
+   "observed": 0.4635416666666667
+  },
+  {
+   "bin": 4,
+   "n": 192,
+   "mean_predicted": 0.5578605120194403,
+   "observed": 0.5885416666666666
+  },
+  {
+   "bin": 5,
+   "n": 192,
+   "mean_predicted": 0.6099819322919632,
+   "observed": 0.6666666666666666
+  },
+  {
+   "bin": 6,
+   "n": 192,
+   "mean_predicted": 0.6616449543930208,
+   "observed": 0.6197916666666666
+  },
+  {
+   "bin": 7,
+   "n": 192,
+   "mean_predicted": 0.7129489816580611,
+   "observed": 0.6510416666666666
+  },
+  {
+   "bin": 8,
+   "n": 191,
+   "mean_predicted": 0.7631406655674687,
+   "observed": 0.7905759162303665
+  },
+  {
+   "bin": 9,
+   "n": 191,
+   "mean_predicted": 0.8160526113611192,
+   "observed": 0.8219895287958116
+  },
+  {
+   "bin": 10,
+   "n": 191,
+   "mean_predicted": 0.8845542558989209,
+   "observed": 0.9057591623036649
+  }
+ ],
+ "bootstrap": {
+  "resamples": 2000,
+  "seed": 2026,
+  "unit": "rider scenario"
+ }
+}

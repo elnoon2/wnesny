@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Terms of Use · Wnesny{% endblock %}
+{% block content %}
+<article class="wn-prose">
+  <h1>Terms of Use</h1>
+  {% include "pages/_draft.html" %}
+
+  <h2>What Wnesny is</h2>
+  <p>Wnesny only helps people who travel in the same direction find each other and share a journey. Wnesny is
+    <strong>not a transport provider</strong>, does not employ drivers, and does not organise, operate or supervise any
+    trip.</p>
+
+  <h2>Costs and payments</h2>
+  <p>Any contribution to the cost of a trip is a private <strong>cost-sharing arrangement between the people
+    involved</strong>. Wnesny does not process any payments with real money.</p>
+  <p>In this version, payments are <strong>simulated for a university course project</strong>. The app can suggest a
+    contribution based on the distance and record a demo card, demo wallet or cash payment, but no real money is
+    charged, no payment provider is used and card details are never stored.</p>
+
+  <h2>Who can use Wnesny</h2>
+  <p>You must be <strong>18 or older</strong>. You must follow the local laws that apply to you, including traffic
+    laws, and drivers must hold a valid licence and the insurance the law requires.</p>
+
+  <h2>Your behaviour</h2>
+  <p>Be respectful and honest in your profile, requests, chats and reviews. Do not harass anyone. You can
+    <a href="{{ url_for('pages.safety') }}">block or report</a> people who make you uncomfortable.</p>
+
+  <h2>Recommendations and ratings</h2>
+  <p>The match score is a <strong>recommendation score</strong> based on shared interests, route and preferences.
+    It is <strong>not a safety or trust rating</strong>. Reviews are opinions of other riders about shared rides.</p>
+
+  <h2>Privacy</h2>
+  <p>How we handle your data is described in the <a href="{{ url_for('pages.privacy') }}">Privacy Policy</a>.</p>
+</article>
+{% endblock %}

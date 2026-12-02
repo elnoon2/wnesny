@@ -1,0 +1,83 @@
+{% from "components/icon.html" import icon %}
+{% from "components/choices.html" import tag %}
+{# Ratings are shown only as "a rating from other riders". Never call them safety, trust or personality scores. #}
+{% macro rating_summary(summary) -%}
+  {%- if summary is none or summary.average is none -%}
+    <span class="text-muted small">No reviews yet</span>
+  {%- else -%}
+    <span class="small" title="Average rating from other riders">
+      <span class="wn-star">{{ icon('star-filled', size="sm") }}</span>
+      <span class="visually-hidden">Average rating from other riders:</span>
+      {{ '%.1f'|format(summary.average) }}
+      <span class="text-muted">({{ summary.count }} review{{ '' if summary.count == 1 else 's' }})</span>
+    </span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+  <span aria-hidden="true">{% for n in range(5) %}<span class="{{ 'wn-star' if n < rating else 'wn-icon--off' }}">{{ icon('star-filled' if n < rating else 'star', size="sm") }}</span>{% endfor %}</span>
+  <span class="visually-hidden">{{ rating }} out of 5 stars</span>
+{%- endmacro %}
+
+{# Public profile of a user: name, conversation preference, bio, interests, and education only when allowed. #}
+{% macro public_profile(person, show_education, preferences, education_levels, heading_level='h3', rating=none, link=false,
+                        show_name=true) %}
+  {# show_name=false when the page already shows the name as its heading (the public profile page) #}
+  {% if show_name or rating is not none %}
+  <p class="fw-semibold mb-1">
+    {% if show_name %}{% if link %}<a href="{{ url_for('users.profile', user_id=person.id) }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}{% endif %}
+    {% if rating is not none %}<span class="ms-1 fw-normal">{{ rating_summary(rating) }}</span>{% endif %}
+  </p>
+  {% endif %}
+  <p class="text-muted small mb-2">{{ preferences.get(person.conversation_preference, '') }}</p>
+  {% if person.bio %}<p class="mb-2" style="white-space: pre-line">{{ person.bio }}</p>{% endif %}
+
+  <{{ heading_level }} class="h6 mt-2">Interests</{{ heading_level }}>
+  {% if person.interests %}
+    <ul class="wn-tags">
+      {% for interest in person.interests|sort(attribute='name') %}<li>{{ tag(interest.name) }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted small mb-0">No interests added yet.</p>
+  {% endif %}
+
+  {% if show_education and (person.education_level or person.institution or person.field_of_study or person.academic_year or person.graduation_year) %}
+    <{{ heading_level }} class="h6 mt-3">Education</{{ heading_level }}>
+    <ul class="list-unstyled small mb-0">
+      {% if person.education_level %}<li>{{ education_levels.get(person.education_level, person.education_level) }}</li>{% endif %}
+      {% if person.institution %}<li>{{ person.institution }}</li>{% endif %}
+      {% if person.field_of_study %}<li>{{ person.field_of_study }}</li>{% endif %}
+      {% if person.academic_year %}<li>Year {{ person.academic_year }}</li>{% endif %}
+      {% if person.graduation_year %}<li>Expected graduation: {{ person.graduation_year }}</li>{% endif %}
+    </ul>
+  {% endif %}
+{% endmacro %}
+
+{# One received review: stars, comment (escaped by Jinja), reviewer, ride and date. #}
+{% macro review_item(review) %}
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <div>{{ stars(review.rating) }}</div>
+    <div class="small text-muted">{{ review.created_at|datetime('%d %b %Y') }}</div>
+  </div>
+  {% if review.comment %}<p class="mb-1 mt-1" style="white-space: pre-line">{{ review.comment }}</p>{% endif %}
+  <div class="small text-muted">
+    {{ review.reviewer.name }}, after a ride from {{ review.ride.origin }} to {{ review.ride.destination }}
+  </div>
+{% endmacro %}
+
+{# Rating as stars-as-icons plus the number: "a rating from other riders", never a safety or trust score.
+   With no reviews: "No reviews yet", never 0. #}
+{% macro rating_stars(summary) -%}
+  {%- if summary is none or summary.average is none -%}
+    <span class="text-muted">No reviews yet</span>
+  {%- else -%}
+    {%- set full = (summary.average + 0.5)|int -%}
+    <span class="wn-rating">
+      <span class="wn-rating__stars" aria-hidden="true">
+        {%- for n in range(5) %}<span class="{{ 'wn-star' if n < full else 'wn-icon--off' }}">{{ icon('star-filled' if n < full else 'star') }}</span>{% endfor -%}
+      </span>
+      <span><strong>{{ '%.1f'|format(summary.average) }}</strong><span class="visually-hidden"> out of 5,</span>
+        <span class="text-muted">from {{ summary.count }} review{{ '' if summary.count == 1 else 's' }}</span></span>
+    </span>
+  {%- endif -%}
+{%- endmacro %}

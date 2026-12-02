@@ -1,0 +1,37 @@
+{% from "components/icon.html" import icon %}
+{# Notices and flash messages. Bootstrap's .alert classes stay (their meaning is used by tests and assistive tech);
+   the look comes from theme.css. Every notice has an icon AND text. #}
+{% set KINDS = {
+  'success': ('alert-success', 'success', 'circle-check', 'status'),
+  'error': ('alert-danger', 'error', 'alert-circle', 'alert'),
+  'danger': ('alert-danger', 'error', 'alert-circle', 'alert'),
+  'warning': ('alert-warning', 'warning', 'alert-triangle', 'status'),
+  'info': ('alert-info', 'info', 'info-circle', 'status'),
+  'message': ('alert-info', 'info', 'info-circle', 'status'),
+} %}
+
+{% macro notice(kind, text, dismissible=false, id=none) %}
+  {% set css, variant, glyph, role = KINDS.get(kind, KINDS['info']) %}
+  <div class="alert {{ css }} wn-notice wn-notice--{{ variant }}{% if dismissible %} alert-dismissible fade show{% endif %}"
+       role="{{ role }}"{% if id %} id="{{ id }}"{% endif %}>
+    <span class="wn-notice__icon">{{ icon(glyph) }}</span>
+    <div>{{ text }}</div>
+    {% if dismissible %}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Inside a form: flashed messages, with errors as the summary at the top (forms.js puts its own checks here too).
+   Pages that use it override {% block flashes %} in base.html so the messages are not shown twice. #}
+{% macro form_summary(id="form-summary") %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    <div id="{{ id }}" class="wn-form-summary" tabindex="-1" data-form-summary>
+      {% for category, message in messages %}{{ notice(category, message) }}{% endfor %}
+    </div>
+  {% endwith %}
+{% endmacro %}
+
+{% macro flash_messages() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}{{ notice(category, message, dismissible=true) }}{% endfor %}
+  {% endwith %}
+{% endmacro %}

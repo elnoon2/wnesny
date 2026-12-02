@@ -1,81 +1,31 @@
-from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, UniqueConstraint
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.extensions import db
+from app.models.base import local_now
 
 
 class Review(db.Model):
-    """Stores ratings and feedback submitted after a ride is completed."""
     __tablename__ = "reviews"
     __table_args__ = (
-        CheckConstraint("rating >= 1 AND rating <= 5", name="chk_review_rating_range"),
-        CheckConstraint("reviewer_id != reviewed_user_id", name="chk_no_self_review"),
-        UniqueConstraint(
-            "ride_id", "reviewer_id", "reviewed_user_id",
-            name="uq_ride_reviewer_reviewed",
-        ),
+        CheckConstraint("rating BETWEEN 1 AND 5", name="rating_range"),
+        CheckConstraint("reviewer_id <> reviewee_id", name="not_self_review"),
+        UniqueConstraint("ride_id", "reviewer_id", name="uq_reviews_ride_reviewer"),
     )
 
-    id = db.Column(db.Integer, primary_key=True)
-    ride_id = db.Column(
-        db.Integer,
-        db.ForeignKey("rides.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    reviewer_id = db.Column(
-        db.Integer,
-        db.ForeignKey("users.id", ondelete="RESTRICT"),
-        nullable=False,
-        index=True,
-    )
-    reviewed_user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("users.id", ondelete="RESTRICT"),
-        nullable=False,
-        index=True,
-    )
-    rating = db.Column(db.Integer, nullable=False)
-    comment = db.Column(db.Text, nullable=True)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
-    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ride_id: Mapped[int] = mapped_column(ForeignKey("rides.id"))
+    reviewer_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    reviewee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    rating: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
 
-    # Relationships
-    ride = db.relationship("Ride", back_populates="reviews")
-    reviewer = db.relationship(
-        "User",
-        foreign_keys=[reviewer_id],
-        back_populates="reviews_given",
-    )
-    reviewed_user = db.relationship(
-        "User",
-        foreign_keys=[reviewed_user_id],
-        back_populates="reviews_received",
-    )
-
-    def __init__(
-        self,
-        ride_id,
-        reviewer_id,
-        reviewed_user_id,
-        rating,
-        comment=None,
-        created_at=None,
-    ):
-        if reviewer_id == reviewed_user_id:
-            raise ValueError("Users cannot review themselves.")
-        if not isinstance(rating, int) or rating < 1 or rating > 5:
-            raise ValueError(f"Rating must be an integer between 1 and 5. Got {rating}.")
-        self.ride_id = ride_id
-        self.reviewer_id = reviewer_id
-        self.reviewed_user_id = reviewed_user_id
-        self.rating = rating
-        self.comment = comment.strip() if comment else None
-        if created_at is not None:
-            self.created_at = created_at
+    ride: Mapped["Ride"] = relationship(back_populates="reviews")
+    reviewer: Mapped["User"] = relationship(foreign_keys=[reviewer_id])
+    reviewee: Mapped["User"] = relationship(foreign_keys=[reviewee_id])
 
     def __repr__(self) -> str:
-        return f"<Review id={self.id} ride_id={self.ride_id} reviewer={self.reviewer_id}->{self.reviewed_user_id} rating={self.rating}>"
-
+        return f"<Review {self.id} ride={self.ride_id} rating={self.rating}>"

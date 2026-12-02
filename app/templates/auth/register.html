@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import field, password_field %}
+{% from "components/choices.html" import radio_list, segmented %}
+{% from "components/notice.html" import form_summary %}
+{% from "components/logo.html" import wordmark %}
+
+{% block title %}Create an account · Wnesny{% endblock %}
+{% block flashes %}{% endblock %}{# messages appear inside the form, as its summary #}
+
+{% set chat_options = [
+  ('talkative', preferences['talkative'], 'You enjoy chatting on the way.'),
+  ('quiet', preferences['quiet'], 'You prefer a calm ride with little talk.'),
+  ('depends', preferences['depends'], 'Sometimes chatty, sometimes quiet.'),
+] %}
+
+{% block content %}
+<div class="wn-auth">
+  <div class="wn-auth__logo wn-brand">{{ wordmark() }}</div>
+  <h1>Create an account</h1>
+
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate data-check class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ form_summary() }}
+
+    {{ field('name', 'Name', value=form.get('name', ''), required=true,
+             attrs={'maxlength': '120', 'autocomplete': 'name', 'data-required': 'Enter your name.'}) }}
+    {{ field('email', 'Email', value=form.get('email', ''), type='email', required=true,
+             attrs={'autocomplete': 'email', 'inputmode': 'email', 'data-required': 'Enter your email address.'}) }}
+    {{ password_field('password', 'Password', 'new-password', help='At least 8 characters.',
+                      attrs={'minlength': '8', 'data-required': 'Choose a password with at least 8 characters.'}) }}
+
+    <div class="mt-4">
+      {{ radio_list('gender', 'Gender', genders.items(), chosen=form.get('gender'),
+                    help='Never shown to other riders. Used only if you choose to ride with people of your gender only.',
+                    required_message='Choose your gender.') }}
+    </div>
+
+    <div class="mt-4">
+      {{ segmented('conversation_preference', 'On a ride, you are…', chat_options,
+                   chosen=form.get('conversation_preference', 'depends'),
+                   help='This helps us suggest rides with the right amount of chat.', id_prefix='pref') }}
+    </div>
+
+    <div class="form-check mt-4">
+      <input class="form-check-input" type="checkbox" id="accept_terms" name="accept_terms" value="yes" required
+             data-required="Confirm that you are 18 or older and agree to the Terms and Privacy Policy."
+             {% if form.get('accept_terms') == 'yes' %}checked{% endif %}>
+      <label class="form-check-label" for="accept_terms">
+        I am 18 or older and I agree to the
+        <a href="{{ url_for('pages.terms') }}" target="_blank" rel="noopener">Terms</a> and
+        <a href="{{ url_for('pages.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Create an account</button>
+  </form>
+
+  <p class="wn-auth__switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

@@ -1,49 +1,25 @@
-from datetime import datetime, timezone
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.extensions import db
+from app.models.base import local_now
 
 
 class Notification(db.Model):
-    """Stores in-app notifications for users regarding ride events."""
     __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notifications_user_is_read", "user_id", "is_read"),)
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    ride_id = db.Column(
-        db.Integer,
-        db.ForeignKey("rides.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-    )
-    type = db.Column(db.String(50), nullable=False)
-    title = db.Column(db.String(150), nullable=False)
-    content = db.Column(db.Text, nullable=False)
-    is_read = db.Column(db.Boolean, default=False, nullable=False)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
-        index=True,
-    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    type: Mapped[str] = mapped_column(String(50))
+    text: Mapped[str] = mapped_column(Text)
+    link: Mapped[str | None] = mapped_column(String(255))  # relative URL to open, e.g. /rides/3
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
 
-    # Relationships
-    user = db.relationship("User", back_populates="notifications")
-    ride = db.relationship("Ride", back_populates="notifications")
-
-    def __init__(self, user_id, type, title, content, ride_id=None, is_read=False, created_at=None):
-        self.user_id = user_id
-        self.type = type
-        self.title = title.strip() if title else ""
-        self.content = content.strip() if content else ""
-        self.ride_id = ride_id
-        self.is_read = is_read
-        if created_at is not None:
-            self.created_at = created_at
+    user: Mapped["User"] = relationship(back_populates="notifications")
 
     def __repr__(self) -> str:
-        return f"<Notification id={self.id} user_id={self.user_id} type='{self.type}' read={self.is_read}>"
-
+        return f"<Notification {self.id} {self.type}>"

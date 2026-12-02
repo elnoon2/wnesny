@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/empty.html" import empty_state %}
+{% from "rides/_macros.html" import ride_card, match_note with context %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, picker with context %}
+
+{% set logged_in = current_user.is_authenticated %}
+{% block head %}{% if logged_in %}{{ leaflet_head() }}{% endif %}{% endblock %}
+{% block scripts %}{% if logged_in %}{{ leaflet_scripts() }}{% endif %}{% endblock %}
+
+{% block title %}Find a ride · Wnesny{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Find a ride</h1>
+  <a href="{{ url_for('rides.new') }}" class="btn btn-outline-primary btn-sm">{{ icon('plus') }} Offer a ride</a>
+</div>
+
+{% if logged_in and not has_interests %}
+  <div class="alert alert-info wn-notice wn-notice--info" role="status" id="interests-hint">
+    <span class="wn-notice__icon">{{ icon('info-circle') }}</span>
+    <div>Add your interests in your profile to get better recommendations.
+      <a href="{{ url_for('profile.edit') }}">Go to my profile</a></div>
+  </div>
+{% endif %}
+
+<form method="get" action="{{ url_for('rides.browse') }}" class="wn-panel mb-4" id="search-form" aria-label="Search rides">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-6 col-lg-3">
+      <label for="origin" class="form-label">From</label>
+      <input type="text" class="form-control" id="origin" name="origin" value="{{ filters.origin }}" placeholder="For example Sheikh Zayed">
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <label for="destination" class="form-label">To</label>
+      <input type="text" class="form-control" id="destination" name="destination" value="{{ filters.destination }}" placeholder="For example Badya University">
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="date" class="form-label">Date</label>
+      <input type="date" class="form-control" id="date" name="date" value="{{ filters.date }}">
+    </div>
+    <div class="col-6 col-lg-2">
+      <label for="time" class="form-label">Time <span class="fw-normal text-muted small">(optional)</span></label>
+      <input type="time" class="form-control" id="time" name="time" value="{{ filters.time }}">
+    </div>
+    <div class="col-lg-2 d-grid">
+      <button type="submit" class="btn btn-primary">{{ icon('search') }} Search</button>
+    </div>
+  </div>
+
+  {% if logged_in %}
+    {% set has_points = filters.pickup_lat or filters.dropoff_lat %}
+    {% for name in ('pickup', 'dropoff') %}
+      <input type="hidden" name="{{ name }}_lat" id="{{ name }}_lat" value="{{ filters[name ~ '_lat'] }}">
+      <input type="hidden" name="{{ name }}_lng" id="{{ name }}_lng" value="{{ filters[name ~ '_lng'] }}">
+    {% endfor %}
+    <button class="btn btn-link btn-sm px-0 mt-2" type="button" data-bs-toggle="collapse"
+            data-bs-target="#search-points" aria-expanded="{{ 'true' if has_points else 'false' }}" aria-controls="search-points">
+      {{ icon('map-pin', size="sm") }} Choose your pickup and drop-off on the map to see which rides fit
+    </button>
+    <div class="collapse {{ 'show' if has_points }}" id="search-points">
+      <div class="row g-3 mt-1">
+        <div class="col-md-6">
+          <label for="pickup_label" class="form-label">Pickup point</label>
+          <input type="text" class="form-control" id="pickup_label" name="pickup_label"
+                 value="{{ filters.pickup_label }}" maxlength="255" placeholder="Pick on the map">
+          {{ picker('pickup', 'pickup_label', 'Pickup point') }}
+        </div>
+        <div class="col-md-6">
+          <label for="dropoff_label" class="form-label">Drop-off point</label>
+          <input type="text" class="form-control" id="dropoff_label" name="dropoff_label"
+                 value="{{ filters.dropoff_label }}" maxlength="255" placeholder="Pick on the map">
+          {{ picker('dropoff', 'dropoff_label', 'Drop-off point') }}
+        </div>
+      </div>
+      <p class="small text-muted mt-2 mb-0">Used to rank rides by how close their route passes, and to hide rides
+        going the wrong way. Your points are not saved or shown to anyone.</p>
+    </div>
+  {% endif %}
+
+  {% if filters.origin or filters.destination or filters.date or filters.time or filters.pickup_lat or filters.dropoff_lat %}
+    <p class="mb-0 mt-2"><a href="{{ url_for('rides.browse') }}" class="small">Clear filters</a></p>
+  {% endif %}
+</form>
+
+{% if results %}
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+    <h2 class="h3 mb-0">
+      {{ results|length }} ride{{ '' if results|length == 1 else 's' }} found{% if results|length == 50 %} (showing the first 50){% endif %}{% if logged_in and not needs_points %}, best matches first{% endif %}
+    </h2>
+  </div>
+  {% if logged_in and needs_points %}
+    <p class="wn-note" id="needs-points-note">{{ needs_points_message }}</p>
+  {% elif logged_in %}{{ match_note() }}{% endif %}
+  {% if best_value %}
+    <p class="wn-best-note" id="best-value-note"><strong>Best value:</strong> {{ best_value.reason }} {{ best_value.note }}</p>
+  {% endif %}
+  <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 list-unstyled mt-1">
+    {% for result in results %}
+      <li class="col{% if result.best_value %} wn-best{% endif %}">{{ ride_card(result.ride, match=result if logged_in else none,
+                                    rating=ratings.get(result.ride.driver_id), low=config.MATCH_LOW_SCORE,
+                                    link_args=point_args if logged_in else {}) }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {# With a preferred time, only rides within the matching window are shown: say so, so an empty list is not
+     mistaken for "no drivers". #}
+  {% set why = 'Only rides that leave within ' ~ config.MATCH_TIME_WINDOW_MIN ~ ' minutes of your preferred time are shown. Clear the time to see the whole day, or offer the ride yourself.'
+               if logged_in and filters.time else 'Try different places or another date, or offer the ride yourself.' %}
+  {{ empty_state('No rides match your search.', why, url_for('rides.new'), 'Offer a ride') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% from "components/icon.html" import icon %}
+{# Status badge for rides (open/full/completed/cancelled) and requests (pending/accepted/rejected/cancelled).
+   Always icon + text, never colour alone. "full" is a display state (an open ride with an accepted passenger).
+   Instant mode adds online/offline (driver) and waiting/no_driver (passenger); amber marks the live ones.
+   Chats use active/closed. Simulated payments use pay_pending (cash), pay_paid, pay_failed, pay_refunded. #}
+{% set STATUS = {
+  'open': ('Open', 'circle-dot'),
+  'full': ('Full', 'users'),
+  'completed': ('Completed', 'circle-check'),
+  'cancelled': ('Cancelled', 'ban'),
+  'pending': ('Pending', 'hourglass'),
+  'accepted': ('Accepted', 'check'),
+  'rejected': ('Rejected', 'x'),
+  'online': ('Online', 'broadcast'),
+  'offline': ('Offline', 'power'),
+  'waiting': ('Waiting', 'hourglass'),
+  'no_driver': ('No driver', 'user-off'),
+  'active': ('Active', 'message'),
+  'closed': ('Closed', 'ban'),
+  'pay_pending': ('Pending cash', 'cash'),
+  'pay_paid': ('Paid', 'circle-check'),
+  'pay_failed': ('Failed', 'alert-circle'),
+  'pay_refunded': ('Refunded', 'refresh'),
+} %}
+
+{# "Instant request" / "Instant": amber while it is live (a pending offer), quiet afterwards. #}
+{% macro instant_badge(label="Instant request", live=false) -%}
+  <span class="wn-status {{ 'wn-status--waiting' if live else 'wn-status--offline' }}">{{ icon('car', size="sm") }}{{ label }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  {%- set label, glyph = STATUS.get(status, (status|capitalize, 'circle-dot')) -%}
+  <span class="wn-status wn-status--{{ status }}">{{ icon(glyph, size="sm") }}{{ label }}</span>
+{%- endmacro %}

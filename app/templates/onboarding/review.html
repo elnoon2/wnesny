@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+
+{% block title %}Suggested interests · Wnesny{% endblock %}
+
+{% block content %}
+<div class="wn-column wn-column--wide">
+  <h1>Suggested interests</h1>
+  <p class="text-muted">These suggestions come from your answers. Keep or remove each one, and rename it if you like.
+    Only the interests you keep are used for recommendations.</p>
+  <p class="small text-muted">Suggestions are automatic and can be wrong. Nothing is added until you keep it, and
+    interests with little evidence are not suggested at all.</p>
+
+  <form method="post" action="{{ url_for('onboarding.review') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if suggestions %}
+      <ul class="wn-rows list-unstyled" id="suggestions">
+        {% for s in suggestions %}
+          <li class="wn-row wn-suggestion">
+            <div class="d-flex flex-wrap justify-content-between gap-2 align-items-baseline">
+              <strong>{{ s.interest_name }}</strong>
+              <span class="small text-muted">Confidence {{ (s.confidence * 100)|round|int }}%</span>
+            </div>
+            {% if s.snippet %}
+              {# The quote keeps its own direction (dir="auto") when the answer was written in Arabic. #}
+              <p class="wn-snippet mb-2">From your answer: "<span dir="auto">{{ s.snippet }}</span>"</p>
+            {% endif %}
+            <fieldset class="d-flex flex-wrap gap-3 align-items-center">
+              <legend class="visually-hidden">{{ s.interest_name }}</legend>
+              <div class="wn-radio">
+                <input type="radio" class="wn-radio__input" name="decision_{{ s.id }}" id="keep-{{ s.id }}" value="accept" checked>
+                <label class="wn-radio__label" for="keep-{{ s.id }}">Keep</label>
+              </div>
+              <div class="wn-radio">
+                <input type="radio" class="wn-radio__input" name="decision_{{ s.id }}" id="remove-{{ s.id }}" value="remove">
+                <label class="wn-radio__label" for="remove-{{ s.id }}">Remove</label>
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-label small mb-1" for="edit-{{ s.id }}">Another name (optional)</label>
+                <input type="text" class="form-control form-control-sm" id="edit-{{ s.id }}" name="edit_{{ s.id }}"
+                       maxlength="40" placeholder="{{ s.interest_name }}">
+              </div>
+            </fieldset>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="wn-panel">We didn't find clear interests in your answers. Add your own below.</p>
+    {% endif %}
+
+    <section class="wn-form-section">
+      <label class="form-label" for="custom_interests">Add your own interests <span class="text-muted small">(separate them with commas)</span></label>
+      <input type="text" class="form-control" id="custom_interests" name="custom_interests" maxlength="220"
+             placeholder="For example: chess, nature photography">
+    </section>
+
+    <section class="wn-form-section" aria-labelledby="field-title">
+      <h2 class="h5" id="field-title">Field of study <span class="text-muted small">(optional)</span></h2>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="confirm_field" name="confirm_field" value="1">
+        <label class="form-check-label" for="confirm_field">Confirm my field of study and who can see it</label>
+      </div>
+      <label class="form-label" for="field_of_study">Field</label>
+      <input type="text" class="form-control mb-2" id="field_of_study" name="field_of_study" maxlength="150"
+             value="{{ current_user.field_of_study or '' }}" placeholder="For example: Computer Science">
+      <label class="form-label" for="education_visibility">Who can see it</label>
+      <select class="form-select" id="education_visibility" name="education_visibility">
+        {% for value, label in visibilities.items() %}
+          <option value="{{ value }}"{% if current_user.education_visibility == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <p class="form-text">With "Only me", your field never affects recommendations. Drivers can choose a preferred field
+        for a ride: it only changes the ranking and never stops you from sending a request.</p>
+    </section>
+
+    <button type="submit" class="btn btn-primary btn-lg">Save</button>
+    <a class="btn btn-link" href="{{ url_for('onboarding.questionnaire') }}">Back to the questions</a>
+  </form>
+</div>
+{% endblock %}

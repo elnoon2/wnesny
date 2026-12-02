@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import section_heading, ride_route %}
+{% from "_people.html" import rating_stars %}
+
+{% block title %}Dashboard · Wnesny{% endblock %}
+
+{% block content %}
+{% set incoming = data.pending_incoming_requests_count %}
+{% set mine = data.my_pending_requests_count %}
+{% set unread = data.unread_notifications_count %}
+{% set live = data.live_ride %}
+{% set instant = data.instant_request %}
+{# "Needs your attention": only items that exist. A zero count is not an item. #}
+{% set has_attention = live or instant or incoming or data.pending_reviews or unread or mine %}
+{% set has_anything = has_attention or data.upcoming_rides or data.active_chats %}
+
+<h1 class="mb-4">Hi, {{ current_user.name }}</h1>
+
+{% if not has_anything %}
+  {{ empty_state('Nothing needs you right now.',
+                 'Find a ride to join, or offer one of your own.',
+                 url_for('rides.browse'), 'Find a ride', glyph='route',
+                 second_url=url_for('rides.new'), second_label='Offer a ride') }}
+{% else %}
+  {% if has_attention %}
+    <section class="wn-attention" aria-labelledby="attention-heading" id="attention">
+      {{ section_heading('Needs your attention', id='attention-heading') }}
+      <ul class="wn-rows">
+        {% if live %}
+          <li class="wn-row" data-attention="live-ride">
+            <p>Your Drive now ride to {{ live.destination }} is open.</p>
+            <a href="{{ url_for('instant_pages.drive') }}">Open Drive now</a>
+          </li>
+        {% endif %}
+        {% if instant %}
+          <li class="wn-row" data-attention="instant-request">
+            {% if instant.status == 'accepted' %}
+              <p>A driver accepted your Ride now request.</p>
+            {% else %}
+              <p>Your Ride now request is waiting for a driver to answer.</p>
+            {% endif %}
+            <a href="{{ url_for('instant_pages.ride') }}">Open Ride now</a>
+          </li>
+        {% endif %}
+        {% if incoming %}
+          <li class="wn-row" data-attention="incoming">
+            <p>{{ incoming }} request{{ ' is' if incoming == 1 else 's are' }} waiting for your answer.</p>
+            <a href="{{ url_for('requests.incoming') }}">Answer requests</a>
+          </li>
+        {% endif %}
+        {% for ride in data.pending_reviews %}
+          {% set role = 'passenger' if ride.driver_id == current_user.id else 'driver' %}
+          <li class="wn-row" data-attention="review">
+            <p>Your ride from {{ ride.origin }} to {{ ride.destination }} on {{ ride.departure_time|datetime('%a %d %b') }} is waiting for your review.</p>
+            <a href="{{ url_for('reviews.new', ride_id=ride.id) }}">Rate your {{ role }}</a>
+          </li>
+        {% endfor %}
+        {% if unread %}
+          <li class="wn-row" data-attention="notifications">
+            <p>You have {{ unread }} unread notification{{ '' if unread == 1 else 's' }}.</p>
+            <a href="{{ url_for('notifications.index') }}">Open notifications</a>
+          </li>
+        {% endif %}
+        {% if mine %}
+          <li class="wn-row" data-attention="my-requests">
+            <p>{{ mine }} of your requests {{ 'is' if mine == 1 else 'are' }} waiting for a driver's answer.</p>
+            <a href="{{ url_for('requests.mine') }}">See my requests</a>
+          </li>
+        {% endif %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="next-heading" id="upcoming-rides">
+    {{ section_heading('Your next rides', id='next-heading') }}
+    {% if data.upcoming_rides %}
+      <ul class="wn-rows">
+        {% for entry in data.upcoming_rides %}
+          <li class="wn-row">
+            {{ ride_route(entry.ride) }}
+            <p class="wn-row__side mb-0">
+              {% if entry.role == 'driver' %}
+                {% if entry.other_person %}You're driving {{ entry.other_person.name }}.{% else %}You're driving. No passenger yet.{% endif %}
+              {% else %}You're riding with {{ entry.other_person.name }}.{% endif %}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No upcoming rides. <a href="{{ url_for('rides.browse') }}">Find a ride</a> or <a href="{{ url_for('rides.new') }}">offer one</a>.</p>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="chats-heading" id="active-chats">
+    {{ section_heading('Active chats', id='chats-heading') }}
+    {% if data.active_chats %}
+      <ul class="wn-rows">
+        {% for chat in data.active_chats %}
+          <li class="wn-row">
+            <div>
+              <a href="{{ url_for('chat.detail', request_id=chat.request.id) }}" class="fw-bold">{{ chat.other_person.name }}</a>
+              <p class="text-muted small mb-0">{{ chat.request.ride.origin }} to {{ chat.request.ride.destination }}</p>
+              {% if chat.preview %}<p class="small mb-0 text-truncate">{{ chat.preview }}</p>{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="mt-2"><a href="{{ url_for('chat.index') }}">All chats</a></p>
+    {% else %}
+      <p class="text-muted">No active chats.</p>
+    {% endif %}
+  </section>
+{% endif %}
+
+{# Quiet: a rating from other riders, never a safety or trust score. #}
+<p class="wn-rating-line text-muted mt-5 mb-0" id="my-rating">Your rating from other riders: {{ rating_stars(data.rating) }}
+  <a href="{{ url_for('users.profile', user_id=current_user.id) }}" class="ms-2">View my public profile</a></p>
+{% endblock %}

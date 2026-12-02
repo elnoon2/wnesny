@@ -1,38 +1,49 @@
-# Python & Virtual Environments
-.venv/
+# Virtual environments
 venv/
-env/
+.venv/
+venv-analysis/
+venv.broken-*/
+venv-analysis.broken-*/
+
+# Secrets
+.env
+
+# Databases
+*.db
+instance/
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
-
-# Environment and Secrets
-.env
-.env.local
-
-# Database files & Instance folder
-instance/
-*.db
-*.sqlite
-*.sqlite3
-
-# Testing & Coverage
 .pytest_cache/
-.coverage
-htmlcov/
 
-# Notebooks
-.ipynb_checkpoints/
+# Evaluation outputs: ignore the big per-run tables, keep what the dashboard and the survey use
+evaluation/results/*
+!evaluation/results/summary.json
+!evaluation/results/survey_scenarios.csv
+!evaluation/results/*.png
 
-# IDE & Editor
-.vscode/
-.idea/
-*.swp
-*.swo
+# Generated datasets and evaluation outputs (rebuild with the commands in README.md). Keep only the small summaries
+# the app shows. The 23-point OSRM route matrix in simulation/reference/ IS kept (small, needed offline).
+evaluation/output/*
+!evaluation/output/README.md
+# Raw source data and model weights never go into Git
+*.csv.gz
+rideshare_kaggle.csv
+*.safetensors
+*.bin
 
-# Data caches
+# Generated data (simulation/): only the folder markers and the data dictionary are kept
 data/raw/*
+data/cleaned/*
 !data/raw/.gitkeep
+!data/cleaned/.gitkeep
+
+# Large simulated AI data: python -m ai_lab.generate rebuilds them byte for byte
+ai_lab/data/pairs.csv
+ai_lab/data/hidden_truth.csv
+
+# Demo video: the tool environment and the large outputs (the scripts and the storyboard are committed)
+venv-video/
+video/raw/
+video/out/

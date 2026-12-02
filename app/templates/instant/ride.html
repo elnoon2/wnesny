@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/gender_note.html" import same_gender_note with context %}
+{% from "components/forms.html" import field %}
+{% from "components/notice.html" import notice %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/route.html" import route_strip %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/person.html" import person_templates %}
+{% from "components/payment.html" import payment_templates with context %}
+{% from "rides/_macros.html" import match_note %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, coordinate_fields, picker with context %}
+
+{% block title %}Ride now · Wnesny{% endblock %}
+{% block head %}{{ leaflet_head() }}{% endblock %}
+
+{% block content %}
+<div id="ride" data-csrf-token="{{ csrf_token() }}">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <h1 class="mb-0">Ride now</h1>
+    <span class="wn-conn" id="conn" role="status" hidden>{{ icon('wifi-off') }}Reconnecting…</span>
+  </div>
+  <p class="wn-note mb-4">{{ icon('info-circle', size='sm') }}Ride now works while this page stays open and your screen stays on.
+    Browsers share your location only on localhost or HTTPS.</p>
+  {{ same_gender_note('passenger') }}
+
+  <div id="signed-out" hidden>
+    {{ notice('warning', 'You were signed out, so updates have stopped.') }}
+    <a class="btn btn-primary mb-4" href="{{ url_for('auth.login', next=request.path) }}">Log in again</a>
+  </div>
+
+  <p id="loading" class="text-muted">Loading…</p>
+
+  {# 1. Choose pickup and drop-off, then request. #}
+  <section id="state-form" hidden>
+    <div id="form-info" hidden>{{ notice('info', '') }}</div>
+    <form id="request-form" class="row g-4" novalidate>
+      <div class="col-lg-6">
+        <div class="wn-panel h-100">
+          <h2 class="h4">Where should the driver pick you up?</h2>
+          {{ field('pickup_text', 'Pickup point', required=true, placeholder='For example Arkan Plaza main gate', attrs={'maxlength': '255', 'autocomplete': 'off'}) }}
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="use-location">{{ icon('current-location') }}Use my location</button>
+            <span class="small" id="loc-status" role="status"></span>
+          </div>
+          {{ coordinate_fields('pickup', {}) }}
+          {{ picker('pickup', 'pickup_text', 'Pickup point') }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="wn-panel h-100">
+          <h2 class="h4">Where are you going?</h2>
+          {{ field('dropoff_text', 'Drop-off point', required=true, placeholder='For example Smart Village gate 2', attrs={'maxlength': '255', 'autocomplete': 'off'}) }}
+          {{ coordinate_fields('dropoff', {}) }}
+          {{ picker('dropoff', 'dropoff_text', 'Drop-off point') }}
+        </div>
+      </div>
+      <div class="col-12">
+        {# The instant-ride fare, calculated on the server and shown BEFORE the request (js: instant_passenger.js). #}
+        <section class="wn-fare mb-3" id="instant-fare" aria-labelledby="instant-fare-title" aria-live="polite">
+          <h2 class="h6 mb-1" id="instant-fare-title">Instant ride fare</h2>
+          <p class="wn-fare__total mb-0" id="instant-fare-ready" hidden><strong id="instant-fare-total"></strong>
+            <span class="small text-muted" id="instant-fare-valid"></span></p>
+          <p class="small mb-1" id="instant-fare-basis" hidden></p>
+          <p class="small mb-1" id="instant-fare-status">Choose your pickup and drop-off to see the fare.</p>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-link btn-sm px-0" id="instant-fare-retry" hidden>Recalculate the fare</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="instant-without" hidden>Request without a price (agree in the chat)</button>
+          </div>
+        </section>
+        <div id="request-error" hidden>{{ notice('error', '') }}</div>
+        <button type="submit" class="btn btn-primary btn-lg w-100" id="request-btn">{{ icon('car') }}<span id="request-btn-text">Request ride</span></button>
+      </div>
+    </form>
+  </section>
+
+  {# 2. Waiting for a driver to answer. #}
+  <section id="state-waiting" hidden>
+    <div class="wn-panel">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <h2 class="h4 mb-0" id="wait-title" aria-live="polite"></h2>
+        {{ status_badge('waiting') }}
+      </div>
+      <div class="mb-2" id="wait-badge"></div>
+      <p class="text-muted">A nearby driver has a few seconds to answer. If they don't, we ask the next one.</p>
+      <p class="wn-price-line mb-2" id="wait-price"></p>
+      <div id="wait-countdown" class="mb-3"></div>
+      <div id="wait-route"></div>
+      <button type="button" class="btn btn-outline-danger mt-3" id="cancel-request">{{ icon('x') }}Cancel request</button>
+      <div class="wn-offer__about" id="wait-about" hidden>
+        <h3 class="h6 mb-2">About the driver</h3>
+        <div id="wait-person"></div>
+      </div>
+    </div>
+  </section>
+
+  {# 3. Accepted: the live map and the bottom sheet (the one place with a shadow). #}
+  <section id="state-live" class="wn-live" hidden>
+    <div id="live-map" class="wn-live__map map-only" role="img" aria-label="Map with your driver's position, your pickup and your drop-off"></div>
+    <div class="wn-sheet" id="live-sheet">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <p class="text-muted small mb-0">Your driver</p>
+          <p class="h4 mb-1" id="live-name"></p>
+          <div id="live-badge"></div>
+        </div>
+        {{ status_badge('accepted') }}
+      </div>
+      {# The trip, one step at a time (js: instant_passenger.js renderTrip; the driver moves it forward). #}
+      <section class="wn-trip mt-2" id="live-trip" aria-labelledby="live-stage" hidden>
+        <ol class="wn-steps" id="live-steps" aria-label="Trip stages"></ol>
+        <p class="h5 mt-2 mb-1" id="live-stage" aria-live="polite"></p>
+        <p class="small text-muted mb-0" id="live-stage-hint"></p>
+        <div class="wn-pin mt-2" id="live-pin" hidden>
+          <span class="small text-muted">Your pickup PIN. Tell it to the driver only when you are in the car.</span>
+          <span class="wn-pin__code" id="live-pin-code"></span>
+        </div>
+      </section>
+      {# Live pickup tracking (js/live_tracking.js): driver -> YOUR pickup, separate from your own trip. #}
+      <div class="wn-eta mt-2" id="live-eta" role="status" aria-live="polite">
+        <p class="wn-eta__headline mb-0" id="live-eta-text">Waiting for your driver's location…</p>
+        <p class="small text-muted mb-0" id="live-updated"></p>
+      </div>
+      <p class="wn-price-line small mt-2 mb-2" id="live-price"></p>
+      <div id="live-route"></div>
+      {# Collapsible on phones so the map stays usable; open by default. #}
+      <details class="wn-sheet__more mt-3" id="live-more" open>
+        <summary>About your driver and car</summary>
+        <div class="mt-2" id="live-person"></div>
+      </details>
+      <div id="live-pay"></div>
+      <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-primary flex-fill" id="live-chat" href="#">{{ icon('message') }}Message</a>
+        <button type="button" class="btn btn-outline-danger flex-fill" id="cancel-ride">{{ icon('x') }}Cancel ride</button>
+      </div>
+      <ul class="wn-legend" aria-label="Map legend">
+        <li><span class="wn-marker wn-marker--driver" aria-hidden="true"><span></span></span>Driver (points the way it drives)</li>
+        <li><span class="wn-marker wn-marker--route" aria-hidden="true"><span></span></span>Road to your pickup</li>
+        <li><span class="wn-marker wn-marker--pickup" aria-hidden="true"><span></span></span>Pickup</li>
+        <li><span class="wn-marker wn-marker--dropoff" aria-hidden="true"><span></span></span>Drop-off</li>
+      </ul>
+    </div>
+  </section>
+
+  {# 4. Final states. #}
+  <section id="end-no-driver" class="wn-panel" hidden>
+    {{ empty_state('No drivers are available near you right now.',
+                   'Drivers come online all the time. Try again in a minute.',
+                   action_label='Try again', action_id='try-again', glyph='user-off') }}
+  </section>
+  <section id="end-cancelled" class="wn-panel" hidden>
+    {{ empty_state('This ride was cancelled.', 'Your driver is no longer available. You can ask for another ride now.',
+                   action_label='Request another ride', action_id='again-cancelled', glyph='ban') }}
+  </section>
+  <section id="end-completed" class="wn-panel" hidden>
+    {{ empty_state('You have arrived. The ride is complete.', 'Tell other riders how the shared ride went.',
+                   action_url='#', action_label='Rate your driver', action_id='review-link', glyph='circle-check') }}
+    <div class="px-3" id="done-pay"></div>{# pay here if you have not paid yet (simulated payments) #}
+    <p class="mb-0 px-3"><button type="button" class="btn btn-link px-0" id="again-completed">Request another ride</button></p>
+  </section>
+
+  <div class="mt-3" id="match-note-box" hidden>{{ match_note() }}</div>{# once per screen #}
+
+  {{ person_templates() }}
+  {{ payment_templates() }}
+  <template id="tpl-route">{{ route_strip('', '', size='untimed') }}</template>
+</div>
+<script type="application/json" id="instant-config">{{ config|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+{{ leaflet_scripts() }}
+<script src="{{ url_for('static', filename='js/payment.js') }}"></script>
+<script src="{{ url_for('static', filename='js/instant_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/live_tracking.js') }}"></script>
+<script src="{{ url_for('static', filename='js/instant_passenger.js') }}"></script>
+{% endblock %}

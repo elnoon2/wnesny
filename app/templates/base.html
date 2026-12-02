@@ -1,0 +1,130 @@
+<!doctype html>
+{% from "components/logo.html" import wordmark %}
+{% from "components/icon.html" import icon %}
+{% from "components/notice.html" import flash_messages %}
+{% set ep = request.endpoint or '' %}
+{% set signed_in = current_user.is_authenticated %}
+{% macro current(endpoints) %}{% if ep in endpoints %} aria-current="page"{% endif %}{% endmacro %}
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>{% block title %}Wnesny{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='brand/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100{% if signed_in %} wn-has-tabbar{% endif %}">
+  <a class="wn-skip" href="#content">Skip to content</a>
+
+  <header class="wn-topbar">
+    <div class="container wn-topbar__inner{% if not signed_in %} wn-topbar__inner--guest{% endif %}">
+      <a class="wn-brand" href="{{ url_for('main.home') }}">{{ wordmark() }}</a>
+
+      {# Desktop: the same four destinations as the phone tab bar #}
+      <nav class="d-none d-lg-block" aria-label="Main">
+        <ul class="wn-nav">
+          <li><a class="wn-nav__link" href="{{ url_for('rides.browse') }}"{{ current(('rides.browse', 'rides.detail')) }}>{{ icon('search') }}Find a ride</a></li>
+          {% if signed_in %}
+            <li><a class="wn-nav__link" href="{{ url_for('instant_pages.ride') }}"{{ current(('instant_pages.ride',)) }}>{{ icon('car') }}Ride now</a></li>
+            <li><a class="wn-nav__link" href="{{ url_for('rides.mine') }}"{{ current(('rides.mine', 'rides.new', 'requests.incoming')) }}>{{ icon('route') }}My rides
+              {%- if pending_incoming_count %} <span class="wn-count" aria-label="{{ pending_incoming_count }} pending requests">{{ pending_incoming_count }}</span>{% endif %}</a></li>
+            <li><a class="wn-nav__link" href="{{ url_for('chat.index') }}"{{ current(('chat.index', 'chat.detail')) }}>{{ icon('messages') }}Chats</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <div class="wn-topbar__actions">
+        {% if signed_in %}
+          {# The link's name comes from its text: "Notifications" plus, when there are any, "3 unread notifications".
+             No badge at zero. #}
+          <a class="wn-iconbtn" href="{{ url_for('notifications.index') }}"{{ current(('notifications.index',)) }}>
+            {{ icon('bell') }}<span class="visually-hidden">Notifications</span>
+            {%- if unread_notification_count %}
+              {%- set n = unread_notification_count %}
+              <span class="wn-count" id="unread-count"><span aria-hidden="true">{{ n }}</span><span class="visually-hidden">, {{ n }} unread notification{{ '' if n == 1 else 's' }}</span></span>
+            {%- endif %}
+          </a>
+          <div class="dropdown">
+            <button class="wn-iconbtn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+              {{ icon('user-circle') }}<span class="d-none d-lg-inline">{{ current_user.name }}</span>{{ icon('chevron-down', size="sm") }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><span class="dropdown-item-text small text-muted">Signed in as <strong class="text-body">{{ current_user.name }}</strong></span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('instant_pages.drive') }}">{{ icon('steering-wheel') }} Drive now</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}">{{ icon('layout-dashboard') }} Dashboard</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('requests.incoming') }}">{{ icon('inbox') }} Requests
+                {%- if pending_incoming_count %} <span class="wn-count">{{ pending_incoming_count }}</span>{% endif %}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('requests.mine') }}">{{ icon('send') }} My requests</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.history') }}">{{ icon('history') }} History</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('payments.index') }}">{{ icon('receipt') }} Payments</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.edit') }}">{{ icon('user') }} Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('safety.blocks') }}">{{ icon('user-off') }} Blocked users</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('matching_demo.index') }}">{{ icon('chart-dots') }} Matching</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('zones.ai_demo') }}">{{ icon('chart-dots') }} AI demo</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('zones.shortest_path') }}">{{ icon('route') }} Zone graph</a></li>
+              {% if current_user.is_admin %}
+                <li><a class="dropdown-item" href="{{ url_for('admin.reports') }}">{{ icon('inbox') }} Admin: reports</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="dropdown-item">{{ icon('logout') }} Log out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a class="wn-nav__link d-lg-none" href="{{ url_for('rides.browse') }}"{{ current(('rides.browse',)) }}>Find a ride</a>
+          <a class="wn-nav__link" href="{{ url_for('auth.login') }}"{{ current(('auth.login',)) }}>Log in</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create an account</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="container py-4 flex-grow-1" tabindex="-1">
+    {% block flashes %}{{ flash_messages() }}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="wn-footer">
+    <div class="container">
+      <p class="mb-2">Wnesny connects people who share a journey. It is not a transport provider.</p>
+      <nav aria-label="Legal and safety">
+        <ul>
+          <li><a href="{{ url_for('pages.terms') }}">Terms</a></li>
+          <li><a href="{{ url_for('pages.privacy') }}">Privacy</a></li>
+          <li><a href="{{ url_for('pages.safety') }}">Safety tips</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  {% if signed_in %}
+    {# Phone: the four main destinations at the thumb #}
+    <nav class="wn-tabbar d-lg-none" aria-label="Main">
+      <ul class="wn-tabbar__list">
+        <li><a class="wn-tab" href="{{ url_for('rides.browse') }}"{{ current(('rides.browse', 'rides.detail')) }}>{{ icon('search') }}<span>Find</span><span class="visually-hidden"> a ride</span></a></li>
+        <li><a class="wn-tab" href="{{ url_for('instant_pages.ride') }}"{{ current(('instant_pages.ride',)) }}>{{ icon('car') }}<span>Ride now</span></a></li>
+        <li><a class="wn-tab" href="{{ url_for('rides.mine') }}"{{ current(('rides.mine', 'rides.new', 'requests.incoming')) }}>{{ icon('route') }}<span>My rides</span>
+          {%- if pending_incoming_count %}<span class="wn-count" aria-label="{{ pending_incoming_count }} pending requests">{{ pending_incoming_count }}</span>{% endif %}</a></li>
+        <li><a class="wn-tab" href="{{ url_for('chat.index') }}"{{ current(('chat.index', 'chat.detail')) }}>{{ icon('messages') }}<span>Chats</span></a></li>
+      </ul>
+    </nav>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/confirm.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

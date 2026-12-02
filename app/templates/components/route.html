@@ -1,0 +1,17 @@
+{# Route strip: the brand's memorable element. Timetable times on the left, two stops joined by the teal line.
+   Use it on ride cards and ride details (and later on the live screen), not as decoration elsewhere.
+   `arrive` is optional (shown only when the route duration is known). Text is escaped by Jinja. #}
+{% macro route_strip(origin, destination, depart=none, arrive=none, size="", origin_link=none, link_label=none) %}
+<div class="wn-route{% if size %} wn-route--{{ size }}{% endif %}">
+  <div class="wn-route__stop">
+    <span class="wn-route__time">{% if depart %}<time datetime="{{ depart.isoformat() }}">{{ depart.strftime('%H:%M') }}</time>{% endif %}</span>
+    <span class="wn-route__dot" aria-hidden="true"></span>
+    <span class="wn-route__place"><span class="visually-hidden">From </span>{% if origin_link %}<a href="{{ origin_link }}" class="stretched-link text-reset text-decoration-none"{% if link_label %} aria-label="{{ link_label }}"{% endif %}>{{ origin }}</a>{% else %}{{ origin }}{% endif %}</span>
+  </div>
+  <div class="wn-route__stop">
+    <span class="wn-route__time">{% if arrive %}<time datetime="{{ arrive.isoformat() }}">{{ arrive.strftime('%H:%M') }}</time>{% endif %}</span>
+    <span class="wn-route__dot" aria-hidden="true"></span>
+    <span class="wn-route__place"><span class="visually-hidden">To </span>{{ destination }}</span>
+  </div>
+</div>
+{% endmacro %}

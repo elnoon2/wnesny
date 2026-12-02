@@ -1,0 +1,15 @@
+{% from "components/icon.html" import icon %}
+{# Empty state: say what is missing and invite the next action. #}
+{# action_id: an id for the action, so JavaScript can wire it. With no action_url the action is a <button>. #}
+{# second_url/second_label: an optional quieter second action (for example Find a ride and Offer a ride). #}
+{% macro empty_state(title, text=none, action_url=none, action_label=none, glyph="search", action_id=none,
+                     second_url=none, second_label=none) %}
+<div class="wn-empty">
+  <div class="wn-empty__icon">{{ icon(glyph, size="lg") }}</div>
+  <p class="lead mb-1">{{ title }}</p>
+  {% if text %}<p class="text-muted mb-3">{{ text }}</p>{% endif %}
+  {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary"{% if action_id %} id="{{ action_id }}"{% endif %}>{{ action_label }}</a>
+  {%- elif action_id and action_label %}<button type="button" class="btn btn-primary" id="{{ action_id }}">{{ action_label }}</button>{% endif %}
+  {% if second_url %}<a href="{{ second_url }}" class="btn btn-outline-primary ms-2">{{ second_label }}</a>{% endif %}
+</div>
+{% endmacro %}

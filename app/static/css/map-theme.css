@@ -1,0 +1,52 @@
+/* Leaflet theme for Wnesny ("Line map"). Loaded only on pages with a map.
+   OSM tiles are desaturated so only our colours carry meaning (attribution stays visible). */
+
+.wn-map { background: var(--wn-rule-tint); border: 1px solid var(--wn-rule); border-radius: var(--wn-radius-panel); }
+.wn-map .leaflet-tile-pane { filter: grayscale(0.85) contrast(0.95) brightness(1.03); }
+
+/* Zoom control: 40px Ink buttons */
+.wn-map .leaflet-bar { border: 1px solid var(--wn-muted); border-radius: var(--wn-radius-control); box-shadow: none; }
+.wn-map .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 1.25rem; color: var(--wn-ink);
+                         background: var(--wn-surface); border-bottom-color: var(--wn-rule); }
+.wn-map .leaflet-bar a:hover { background: var(--wn-rule-tint); }
+.wn-map .leaflet-bar a:focus-visible { outline: 3px solid var(--wn-teal); outline-offset: 0; }
+.wn-map .leaflet-control-attribution { font-family: var(--wn-font-body); font-size: 0.6875rem; color: var(--wn-muted); }
+.wn-map .leaflet-popup-content-wrapper { border-radius: var(--wn-radius-control); border: 1px solid var(--wn-muted); box-shadow: none; }
+.wn-map .leaflet-popup-content { font-family: var(--wn-font-body); color: var(--wn-ink); margin: 0.6rem 0.8rem; }
+.wn-map .leaflet-tooltip { font-family: var(--wn-font-body); font-weight: 700; color: var(--wn-ink); border: 1px solid var(--wn-muted);
+                           box-shadow: none; border-radius: var(--wn-radius-control); }
+
+/* Markers (built in static/js/map.js; Leaflet's default pin is never used) */
+.wn-marker { background: none; border: 0; }
+.wn-marker span { display: block; box-sizing: border-box; width: 100%; height: 100%; border-radius: 50%; }
+/* Route stop: white circle with an Ink ring */
+.wn-marker--stop span { background: #fff; border: 4px solid var(--wn-ink); }
+/* Passenger pickup: hollow Ink ring.  Drop-off: hollow ring with a centre dot (bullseye). Shape differs, not colour. */
+.wn-marker--pickup span { background: rgba(255, 255, 255, 0.85); border: 3px solid var(--wn-ink); }
+.wn-marker--dropoff span { background: radial-gradient(circle, var(--wn-ink) 0 3px, rgba(255, 255, 255, 0.85) 3.5px);
+                           border: 3px solid var(--wn-ink); }
+/* Driver (live): amber with an Ink outline (12.2:1 against the tiles) and a car icon */
+.wn-marker--driver span { display: flex; align-items: center; justify-content: center; background: var(--wn-amber);
+                          border: 3px solid var(--wn-ink); color: var(--wn-ink); }
+.wn-marker--driver svg { width: 18px; height: 18px; }
+/* Picker handle: the point being chosen (draggable) */
+.wn-marker--picker span { background: var(--wn-teal); border: 3px solid #fff; outline: 2px solid var(--wn-ink); }
+.wn-marker:focus-visible span { outline: 3px solid var(--wn-teal); outline-offset: 2px; }
+
+/* Legend swatches (same shapes as the markers) */
+.wn-legend { display: flex; flex-wrap: wrap; gap: var(--wn-space-1) var(--wn-space-4); margin-top: var(--wn-space-2);
+             color: var(--wn-muted); font-size: var(--wn-fs-small); padding: 0; list-style: none; }
+.wn-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.wn-legend .wn-marker { display: inline-block; width: 14px; height: 14px; }
+.wn-legend .wn-marker--route span { border-radius: 0; height: 4px; width: 18px; margin-top: 5px; background: var(--wn-teal); }
+
+/* Live tracking: the car's direction of travel, a stale position, and the road to the pickup */
+.wn-marker--driver > span { position: relative; overflow: visible; }
+.wn-marker--driver .wn-heading { position: absolute; top: -12px; right: -12px; bottom: -12px; left: -12px; width: auto;
+                                 height: auto; display: block; background: none; border: 0; border-radius: 0;
+                                 pointer-events: none; transform-origin: 50% 50%; }
+.wn-marker--driver .wn-heading[hidden] { display: none; }
+.wn-marker--driver .wn-heading svg { position: absolute; top: 0; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+                                     fill: var(--wn-ink); stroke: #fff; stroke-width: 1.5; }
+.wn-marker--stale > span { background: var(--wn-rule); border-style: dashed; }
+.wn-route--pickup { stroke: var(--wn-teal); stroke-width: 5; stroke-dasharray: 2 9; stroke-linecap: round; }

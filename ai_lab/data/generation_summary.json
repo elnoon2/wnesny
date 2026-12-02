@@ -1,0 +1,210 @@
+{
+ "config": {
+  "seed": 2026,
+  "n_drivers": 900,
+  "two_rides_share": 0.5,
+  "n_riders": 3000,
+  "split_fractions": [
+   0.6,
+   0.2,
+   0.2
+  ],
+  "anchor_monday": "2026-12-07",
+  "day_start_hour": 6,
+  "day_end_hour": 22,
+  "peak_weekdays": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "peak_hours": [
+   [
+    7,
+    10
+   ],
+   [
+    16,
+    20
+   ]
+  ],
+  "waves": [
+   [
+    7,
+    10,
+    0.3
+   ],
+   [
+    16,
+    20,
+    0.3
+   ],
+   [
+    12,
+    15,
+    0.3
+   ]
+  ],
+  "wave_sd_min": 25.0,
+  "n_corridors": 6,
+  "min_corridor_km": 5.0,
+  "max_point_offset_km": 1.0,
+  "wanted_shift_min": [
+   -20,
+   25
+  ],
+  "max_candidates": 12,
+  "min_candidates": 3,
+  "n_communities": 5,
+  "community_pool_size": 6,
+  "from_community_share": 0.75,
+  "min_interests": 3,
+  "max_interests": 8,
+  "hide_interests_rate": 0.2,
+  "education_hidden_rate": 0.4,
+  "same_gender_only_rate": 0.1,
+  "positive_rate_target": 0.62,
+  "positive_rate_range": [
+   0.5,
+   0.75
+  ],
+  "coefficients": [
+   {
+    "name": "b1_jaccard",
+    "value": 2.5,
+    "unit": "per unit of Jaccard (0 to 1)",
+    "reason": "shared interests make the ride pleasant; the main effect the product is built on",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b2_detour",
+    "value": -0.1,
+    "unit": "per minute",
+    "reason": "a longer detour annoys the driver and delays the rider",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b3_peak",
+    "value": -0.3,
+    "unit": "if the pickup is in a peak hour",
+    "reason": "traffic and stress at peak hours lower satisfaction a little",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b4_abs_gap",
+    "value": -0.06,
+    "unit": "per minute of |arrival - wanted|",
+    "reason": "waiting or being rushed both lower satisfaction",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b5_conversation",
+    "value": 0.8,
+    "unit": "per unit of conversation match (1, 0.5 or 0)",
+    "reason": "a talkative person with a quiet one is uncomfortable for both",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b6_talkative_x_jaccard",
+    "value": 1.5,
+    "unit": "per unit of Jaccard, only when both are talkative",
+    "reason": "an INTERACTION on purpose: two talkers with shared interests enjoy it much more; Naive Bayes cannot represent a product of two variables",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "b7_education",
+    "value": 0.0,
+    "unit": "if both have the same field or institution",
+    "reason": "the CONTROL variable: education has NO true effect, so the model must find about zero evidence",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "driver_effect_sd",
+    "value": 0.5,
+    "unit": "standard deviation of a normal per-driver effect",
+    "reason": "some drivers are simply better company or drive more smoothly (hidden from the model)",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "rider_effect_sd",
+    "value": 0.4,
+    "unit": "standard deviation of a normal per-rider effect",
+    "reason": "some riders rate harder than others (pickiness, hidden from the model)",
+    "kind": "ASSUMPTION"
+   },
+   {
+    "name": "noise_sd",
+    "value": 0.8,
+    "unit": "standard deviation of normal noise per trip",
+    "reason": "everything we do not model: mood, weather, the music on the radio",
+    "kind": "ASSUMPTION"
+   }
+  ],
+  "rating_cutpoints": [
+   -1.0,
+   0.0,
+   1.0,
+   2.0
+  ],
+  "max_snap_km": 1.5
+ },
+ "rows": 15403,
+ "b0": 1.6482,
+ "positive_rate": 0.62,
+ "rating_distribution": {
+  "1": 373,
+  "2": 1635,
+  "3": 3845,
+  "4": 4833,
+  "5": 4717
+ },
+ "per_split": {
+  "train": {
+   "rows": 11850,
+   "scenarios": 1319,
+   "drivers_in_pairs": 506,
+   "riders_in_pairs": 1319,
+   "drivers_assigned": 540,
+   "riders_assigned": 1800,
+   "positive_rate": 0.6255
+  },
+  "validation": {
+   "rows": 1917,
+   "scenarios": 310,
+   "drivers_in_pairs": 156,
+   "riders_in_pairs": 310,
+   "drivers_assigned": 180,
+   "riders_assigned": 600,
+   "positive_rate": 0.6218
+  },
+  "test": {
+   "rows": 1636,
+   "scenarios": 271,
+   "drivers_in_pairs": 156,
+   "riders_in_pairs": 271,
+   "drivers_assigned": 180,
+   "riders_assigned": 600,
+   "positive_rate": 0.5782
+  }
+ },
+ "candidates_per_scenario": {
+  "min": 3,
+  "median": 8.0,
+  "max": 12
+ },
+ "search": {
+  "riders_total": 3000,
+  "riders_dropped_fewer_than_min": 1100,
+  "riders_capped_at_max": 572,
+  "pairs_in_time_window": 345312,
+  "refused_by_first_failed_constraint": {
+   "arrival_time_ok": 26718,
+   "detour_within_limit": 109238,
+   "direction_valid": 156217,
+   "gender_preference_ok": 30294
+  },
+  "feasible_pairs_kept": 15403
+ },
+ "run_seconds": 98.0
+}
