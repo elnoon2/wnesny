@@ -1,0 +1,30 @@
+{
+ "version": 2,
+ "created_utc": "2026-11-28T09:01:47+00:00",
+ "server": "https://router.project-osrm.org",
+ "osrm_data_version": null,
+ "profile": "driving",
+ "requests_this_run": 60,
+ "block_size": 20,
+ "point_count": 66,
+ "existing_points": 23,
+ "generated_points": 43,
+ "ring_radius_km": 1.3,
+ "min_spacing_km": 0.6,
+ "max_move_m": 150.0,
+ "validation": {
+  "ok": true,
+  "points": 66,
+  "pairs": 4290,
+  "missing": 0,
+  "negative": 0,
+  "bad_diagonal": 0,
+  "zero_minutes_off_diagonal": 0,
+  "triangle_violations_over_5_percent": 0,
+  "triangle_triples_checked": 274560
+ },
+ "sha256": {
+  "travel_points_v2.json": "41e5740fc8ad143d8efd02a5ac9e38f481934e8fad45392012985d8edacf723d",
+  "travel_matrix_v2.json": "507152653a60fbb1427d5e47e775016db91acbaae66bdaa822d2089e4aa545b1"
+ }
+}

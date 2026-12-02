@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "date": "2026-11-28",
+ "seed": 2026,
+ "protocol_file": "EVALUATION_PROTOCOL.md",
+ "protocol_sha256": "f51c9612debc88792b9a06f1d20295b539cd614b39a23100d101d875177fe1ff",
+ "config_file": "config.py",
+ "config_sha256": "6cf891fb8f6ab1f6bd1528e8e8239a26f568f9fcce6edc28e00b39920d5f8d66"
+}

@@ -1,0 +1,50 @@
+{% from "components/icon.html" import icon %}
+{% from "components/route.html" import route_strip %}
+{% from "components/choices.html" import tag %}
+{# Lists as rows: separated by Rule lines and spacing, never identical tiles. Styles in theme.css (.wn-rows). #}
+
+{# A section heading with an optional count, e.g. "Upcoming 3". The count is text, so it never relies on colour.
+   `noun` names what is counted for screen readers ("3 rides"). #}
+{% macro section_heading(title, count=none, noun=none, id=none, level=2) %}
+  <h{{ level }} class="wn-section"{% if id %} id="{{ id }}"{% endif %}>{{ title }}
+    {%- if count is not none %} <span class="wn-section__count">{{ count }}{% if noun %}<span class="visually-hidden"> {{ noun }}</span>{% endif %}</span>{% endif -%}
+  </h{{ level }}>
+{% endmacro %}
+
+{# The ride's date line and route strip, with the origin linked to the ride page (the link covers the route only,
+   so the row's own buttons stay clickable). Instant rides have no timetable: the untimed strip. #}
+{% macro ride_route(ride, link=true) %}
+  {% set instant = ride.mode == 'instant' %}
+  <div class="wn-row__route">
+    <p class="wn-meta mb-1">
+      {%- if instant %}Ride now, {{ ride.departure_time|datetime('%a %d %b') }}{% else %}{{ ride.departure_time|datetime('%a %d %b %Y') }}{% endif -%}
+    </p>
+    {% set label = 'Ride from ' ~ ride.origin ~ ' to ' ~ ride.destination ~ ', ' ~ ride.departure_time|datetime('%a %d %b at %H:%M') %}
+    {% if instant %}
+      {{ route_strip(ride.origin, ride.destination, size='untimed',
+                     origin_link=url_for('rides.detail', ride_id=ride.id) if link else none, link_label=label) }}
+    {% else %}
+      {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival,
+                     origin_link=url_for('rides.detail', ride_id=ride.id) if link else none, link_label=label) }}
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# A POST form with one button. The confirmation question goes in data-confirm, escaped by Jinja like any other
+   attribute, and js/confirm.js asks it. Never build JavaScript strings from user data. #}
+{% macro post_button(action, label, confirm=none, style="btn-outline-secondary", glyph=none) %}
+  <form method="post" action="{{ action }}" class="wn-row__form"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm {{ style }}">{% if glyph %}{{ icon(glyph, size='sm') }}{% endif %}{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{# Interest tags, shared ones first (with a check icon), then the rest. names come from a person card. #}
+{% macro interest_tags(shared, others) %}
+  {% if shared or others %}
+    <ul class="wn-tags" aria-label="Interests">
+      {% for name in shared %}<li>{{ tag(name, shared=true) }}</li>{% endfor %}
+      {% for name in others %}<li>{{ tag(name) }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

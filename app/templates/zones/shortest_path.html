@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "components/notice.html" import notice %}
+
+{% block title %}Zone graph · Wnesny{% endblock %}
+
+{% block content %}
+<div class="wn-report">
+  <h1>Shortest path in the zone graph</h1>
+  <p class="text-muted">Dijkstra's algorithm on a graph of Cairo and Giza zones. Each zone is one public point and is
+    connected to its 3 nearest zones by road. Edge weight: road distance in km, from stored OSRM routes. This is a path
+    over neighbouring zones, not turn-by-turn directions; the booking flow shows the real street route for your own
+    pickup and drop-off.</p>
+
+  {% if not zones %}
+    {{ notice('info', 'No zones are loaded yet. Run `flask --app run load-zones`.') }}
+  {% else %}
+    <form method="get" class="wn-panel row g-3 align-items-end mb-4" aria-label="Choose two zones">
+      <div class="col-sm-5">
+        <label class="form-label" for="from">From zone</label>
+        <select class="form-select" id="from" name="from">
+          {% for z in zones %}<option value="{{ z.slug }}"{% if z.slug == start %} selected{% endif %}>{{ z.name_en }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label" for="to">To zone</label>
+        <select class="form-select" id="to" name="to">
+          {% for z in zones %}<option value="{{ z.slug }}"{% if z.slug == end or (not end and loop.last) %} selected{% endif %}>{{ z.name_en }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-2 d-grid"><button class="btn btn-primary" type="submit">Find path</button></div>
+    </form>
+  {% endif %}
+
+  {% if result %}
+    <section class="wn-panel" id="path-result" aria-labelledby="path-title">
+      <h2 class="h4" id="path-title">{{ result.label }}: {{ result.from.name_en }} to {{ result.to.name_en }}</h2>
+      {% if not result.verified %}{{ notice('warning', 'Some routes are unverified test fixtures, not OSRM results.') }}{% endif %}
+      {% if result.found %}
+        <p class="wn-lead mb-2"><strong>{{ '%.1f'|format(result.total_km) }} km</strong> over {{ result.legs|length }}
+          leg{{ '' if result.legs|length == 1 else 's' }}, about {{ result.total_min }} min free-flow.</p>
+        <ol class="wn-path" id="zone-sequence">
+          {% for zone in result.path %}<li>{{ zone.name_en }} <span class="text-muted small">({{ zone.point_name }})</span></li>{% endfor %}
+        </ol>
+        <table class="wn-table table table-sm mt-3">
+          <caption>Legs of the path</caption>
+          <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">min</th></tr></thead>
+          <tbody>
+            {% for leg in result.legs %}
+              <tr><td>{{ leg.from.name_en }}</td><td>{{ leg.to.name_en }}</td><td class="text-end">{{ '%.1f'|format(leg.km) }}</td><td class="text-end">{{ leg.min }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        {{ notice('info', 'These zones are not connected in the zone graph.') }}
+      {% endif %}
+      {% if result.direct_km is not none %}
+        <p class="mb-0" id="direct-comparison">Direct road route between the two points: {{ '%.1f'|format(result.direct_km) }} km
+          (about {{ result.direct_min }} min){% if result.direct_is_edge %}, which is itself an edge of the graph{% endif %}.
+          {% if result.found and result.difference_km is defined %}
+            {% if result.difference_km > 0.05 %}The zone-graph path is {{ '%.1f'|format(result.difference_km) }} km longer, because it must pass through neighbouring zones.
+            {% else %}The zone-graph path is as short as the direct route.{% endif %}
+          {% endif %}</p>
+      {% endif %}
+      <p class="small text-muted mt-2 mb-0">Source: {{ result.source }}. {{ result.edge_count }} directed edges.</p>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

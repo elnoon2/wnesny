@@ -1,58 +1,24 @@
-from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Index, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.extensions import db
+from app.models.base import local_now
 
 
 class Message(db.Model):
-    """Stores individual messages within a ride's active conversation."""
     __tablename__ = "messages"
-    __table_args__ = (
-        CheckConstraint(
-            "length(trim(content)) > 0",
-            name="chk_message_content_not_empty",
-        ),
-    )
+    __table_args__ = (Index("ix_messages_ride_request_created", "ride_request_id", "created_at"),)
 
-    id = db.Column(db.Integer, primary_key=True)
-    conversation_id = db.Column(
-        db.Integer,
-        db.ForeignKey("conversations.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    sender_id = db.Column(
-        db.Integer,
-        db.ForeignKey("users.id", ondelete="RESTRICT"),
-        nullable=False,
-        index=True,
-    )
-    content = db.Column(db.Text, nullable=False)
-    sent_at = db.Column(
-        db.DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
-        index=True,
-    )
-    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ride_request_id: Mapped[int] = mapped_column(ForeignKey("ride_requests.id"))
+    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
 
-    # Relationships
-    conversation = db.relationship("Conversation", back_populates="messages")
-    sender = db.relationship(
-        "User",
-        back_populates="sent_messages",
-        foreign_keys=[sender_id],
-    )
-
-    def __init__(self, conversation_id, sender_id, content, is_read=False, sent_at=None):
-        if not content or not content.strip():
-            raise ValueError("Message content cannot be empty.")
-        self.conversation_id = conversation_id
-        self.sender_id = sender_id
-        self.content = content.strip()
-        self.is_read = is_read
-        if sent_at is not None:
-            self.sent_at = sent_at
+    ride_request: Mapped["RideRequest"] = relationship(back_populates="messages")
+    sender: Mapped["User"] = relationship()
 
     def __repr__(self) -> str:
-        return f"<Message id={self.id} conv_id={self.conversation_id} sender_id={self.sender_id} read={self.is_read}>"
-
+        return f"<Message {self.id} request={self.ride_request_id}>"

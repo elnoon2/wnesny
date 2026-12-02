@@ -1,0 +1,8 @@
+# Demo-video tooling only (video/). Install into its own environment, never into venv or venv-analysis:
+#   python -m venv venv-video
+#   venv-video\Scripts\python -m pip install -r requirements-video.txt
+#   set PLAYWRIGHT_BROWSERS_PATH=venv-video\ms-playwright  (PowerShell: $env:PLAYWRIGHT_BROWSERS_PATH="venv-video\ms-playwright")
+#   venv-video\Scripts\python -m playwright install chromium
+# Tested: playwright 1.65.2 (Chromium build 1255), imageio-ffmpeg 0.8.2 (ffmpeg 9.0.2), Python 3.14.
+playwright>=1.55,<2
+imageio-ffmpeg>=0.6,<1

@@ -1,0 +1,867 @@
+{
+ "label": "development result, not a final claim",
+ "split": "validation",
+ "control": {
+  "log_likelihood_ratio_per_bin": {
+   "0": -0.02030094722322101,
+   "1": 0.052531111506628994
+  },
+  "limit": 0.1,
+  "within_limit": true,
+  "mean_abs_contribution_where_shown": 0.028251830109019608,
+  "mean_abs_contribution_per_scenario": {
+   "mean": 0.011529865231871633,
+   "ci_low": 0.01037212333854572,
+   "ci_high": 0.012836067856184007
+  },
+  "share_of_scenarios_whose_order_changes": 0.12258064516129032
+ },
+ "missing_information": {
+  "per_variable": {
+   "shared_interest_count": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "detour_min": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "arrival_gap_abs_min": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "peak_flag": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "conversation_pair": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "education_match": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   },
+   "ride_distance_km": {
+    "pairs_checked": 300,
+    "exactly_equal": true
+   }
+  },
+  "hiding_interests": {
+   "prior": 0.6254852320675105,
+   "mean_abs_distance_to_prior": {
+    "hidden": 0.1214795294605058,
+    "shown": 0.15532978235469383
+   },
+   "auc": {
+    "hidden": 0.6625262605042017,
+    "shown": 0.7327053301422979
+   },
+   "ndcg3": {
+    "hidden": 0.8108233383632981,
+    "shown": 0.8421742999502315
+   },
+   "n_pairs": {
+    "hidden": 398,
+    "shown": 1519
+   }
+  },
+  "note": "applies to Naive Bayes only (protocol v1.1 section 11)"
+ },
+ "interaction": {
+  "n_pairs": 11,
+  "observed_good_rate": 1.0,
+  "naive_bayes": {
+   "mean_predicted": 0.8460643612721345,
+   "log_loss": 0.1699958783332397,
+   "brier": 0.027620723750964495
+  },
+  "logistic_regression": {
+   "mean_predicted": 0.8654870771254419,
+   "log_loss": 0.14784638553101448,
+   "brier": 0.02294054446658754
+  },
+  "logistic_regression_interaction": {
+   "mean_predicted": 0.9058286513792466,
+   "log_loss": 0.10056829972431501,
+   "brier": 0.011510474229818369
+  }
+ },
+ "calibration": {
+  "raw": {
+   "auc": 0.7188318676232354,
+   "log_loss": 0.5888407751019626,
+   "brier": 0.20234989508376927,
+   "accuracy": 0.684924360980699,
+   "ece": 0.02942533106606088,
+   "n": 1917,
+   "table": [
+    {
+     "bin": 1,
+     "n": 192,
+     "mean_predicted": 0.282431190349155,
+     "observed": 0.28125
+    },
+    {
+     "bin": 2,
+     "n": 192,
+     "mean_predicted": 0.4137540971140951,
+     "observed": 0.4322916666666667
+    },
+    {
+     "bin": 3,
+     "n": 192,
+     "mean_predicted": 0.49219713598199544,
+     "observed": 0.4635416666666667
+    },
+    {
+     "bin": 4,
+     "n": 192,
+     "mean_predicted": 0.5578605120194403,
+     "observed": 0.5885416666666666
+    },
+    {
+     "bin": 5,
+     "n": 192,
+     "mean_predicted": 0.6099819322919632,
+     "observed": 0.6666666666666666
+    },
+    {
+     "bin": 6,
+     "n": 192,
+     "mean_predicted": 0.6616449543930208,
+     "observed": 0.6197916666666666
+    },
+    {
+     "bin": 7,
+     "n": 192,
+     "mean_predicted": 0.7129489816580611,
+     "observed": 0.6510416666666666
+    },
+    {
+     "bin": 8,
+     "n": 191,
+     "mean_predicted": 0.7631406655674687,
+     "observed": 0.7905759162303665
+    },
+    {
+     "bin": 9,
+     "n": 191,
+     "mean_predicted": 0.8160526113611192,
+     "observed": 0.8219895287958116
+    },
+    {
+     "bin": 10,
+     "n": 191,
+     "mean_predicted": 0.8845542558989209,
+     "observed": 0.9057591623036649
+    }
+   ],
+   "mean_predicted": 0.6191408393850487,
+   "observed": 0.6218049034950444
+  },
+  "platt_out_of_fold": {
+   "auc": 0.7159257116408239,
+   "log_loss": 0.5909457698455933,
+   "brier": 0.20326287539070545,
+   "accuracy": 0.6828377673448096,
+   "ece": 0.022134470941748977,
+   "n": 1917,
+   "table": [
+    {
+     "bin": 1,
+     "n": 192,
+     "mean_predicted": 0.2771725259189172,
+     "observed": 0.2864583333333333
+    },
+    {
+     "bin": 2,
+     "n": 192,
+     "mean_predicted": 0.4129268789631581,
+     "observed": 0.4270833333333333
+    },
+    {
+     "bin": 3,
+     "n": 192,
+     "mean_predicted": 0.4923931960436066,
+     "observed": 0.4739583333333333
+    },
+    {
+     "bin": 4,
+     "n": 192,
+     "mean_predicted": 0.5597013258550906,
+     "observed": 0.609375
+    },
+    {
+     "bin": 5,
+     "n": 192,
+     "mean_predicted": 0.613885443907995,
+     "observed": 0.625
+    },
+    {
+     "bin": 6,
+     "n": 192,
+     "mean_predicted": 0.6657537450586513,
+     "observed": 0.6302083333333334
+    },
+    {
+     "bin": 7,
+     "n": 192,
+     "mean_predicted": 0.7179608894577932,
+     "observed": 0.6614583333333334
+    },
+    {
+     "bin": 8,
+     "n": 191,
+     "mean_predicted": 0.7689137922495438,
+     "observed": 0.7801047120418848
+    },
+    {
+     "bin": 9,
+     "n": 191,
+     "mean_predicted": 0.823030386455563,
+     "observed": 0.8272251308900523
+    },
+    {
+     "bin": 10,
+     "n": 191,
+     "mean_predicted": 0.8894860681028831,
+     "observed": 0.900523560209424
+    }
+   ],
+   "mean_predicted": 0.6218015785809738,
+   "observed": 0.6218049034950444
+  },
+  "platt_folds": [
+   {
+    "fold": 0,
+    "a": 0.9946210211732172,
+    "b": 0.04401130722326363,
+    "n_held_out": 371
+   },
+   {
+    "fold": 1,
+    "a": 1.0737571822052523,
+    "b": -0.08501255857424399,
+    "n_held_out": 387
+   },
+   {
+    "fold": 2,
+    "a": 0.9960376845145259,
+    "b": 0.033410014155897984,
+    "n_held_out": 379
+   },
+   {
+    "fold": 3,
+    "a": 0.9857756767826084,
+    "b": 0.0021189529739193496,
+    "n_held_out": 371
+   },
+   {
+    "fold": 4,
+    "a": 1.0727844273846405,
+    "b": 0.020057081546437695,
+    "n_held_out": 409
+   }
+  ],
+  "platt_final_for_test_run": {
+   "a": 1.0235746450663277,
+   "b": 0.003252220298995679,
+   "fitted_on": "whole validation split"
+  },
+  "reading": "under-confident (a > 1: the log-odds are too small)",
+  "raw_extremes": {
+   "share_below_0.2": 0.010432968179447054,
+   "share_above_0.8": 0.18205529473135107
+  }
+ },
+ "double_counting_diagnostic": {
+  "primary": {
+   "platt_a": 1.0235746450663277,
+   "platt_b": 0.003252220298995679,
+   "ece": 0.02942533106606088,
+   "mean_abs_log_odds": 0.8371481769003332
+  },
+  "naive_full": {
+   "platt_a": 0.6248388584879027,
+   "platt_b": 0.2101815936537806,
+   "ece": 0.06916751832972418,
+   "mean_abs_log_odds": 1.1475425821405474
+  }
+ },
+ "errors": {
+  "false_high": [
+   {
+    "pair_id": "R2117|D0179-1",
+    "scenario_id": "R2117",
+    "probability": 0.9312,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 4.0,
+    "jaccard": 0.3636,
+    "detour_min": 6.04,
+    "arrival_gap_abs_min": 2.02,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.3636,
+    "both_talkative": 0,
+    "driver_effect": -0.507,
+    "rider_effect": -0.5833,
+    "noise": -0.6167,
+    "latent_u": 0.9251
+   },
+   {
+    "pair_id": "R1393|D0346-1",
+    "scenario_id": "R1393",
+    "probability": 0.9084,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 3.0,
+    "jaccard": 0.3,
+    "detour_min": 3.55,
+    "arrival_gap_abs_min": 8.44,
+    "peak_flag": 1,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.3,
+    "both_talkative": 0,
+    "driver_effect": -0.1195,
+    "rider_effect": -0.9736,
+    "noise": -0.243,
+    "latent_u": 0.7008
+   },
+   {
+    "pair_id": "R1077|D0151-1",
+    "scenario_id": "R1077",
+    "probability": 0.8963,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 3.0,
+    "jaccard": 0.3,
+    "detour_min": 3.91,
+    "arrival_gap_abs_min": 2.56,
+    "peak_flag": 0,
+    "conversation_pair": "one_depends",
+    "education_match": NaN,
+    "true_jaccard": 0.3,
+    "both_talkative": 0,
+    "driver_effect": -0.1053,
+    "rider_effect": -0.1491,
+    "noise": -1.336,
+    "latent_u": 0.6632
+   },
+   {
+    "pair_id": "R1127|D0490-1",
+    "scenario_id": "R1127",
+    "probability": 0.8912,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 2.0,
+    "jaccard": 0.1818,
+    "detour_min": 0.0,
+    "arrival_gap_abs_min": 9.0,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.1818,
+    "both_talkative": 1,
+    "driver_effect": 0.0151,
+    "rider_effect": -0.943,
+    "noise": -0.8755,
+    "latent_u": 0.8321
+   },
+   {
+    "pair_id": "R1116|D0306-2",
+    "scenario_id": "R1116",
+    "probability": 0.8899,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 3.0,
+    "jaccard": 0.25,
+    "detour_min": 6.3,
+    "arrival_gap_abs_min": 9.05,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": 1.0,
+    "true_jaccard": 0.25,
+    "both_talkative": 1,
+    "driver_effect": -0.1689,
+    "rider_effect": -0.0713,
+    "noise": -1.2323,
+    "latent_u": 0.8028
+   },
+   {
+    "pair_id": "R1751|D0495-2",
+    "scenario_id": "R1751",
+    "probability": 0.8886,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 3.0,
+    "jaccard": 0.2727,
+    "detour_min": 6.43,
+    "arrival_gap_abs_min": 2.82,
+    "peak_flag": 0,
+    "conversation_pair": "one_depends",
+    "education_match": NaN,
+    "true_jaccard": 0.2727,
+    "both_talkative": 0,
+    "driver_effect": 0.2195,
+    "rider_effect": 0.1206,
+    "noise": -1.8047,
+    "latent_u": 0.4532
+   },
+   {
+    "pair_id": "R2764|D0215-1",
+    "scenario_id": "R2764",
+    "probability": 0.8853,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": NaN,
+    "jaccard": NaN,
+    "detour_min": 4.68,
+    "arrival_gap_abs_min": 1.0,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.2,
+    "both_talkative": 0,
+    "driver_effect": -1.0168,
+    "rider_effect": -0.2629,
+    "noise": -0.6734,
+    "latent_u": 0.4671
+   },
+   {
+    "pair_id": "R2279|D0530-2",
+    "scenario_id": "R2279",
+    "probability": 0.8772,
+    "good": 0,
+    "rating": 3,
+    "shared_interest_count": 3.0,
+    "jaccard": 0.3,
+    "detour_min": 3.65,
+    "arrival_gap_abs_min": 13.67,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.3,
+    "both_talkative": 1,
+    "driver_effect": -0.4785,
+    "rider_effect": 0.1655,
+    "noise": -1.8792,
+    "latent_u": 0.2708
+   },
+   {
+    "pair_id": "R1364|D0215-1",
+    "scenario_id": "R1364",
+    "probability": 0.8772,
+    "good": 0,
+    "rating": 2,
+    "shared_interest_count": 2.0,
+    "jaccard": 0.2857,
+    "detour_min": 3.9,
+    "arrival_gap_abs_min": 5.96,
+    "peak_flag": 0,
+    "conversation_pair": "same",
+    "education_match": 0.0,
+    "true_jaccard": 0.2857,
+    "both_talkative": 0,
+    "driver_effect": -1.0168,
+    "rider_effect": -0.4271,
+    "noise": -1.2432,
+    "latent_u": -0.2723
+   },
+   {
+    "pair_id": "R1157|D0713-1",
+    "scenario_id": "R1157",
+    "probability": 0.8769,
+    "good": 0,
+    "rating": 2,
+    "shared_interest_count": 1.0,
+    "jaccard": 0.1,
+    "detour_min": 0.0,
+    "arrival_gap_abs_min": 1.18,
+    "peak_flag": 1,
+    "conversation_pair": "same",
+    "education_match": NaN,
+    "true_jaccard": 0.1,
+    "both_talkative": 0,
+    "driver_effect": -1.5612,
+    "rider_effect": -0.3446,
+    "noise": -0.8188,
+    "latent_u": -0.3972
+   }
+  ],
+  "false_low": [
+   {
+    "pair_id": "R0782|D0356-1",
+    "scenario_id": "R0782",
+    "probability": 0.1717,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 8.28,
+    "arrival_gap_abs_min": 10.04,
+    "peak_flag": 1,
+    "conversation_pair": "talkative_quiet",
+    "education_match": NaN,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.0939,
+    "rider_effect": -0.3745,
+    "noise": 2.1877,
+    "latent_u": 1.8249
+   },
+   {
+    "pair_id": "R2215|D0316-1",
+    "scenario_id": "R2215",
+    "probability": 0.1963,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 1.0,
+    "jaccard": 0.0909,
+    "detour_min": 8.75,
+    "arrival_gap_abs_min": 12.96,
+    "peak_flag": 1,
+    "conversation_pair": "talkative_quiet",
+    "education_match": NaN,
+    "true_jaccard": 0.0909,
+    "both_talkative": 0,
+    "driver_effect": 0.2224,
+    "rider_effect": -0.084,
+    "noise": 0.9668,
+    "latent_u": 1.0281
+   },
+   {
+    "pair_id": "R0914|D0788-1",
+    "scenario_id": "R0914",
+    "probability": 0.2057,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 7.62,
+    "arrival_gap_abs_min": 8.6,
+    "peak_flag": 1,
+    "conversation_pair": "talkative_quiet",
+    "education_match": 0.0,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.6283,
+    "rider_effect": 0.2157,
+    "noise": 0.6234,
+    "latent_u": 1.5376
+   },
+   {
+    "pair_id": "R2894|D0642-1",
+    "scenario_id": "R2894",
+    "probability": 0.2174,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 9.75,
+    "arrival_gap_abs_min": 4.07,
+    "peak_flag": 1,
+    "conversation_pair": "talkative_quiet",
+    "education_match": 0.0,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": -0.3617,
+    "rider_effect": 0.3191,
+    "noise": 1.1782,
+    "latent_u": 1.2645
+   },
+   {
+    "pair_id": "R0202|D0788-1",
+    "scenario_id": "R0202",
+    "probability": 0.2204,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 8.28,
+    "arrival_gap_abs_min": 12.4,
+    "peak_flag": 1,
+    "conversation_pair": "one_depends",
+    "education_match": 0.0,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.6283,
+    "rider_effect": 0.2617,
+    "noise": 0.8957,
+    "latent_u": 1.9618
+   },
+   {
+    "pair_id": "R0801|D0898-1",
+    "scenario_id": "R0801",
+    "probability": 0.2209,
+    "good": 1,
+    "rating": 5,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 9.62,
+    "arrival_gap_abs_min": 3.6,
+    "peak_flag": 1,
+    "conversation_pair": "talkative_quiet",
+    "education_match": NaN,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": -0.067,
+    "rider_effect": 0.5474,
+    "noise": 1.4645,
+    "latent_u": 2.1152
+   },
+   {
+    "pair_id": "R2440|D0435-2",
+    "scenario_id": "R2440",
+    "probability": 0.2239,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 7.17,
+    "arrival_gap_abs_min": 14.91,
+    "peak_flag": 1,
+    "conversation_pair": "one_depends",
+    "education_match": NaN,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.3131,
+    "rider_effect": 0.2618,
+    "noise": 0.4247,
+    "latent_u": 1.1362
+   },
+   {
+    "pair_id": "R2747|D0203-2",
+    "scenario_id": "R2747",
+    "probability": 0.2239,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 7.17,
+    "arrival_gap_abs_min": 14.25,
+    "peak_flag": 1,
+    "conversation_pair": "one_depends",
+    "education_match": NaN,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.4557,
+    "rider_effect": 0.3857,
+    "noise": 0.3578,
+    "latent_u": 1.3753
+   },
+   {
+    "pair_id": "R2188|D0019-2",
+    "scenario_id": "R2188",
+    "probability": 0.2336,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 7.55,
+    "arrival_gap_abs_min": 12.07,
+    "peak_flag": 1,
+    "conversation_pair": "one_depends",
+    "education_match": NaN,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.6197,
+    "rider_effect": -0.411,
+    "noise": 0.9655,
+    "latent_u": 1.4431
+   },
+   {
+    "pair_id": "R1918|D0721-1",
+    "scenario_id": "R1918",
+    "probability": 0.2401,
+    "good": 1,
+    "rating": 4,
+    "shared_interest_count": 0.0,
+    "jaccard": 0.0,
+    "detour_min": 8.1,
+    "arrival_gap_abs_min": 12.04,
+    "peak_flag": 1,
+    "conversation_pair": "one_depends",
+    "education_match": 0.0,
+    "true_jaccard": 0.0,
+    "both_talkative": 0,
+    "driver_effect": 0.482,
+    "rider_effect": -0.0726,
+    "noise": 0.9722,
+    "latent_u": 1.5973
+   }
+  ],
+  "by_peak": [
+   {
+    "group": "0",
+    "n": 610,
+    "mean_predicted": 0.6763923059230478,
+    "observed": 0.6786885245901639,
+    "auc": 0.673376959479444
+   },
+   {
+    "group": "1",
+    "n": 1307,
+    "mean_predicted": 0.5924205680857532,
+    "observed": 0.595256312165264,
+    "auc": 0.7283131095679387
+   }
+  ],
+  "by_interests_hidden": [
+   {
+    "group": "0",
+    "n": 1519,
+    "mean_predicted": 0.6177134026034905,
+    "observed": 0.6280447662936142,
+    "auc": 0.7327053301422979
+   },
+   {
+    "group": "1",
+    "n": 398,
+    "mean_predicted": 0.624588770217177,
+    "observed": 0.5979899497487438,
+    "auc": 0.6625262605042017
+   }
+  ],
+  "by_candidates_per_scenario": [
+   {
+    "group": "(2, 4]",
+    "n": 412,
+    "mean_predicted": 0.6374647572920694,
+    "observed": 0.6480582524271845,
+    "auc": 0.7292780576004133
+   },
+   {
+    "group": "(4, 6]",
+    "n": 365,
+    "mean_predicted": 0.6261912223378273,
+    "observed": 0.6027397260273972,
+    "auc": 0.7809247648902822
+   },
+   {
+    "group": "(6, 12]",
+    "n": 1140,
+    "mean_predicted": 0.6102611517048238,
+    "observed": 0.618421052631579,
+    "auc": 0.6944322165158555
+   }
+  ],
+  "by_detour": [
+   {
+    "group": "(-0.01, 2.0]",
+    "n": 308,
+    "mean_predicted": 0.7670305196063052,
+    "observed": 0.7987012987012987,
+    "auc": 0.6696170993968005
+   },
+   {
+    "group": "(2.0, 5.0]",
+    "n": 443,
+    "mean_predicted": 0.6762402362311452,
+    "observed": 0.6681715575620768,
+    "auc": 0.7046676778819636
+   },
+   {
+    "group": "(5.0, 10.0]",
+    "n": 1166,
+    "mean_predicted": 0.5583817876603767,
+    "observed": 0.5574614065180102,
+    "auc": 0.6969394752534287
+   }
+  ],
+  "by_abs_gap": [
+   {
+    "group": "(-0.01, 5.0]",
+    "n": 674,
+    "mean_predicted": 0.6945258794921495,
+    "observed": 0.7047477744807121,
+    "auc": 0.7217667283787358
+   },
+   {
+    "group": "(5.0, 10.0]",
+    "n": 621,
+    "mean_predicted": 0.6203142831801148,
+    "observed": 0.6151368760064412,
+    "auc": 0.6651952945300007
+   },
+   {
+    "group": "(10.0, 15.0]",
+    "n": 622,
+    "mean_predicted": 0.5362819557372644,
+    "observed": 0.5385852090032154,
+    "auc": 0.7349108117946851
+   }
+  ],
+  "by_rider_gender": [
+   {
+    "group": "female",
+    "n": 1004,
+    "mean_predicted": 0.607271008092868,
+    "observed": 0.6095617529880478,
+    "auc": 0.7209821428571429
+   },
+   {
+    "group": "male",
+    "n": 913,
+    "mean_predicted": 0.632193753533296,
+    "observed": 0.6352683461117196,
+    "auc": 0.7149865382624003
+   }
+  ],
+  "by_driver_gender": [
+   {
+    "group": "female",
+    "n": 965,
+    "mean_predicted": 0.615069165959296,
+    "observed": 0.6134715025906736,
+    "auc": 0.713770741250634
+   },
+   {
+    "group": "male",
+    "n": 952,
+    "mean_predicted": 0.6232681133932962,
+    "observed": 0.6302521008403361,
+    "auc": 0.7224786931818182
+   }
+  ]
+ },
+ "small_sample": {
+  "scenarios": 310,
+  "no_good_candidate": 10,
+  "only_good_candidates": 53,
+  "informative": 247,
+  "ndcg3": {
+   "random": {
+    "ndcg3_all_scored": 0.7118424037184204,
+    "ndcg3_informative_only": 0.6500110166620492
+   },
+   "nearest_driver": {
+    "ndcg3_all_scored": 0.7195045963875523,
+    "ndcg3_informative_only": 0.6593173235476342
+   },
+   "route_and_time": {
+    "ndcg3_all_scored": 0.7655924012702486,
+    "ndcg3_informative_only": 0.7152944144982777
+   },
+   "weighted_engine_adapted": {
+    "ndcg3_all_scored": 0.8222535911448919,
+    "ndcg3_informative_only": 0.7841136734553341
+   },
+   "naive_bayes": {
+    "ndcg3_all_scored": 0.8356951012222652,
+    "ndcg3_informative_only": 0.8004393941970832
+   },
+   "logistic_regression": {
+    "ndcg3_all_scored": 0.8316002975773742,
+    "ndcg3_informative_only": 0.7954659484745437
+   },
+   "logistic_regression_interaction": {
+    "ndcg3_all_scored": 0.8357703942378887,
+    "ndcg3_informative_only": 0.8005308432039132
+   }
+  }
+ }
+}

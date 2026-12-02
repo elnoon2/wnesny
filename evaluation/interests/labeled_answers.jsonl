@@ -1,0 +1,160 @@
+{"id": "v001", "split": "validation", "text": "بحب أنزل أجري الصبح على الكورنيش وبعدين أفطر برّه", "labels": ["sports"]}
+{"id": "v002", "split": "validation", "text": "ممكن أتكلم في الأفلام القديمة لحد الصبح، خصوصًا أفلام عادل إمام", "labels": ["films"]}
+{"id": "v003", "split": "validation", "text": "آخر حاجة جربتها كانت كورس فوتوشوب ورسم ديجيتال", "labels": ["arts", "technology"]}
+{"id": "v004", "split": "validation", "text": "عايز أسافر سيوة السنة دي وأقعد في الصحرا يومين", "labels": ["travel", "nature"]}
+{"id": "v005", "split": "validation", "text": "مش بحب الكورة خالص، بس بموت في المزيكا", "labels": ["music"]}
+{"id": "v006", "split": "validation", "text": "بعمل كيكة كل جمعة لأهلي وبجرب وصفات جديدة", "labels": ["cooking"]}
+{"id": "v007", "split": "validation", "text": "بخلص شغلي وأقعد ألعب بلايستيشن مع صحابي أونلاين", "labels": ["gaming"]}
+{"id": "v008", "split": "validation", "text": "بقرا روايات لأحمد مراد ونجيب محفوظ", "labels": ["reading"]}
+{"id": "v009", "split": "validation", "text": "عندي براند صغير بنبيع فيه شنط هاند ميد على انستجرام", "labels": ["entrepreneurship", "arts"]}
+{"id": "v010", "split": "validation", "text": "معرفش، أي حاجة", "labels": []}
+{"id": "v011", "split": "validation", "text": "طلعت هايكنج في جبل موسى وشفت الشروق", "labels": ["nature", "travel"]}
+{"id": "v012", "split": "validation", "text": "بحب أصور الناس في الشارع بالكاميرا القديمة بتاعة أبويا", "labels": ["photography"]}
+{"id": "v013", "split": "validation", "text": "بتابع كل حاجة عن الذكاء الاصطناعي وبجرب أدوات جديدة", "labels": ["technology"]}
+{"id": "v014", "split": "validation", "text": "اشتركت في جيم جديد وبتمرن ٤ أيام في الأسبوع", "labels": ["sports"]}
+{"id": "v015", "split": "validation", "text": "فيديو لماتش ليفربول طبعًا", "labels": ["sports"]}
+{"id": "v016", "split": "validation", "text": "بسمع بودكاست وأنا سايق وبحب الهدوء", "labels": []}
+{"id": "v017", "split": "validation", "text": "كنت في حفلة ويجز الأسبوع اللي فات وكانت جامدة", "labels": ["music"]}
+{"id": "v018", "split": "validation", "text": "بعمل مشروع تخرج عن تطبيق موبايل للتوصيل", "labels": ["technology", "entrepreneurship"]}
+{"id": "v019", "split": "validation", "text": "بحب أطبخ أكل هندي وبحب البهارات", "labels": ["cooking"]}
+{"id": "v020", "split": "validation", "text": "مش من هواة السفر، بحب أقعد في البيت أتفرج على مسلسل", "labels": ["films"]}
+{"id": "v021", "split": "validation", "text": "رحت معرض الكتاب واشتريت عشر كتب", "labels": ["reading"]}
+{"id": "v022", "split": "validation", "text": "بلعب فيفا وببجي كل يوم بالليل", "labels": ["gaming"]}
+{"id": "v023", "split": "validation", "text": "بحب أرسم بورتريه بالرصاص", "labels": ["arts"]}
+{"id": "v024", "split": "validation", "text": "عايز أتعلم بايثون وأدخل مجال الداتا", "labels": ["technology"]}
+{"id": "v025", "split": "validation", "text": "سافرت دهب وغطست أول مرة وشفت الشعاب المرجانية", "labels": ["travel", "nature"]}
+{"id": "v026", "split": "validation", "text": "الصراحة مليش في الرياضة، بحب الكتب أكتر", "labels": ["reading"]}
+{"id": "v027", "split": "validation", "text": "بلعب بادل مع زمايلي في الشغل", "labels": ["sports"]}
+{"id": "v028", "split": "validation", "text": "بحب أتفرج على أنمي ون بيس", "labels": ["films"]}
+{"id": "v029", "split": "validation", "text": "بعزف جيتار من وأنا في ثانوي", "labels": ["music"]}
+{"id": "v030", "split": "validation", "text": "عملت صفحة بيع أونلاين لحلويات بعملها في البيت", "labels": ["entrepreneurship", "cooking"]}
+{"id": "v031", "split": "validation", "text": "بحب الزرع وعندي نباتات كتير في البلكونة", "labels": ["nature"]}
+{"id": "v032", "split": "validation", "text": "بصور فيديوهات قصيرة لرحلاتي وبعملها مونتاج", "labels": ["photography", "travel"]}
+{"id": "v033", "split": "validation", "text": "يوم عادي، نوم وأكل", "labels": []}
+{"id": "v034", "split": "validation", "text": "اتعلمت أعمل سوشي في البيت", "labels": ["cooking"]}
+{"id": "v035", "split": "validation", "text": "بفكر أعمل ستارت اب في مجال التعليم", "labels": ["entrepreneurship"]}
+{"id": "v036", "split": "validation", "text": "مبحبش الألعاب الإلكترونية، بفضل ألعب تنس", "labels": ["sports"]}
+{"id": "v037", "split": "validation", "text": "كل خميس بنروح السينما نشوف فيلم جديد", "labels": ["films"]}
+{"id": "v038", "split": "validation", "text": "بركّب كمبيوترات لصحابي وبحب الهاردوير", "labels": ["technology"]}
+{"id": "v039", "split": "validation", "text": "بحب المتاحف والمعارض الفنية في الزمالك", "labels": ["arts"]}
+{"id": "v040", "split": "validation", "text": "عملت رحلة بالعجلة من القاهرة للفيوم", "labels": ["sports", "travel", "nature"]}
+{"id": "v041", "split": "validation", "text": "بسمع أم كلثوم وعبد الحليم طول الوقت", "labels": ["music"]}
+{"id": "v042", "split": "validation", "text": "بقرا مقالات عن الاقتصاد والاستثمار", "labels": ["reading", "entrepreneurship"]}
+{"id": "v043", "split": "validation", "text": "حاجة تضحك، أي ميم", "labels": []}
+{"id": "v044", "split": "validation", "text": "خيمت في وادي دجلة مع صحابي", "labels": ["nature"]}
+{"id": "v045", "split": "validation", "text": "بلعب ماينكرافت مع أخويا الصغير", "labels": ["gaming"]}
+{"id": "v046", "split": "validation", "text": "اشتريت عدسة جديدة للكاميرا وبجربها في الغروب", "labels": ["photography", "nature"]}
+{"id": "v047", "split": "validation", "text": "بحب أتكلم في السياسة والتاريخ", "labels": []}
+{"id": "v048", "split": "validation", "text": "بعمل كروشيه وببيع شغلي في بازارات", "labels": ["arts", "entrepreneurship"]}
+{"id": "v049", "split": "validation", "text": "بتفرج على ماتشات الدوري الإسباني وبشجع برشلونة", "labels": ["sports"]}
+{"id": "v050", "split": "validation", "text": "بحب أجرب مطاعم جديدة وأكتب عنها ريفيو", "labels": ["cooking"]}
+{"id": "v051", "split": "validation", "text": "عملت أول موقع ليا بالـ HTML و CSS", "labels": ["technology"]}
+{"id": "v052", "split": "validation", "text": "نفسي أزور اليابان وأشوف طوكيو", "labels": ["travel"]}
+{"id": "v053", "split": "validation", "text": "الهدوء أحسن حاجة", "labels": []}
+{"id": "v054", "split": "validation", "text": "بحب أكتب شعر عامية", "labels": ["reading", "arts"]}
+{"id": "v055", "split": "validation", "text": "بلعب شطرنج أونلاين كل يوم", "labels": ["gaming"]}
+{"id": "v056", "split": "validation", "text": "بعمل يوجا في البيت كل يوم الصبح", "labels": ["sports"]}
+{"id": "v057", "split": "validation", "text": "بحب أسمع راب مصري جديد", "labels": ["music"]}
+{"id": "v058", "split": "validation", "text": "عملت فلوج عن رحلتي للأقصر", "labels": ["photography", "travel"]}
+{"id": "v059", "split": "validation", "text": "بشتغل فريلانس تصميم لوجوهات", "labels": ["arts", "entrepreneurship"]}
+{"id": "v060", "split": "validation", "text": "بحب أطلع البحر الأحمر وأعمل سنوركل", "labels": ["nature", "travel"]}
+{"id": "v061", "split": "validation", "text": "بحب مسلسلات نتفليكس الكورية", "labels": ["films"]}
+{"id": "v062", "split": "validation", "text": "مش بعرف أطبخ بس بحب الأكل جدًا", "labels": []}
+{"id": "v063", "split": "validation", "text": "اتعلمت أبرمج روبوت صغير بالأردوينو", "labels": ["technology"]}
+{"id": "v064", "split": "validation", "text": "بلعب كورة خماسي كل جمعة", "labels": ["sports"]}
+{"id": "v065", "split": "validation", "text": "بحب الكتب اللي بتتكلم عن علم النفس", "labels": ["reading"]}
+{"id": "v066", "split": "validation", "text": "فيديو لأكلة جديدة أجربها", "labels": ["cooking"]}
+{"id": "v067", "split": "validation", "text": "بلف المحافظات وأزور أماكن أثرية", "labels": ["travel"]}
+{"id": "v068", "split": "validation", "text": "بحب أعزف بيانو وأغني", "labels": ["music"]}
+{"id": "v069", "split": "validation", "text": "فيديو عن الموبايلات الجديدة ومواصفاتها", "labels": ["technology"]}
+{"id": "v070", "split": "validation", "text": "بحب الخط العربي وبتعلم الرقعة", "labels": ["arts"]}
+{"id": "v071", "split": "validation", "text": "بلعب فالورانت في تيم", "labels": ["gaming"]}
+{"id": "v072", "split": "validation", "text": "ولا حاجة معينة", "labels": []}
+{"id": "v073", "split": "validation", "text": "بصور أكلي قبل ما آكله وبنزله على انستجرام", "labels": ["photography", "cooking"]}
+{"id": "v074", "split": "validation", "text": "بحب أتكلم في البيزنس وإزاي الشركات بتكبر", "labels": ["entrepreneurship"]}
+{"id": "v075", "split": "validation", "text": "بحب أتمشى في حديقة الأزهر", "labels": ["nature"]}
+{"id": "v076", "split": "validation", "text": "كنت بتفرج على فيلم وثائقي عن الفضاء", "labels": ["films"]}
+{"id": "v077", "split": "validation", "text": "بشتغل على لعبة بعملها بـ Unity", "labels": ["gaming", "technology"]}
+{"id": "v078", "split": "validation", "text": "بحب أعوم في النادي", "labels": ["sports"]}
+{"id": "v079", "split": "validation", "text": "اشتغلت في مطعم صاحبي شهر وبقيت أعرف أعمل حلويات", "labels": ["cooking"]}
+{"id": "v080", "split": "validation", "text": "مبحبش السفر بس بحب الصور الحلوة للأماكن", "labels": ["photography"]}
+{"id": "t001", "split": "test", "text": "بلعب سكواش من وأنا صغير", "labels": ["sports"]}
+{"id": "t002", "split": "test", "text": "بحب أتكلم عن المسلسلات التركي", "labels": ["films"]}
+{"id": "t003", "split": "test", "text": "رحت الساحل الشمالي الصيف اللي فات", "labels": ["travel"]}
+{"id": "t004", "split": "test", "text": "بحب أعمل محشي زي أمي بالظبط", "labels": ["cooking"]}
+{"id": "t005", "split": "test", "text": "مش بحب الأفلام، بحب أقرا تاريخ", "labels": ["reading"]}
+{"id": "t006", "split": "test", "text": "بشتغل على تطبيق ذكاء اصطناعي بيلخص المحاضرات", "labels": ["technology"]}
+{"id": "t007", "split": "test", "text": "فيديو لأغنية جديدة لعمرو دياب", "labels": ["music"]}
+{"id": "t008", "split": "test", "text": "بلعب ببجي مع صحابي بالليل", "labels": ["gaming"]}
+{"id": "t009", "split": "test", "text": "طلعت كامبينج في الفيوم وشفنا النجوم", "labels": ["nature", "travel"]}
+{"id": "t010", "split": "test", "text": "بصور مناظر طبيعية بالموبايل", "labels": ["photography", "nature"]}
+{"id": "t011", "split": "test", "text": "بحب أرسم على الحيطان جرافيتي", "labels": ["arts"]}
+{"id": "t012", "split": "test", "text": "فتحت محل صغير لبيع الإكسسوارات", "labels": ["entrepreneurship"]}
+{"id": "t013", "split": "test", "text": "أي حاجة بصراحة", "labels": []}
+{"id": "t014", "split": "test", "text": "بتمرن كروس فيت تلات مرات في الأسبوع", "labels": ["sports"]}
+{"id": "t015", "split": "test", "text": "بحب السينما الإيراني والأوروبي", "labels": ["films"]}
+{"id": "t016", "split": "test", "text": "سافرت الغردقة مع العيلة", "labels": ["travel"]}
+{"id": "t017", "split": "test", "text": "بخبز عيش في البيت", "labels": ["cooking"]}
+{"id": "t018", "split": "test", "text": "خلصت كتاب العادات الذرية", "labels": ["reading"]}
+{"id": "t019", "split": "test", "text": "بتعلم برمجة ويب من يوتيوب", "labels": ["technology"]}
+{"id": "t020", "split": "test", "text": "بحب أسمع مهرجانات وأنا بسوق", "labels": ["music"]}
+{"id": "t021", "split": "test", "text": "مستني الجزء الجديد من GTA", "labels": ["gaming"]}
+{"id": "t022", "split": "test", "text": "بحب البحر والهوا النضيف", "labels": ["nature"]}
+{"id": "t023", "split": "test", "text": "اشتريت كاميرا فوجي وبتعلم التصوير", "labels": ["photography"]}
+{"id": "t024", "split": "test", "text": "بروح ورش رسم بالألوان المائية", "labels": ["arts"]}
+{"id": "t025", "split": "test", "text": "بفكر أستثمر في مشروع أكل", "labels": ["entrepreneurship", "cooking"]}
+{"id": "t026", "split": "test", "text": "بنام طول اليوم", "labels": []}
+{"id": "t027", "split": "test", "text": "مبحبش الجري، بحب السباحة", "labels": ["sports"]}
+{"id": "t028", "split": "test", "text": "شفت فيلم رعب امبارح ومنمتش", "labels": ["films"]}
+{"id": "t029", "split": "test", "text": "نفسي أعمل backpacking في أوروبا", "labels": ["travel"]}
+{"id": "t030", "split": "test", "text": "بحب أجرب وصفات حلويات من تيك توك", "labels": ["cooking"]}
+{"id": "t031", "split": "test", "text": "بقرا كتب فلسفة بالإنجليزي", "labels": ["reading"]}
+{"id": "t032", "split": "test", "text": "بجمع كمبيوتر جيمنج جديد", "labels": ["technology", "gaming"]}
+{"id": "t033", "split": "test", "text": "بحب الطرب القديم", "labels": ["music"]}
+{"id": "t034", "split": "test", "text": "بلعب فورتنايت مع ولاد خالتي", "labels": ["gaming"]}
+{"id": "t035", "split": "test", "text": "طلعت جبل في سانت كاترين", "labels": ["nature", "travel"]}
+{"id": "t036", "split": "test", "text": "بصور بورتريهات لصحابي", "labels": ["photography"]}
+{"id": "t037", "split": "test", "text": "بعمل نحت بالصلصال", "labels": ["arts"]}
+{"id": "t038", "split": "test", "text": "بحب أتكلم عن التسويق الرقمي", "labels": ["entrepreneurship"]}
+{"id": "t039", "split": "test", "text": "مفيش حاجة في دماغي دلوقتي", "labels": []}
+{"id": "t040", "split": "test", "text": "بلعب باسكت في الجامعة", "labels": ["sports"]}
+{"id": "t041", "split": "test", "text": "بحب الكارتون القديم زي توم وجيري", "labels": ["films"]}
+{"id": "t042", "split": "test", "text": "عايز أروح أسوان وأقعد في بيت نوبي", "labels": ["travel"]}
+{"id": "t043", "split": "test", "text": "بطبخ للعيلة كل جمعة", "labels": ["cooking"]}
+{"id": "t044", "split": "test", "text": "بقرا مانجا كتير", "labels": ["reading", "films"]}
+{"id": "t045", "split": "test", "text": "بحب أفك الموبايلات وأصلحها", "labels": ["technology"]}
+{"id": "t046", "split": "test", "text": "بروح حفلات الأوبرا", "labels": ["music"]}
+{"id": "t047", "split": "test", "text": "بحب ألعاب الاستراتيجية على الكمبيوتر", "labels": ["gaming"]}
+{"id": "t048", "split": "test", "text": "بحب الطبيعة والهدوء بعيد عن الزحمة", "labels": ["nature"]}
+{"id": "t049", "split": "test", "text": "بحب التصوير بالأبيض والأسود", "labels": ["photography"]}
+{"id": "t050", "split": "test", "text": "بحب التصميم الجرافيكي", "labels": ["arts"]}
+{"id": "t051", "split": "test", "text": "شغال على بيزنس صغير في التجارة الإلكترونية", "labels": ["entrepreneurship"]}
+{"id": "t052", "split": "test", "text": "أتفرج على أي حاجة تتعرض", "labels": []}
+{"id": "t053", "split": "test", "text": "بشجع الزمالك من زمان", "labels": ["sports"]}
+{"id": "t054", "split": "test", "text": "مسلسل رمضان كان حلو السنة دي", "labels": ["films"]}
+{"id": "t055", "split": "test", "text": "بحب أكتشف أماكن جديدة في القاهرة القديمة", "labels": ["travel"]}
+{"id": "t056", "split": "test", "text": "بحب الأكل الشامي وبعمله", "labels": ["cooking"]}
+{"id": "t057", "split": "test", "text": "بحب أدب الرعب والروايات البوليسية", "labels": ["reading"]}
+{"id": "t058", "split": "test", "text": "بحب أتابع أخبار التكنولوجيا", "labels": ["technology"]}
+{"id": "t059", "split": "test", "text": "بتعلم عود", "labels": ["music"]}
+{"id": "t060", "split": "test", "text": "مش بلعب ألعاب خالص، بحب الكورة", "labels": ["sports"]}
+{"id": "t061", "split": "test", "text": "بحب الشروق على البحر", "labels": ["nature"]}
+{"id": "t062", "split": "test", "text": "بعمل جلسات تصوير للعرايس", "labels": ["photography", "entrepreneurship"]}
+{"id": "t063", "split": "test", "text": "بروح مسرح كتير", "labels": ["arts"]}
+{"id": "t064", "split": "test", "text": "بفكر أبدأ شركة صغيرة", "labels": ["entrepreneurship"]}
+{"id": "t065", "split": "test", "text": "مش عارف أقول إيه", "labels": []}
+{"id": "t066", "split": "test", "text": "بحب ركوب الخيل عند الهرم", "labels": ["sports", "nature"]}
+{"id": "t067", "split": "test", "text": "بتفرج على أفلام مارفل كلها", "labels": ["films"]}
+{"id": "t068", "split": "test", "text": "بسافر كل سنة بلد جديد", "labels": ["travel"]}
+{"id": "t069", "split": "test", "text": "عملت كورس شيف", "labels": ["cooking"]}
+{"id": "t070", "split": "test", "text": "بحب الكتب الصوتية في المواصلات", "labels": ["reading"]}
+{"id": "t071", "split": "test", "text": "بتعلم شات جي بي تي وإزاي أستخدمه في الشغل", "labels": ["technology"]}
+{"id": "t072", "split": "test", "text": "بغني في كورال الجامعة", "labels": ["music"]}
+{"id": "t073", "split": "test", "text": "بحب ألعاب الموبايل البسيطة", "labels": ["gaming"]}
+{"id": "t074", "split": "test", "text": "بحب أزرع خضار في السطح", "labels": ["nature"]}
+{"id": "t075", "split": "test", "text": "بصور بالدرون", "labels": ["photography", "technology"]}
+{"id": "t076", "split": "test", "text": "بحب الرقص المعاصر", "labels": ["arts"]}
+{"id": "t077", "split": "test", "text": "بحب أتابع رواد الأعمال المصريين", "labels": ["entrepreneurship"]}
+{"id": "t078", "split": "test", "text": "مليش في الطبخ ولا الرياضة", "labels": []}
+{"id": "t079", "split": "test", "text": "بلعب كاراتيه وواخد الحزام الأسود", "labels": ["sports"]}
+{"id": "t080", "split": "test", "text": "بحب السفر بالقطر وأتفرج على الطريق", "labels": ["travel"]}

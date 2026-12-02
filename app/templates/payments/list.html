@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/payment.html" import demo_notice, payment_badge %}
+
+{% block title %}Payments · Wnesny{% endblock %}
+
+{% block content %}
+<div class="wn-column wn-column--wide">
+  <h1 class="mb-3">Payments</h1>
+  {{ demo_notice() }}
+  {% if payments %}
+    <ul class="wn-rows mt-3">
+      {% for payment in payments %}
+        {% set ride = payment.request.ride %}
+        {% set paid_by_me = payment.payer_id == current_user.id %}
+        <li class="wn-row wn-payrow" id="payment-{{ payment.id }}">
+          <div class="wn-payrow__main">
+            <p class="wn-payrow__title"><a href="{{ url_for('payments.receipt', payment_id=payment.id) }}" class="stretched-link">
+              {{ payment.amount_piasters|egp }} {{ 'to' if paid_by_me else 'from' }} {{ (payment.payee if paid_by_me else payment.payer).name }}</a></p>
+            <p class="text-muted small mb-0">{{ ride.origin }} to {{ ride.destination }}, {{ payment.created_at|datetime('%a %d %b %Y') }}</p>
+          </div>
+          <div class="wn-row__side">{{ payment_badge(payment) }}<span class="text-muted small">{{ payment.method_label }}</span></div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state('No payments yet.', 'Payments appear here after you pay for a ride, or when a passenger pays you.',
+                   url_for('rides.browse'), 'Find a ride', glyph='receipt') }}
+  {% endif %}
+</div>
+{% endblock %}

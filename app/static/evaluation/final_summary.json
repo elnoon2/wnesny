@@ -1,0 +1,805 @@
+{
+ "kind": "wnesny-final-results",
+ "label": "FINAL RESULT on the test split",
+ "protocol_version": "1.2",
+ "scenarios": 271,
+ "pairs": 1636,
+ "h1": {
+  "checks": {
+   "direction_positive": true,
+   "holm_p_below_0_05": true,
+   "difference_at_least_0_03": true,
+   "interval_excludes_0": true
+  },
+  "supported": true
+ },
+ "comparisons": [
+  {
+   "comparison": "naive_bayes vs route_and_time",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 160,
+   "mean_difference": 0.12003791450820883,
+   "ci_low": 0.08996560874643837,
+   "ci_high": 0.15203244682879194,
+   "p_value": 2.440110375292164e-13,
+   "effect_size_r": 0.578867571592176,
+   "p_holm": 1.9520883002337313e-12,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs weighted_engine_adapted",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 122,
+   "mean_difference": 0.04759231025370792,
+   "ci_low": 0.024458621587344125,
+   "ci_high": 0.0709908598931048,
+   "p_value": 4.080794602941837e-05,
+   "effect_size_r": 0.37145522092926114,
+   "p_holm": 0.0001224238380882551,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs nearest_driver",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 179,
+   "mean_difference": 0.1341830462064699,
+   "ci_low": 0.09834067162784835,
+   "ci_high": 0.17368397510387978,
+   "p_value": 6.808269657520026e-11,
+   "effect_size_r": 0.48768803469569294,
+   "p_holm": 4.0849617945120157e-10,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs random",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 184,
+   "mean_difference": 0.15515769901495644,
+   "ci_low": 0.11916197901236153,
+   "ci_high": 0.1925020486896037,
+   "p_value": 5.032276298616737e-14,
+   "effect_size_r": 0.5551985033170476,
+   "p_holm": 4.5290486687550635e-13,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs route_and_time",
+   "metric": "mrr",
+   "n_scenarios": 266,
+   "n_nonzero": 93,
+   "mean_difference": 0.09987468671679199,
+   "ci_low": 0.06528899168789944,
+   "ci_high": 0.1371913459020686,
+   "p_value": 5.5550375055879526e-08,
+   "effect_size_r": 0.5633305264935846,
+   "p_holm": 2.777518752793976e-07,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs route_and_time",
+   "metric": "precision3",
+   "n_scenarios": 266,
+   "n_nonzero": 84,
+   "mean_difference": 0.08020050125313283,
+   "ci_low": 0.05678546470999302,
+   "ci_high": 0.10526315789473684,
+   "p_value": 6.994205801490567e-08,
+   "effect_size_r": 0.5882412207200177,
+   "p_holm": 2.7976823205962266e-07,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs route_and_time",
+   "metric": "ndcg3_graded",
+   "n_scenarios": 271,
+   "n_nonzero": 218,
+   "mean_difference": 0.06444021452677573,
+   "ci_low": 0.04884949406251825,
+   "ci_high": 0.08230365977042221,
+   "p_value": 9.402086415694856e-13,
+   "effect_size_r": 0.4835132462016965,
+   "p_holm": 6.581460490986399e-12,
+   "significant_after_holm": true
+  },
+  {
+   "comparison": "naive_bayes vs logistic_regression",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 9,
+   "mean_difference": 0.00453804097391678,
+   "ci_low": -0.0006231619731003142,
+   "ci_high": 0.010684535213265851,
+   "p_value": 0.12254568572638518,
+   "effect_size_r": 0.5147253547942988,
+   "p_holm": 0.12254568572638518,
+   "significant_after_holm": false
+  },
+  {
+   "comparison": "naive_bayes vs logistic_regression_interaction",
+   "metric": "ndcg3",
+   "n_scenarios": 266,
+   "n_nonzero": 19,
+   "mean_difference": 0.00787490785176599,
+   "ci_low": 0.0014388009006109648,
+   "ci_high": 0.01533249989129295,
+   "p_value": 0.021363133776786458,
+   "effect_size_r": 0.5280013338997915,
+   "p_holm": 0.042726267553572915,
+   "significant_after_holm": true
+  }
+ ],
+ "ranking": [
+  {
+   "method": "naive_bayes",
+   "label": "Naive Bayes (the model the site uses)",
+   "ndcg3": {
+    "mean": 0.8461126545638052,
+    "ci_low": 0.8181576065335869,
+    "ci_high": 0.8725999823855436
+   },
+   "mrr": {
+    "mean": 0.9141604010025063,
+    "ci_low": 0.8869263365197381,
+    "ci_high": 0.9379780558265893
+   },
+   "precision3": {
+    "mean": 0.719298245614035,
+    "ci_low": 0.6890505804311773,
+    "ci_high": 0.7509433962264151
+   },
+   "ndcg3_graded": {
+    "mean": 0.8998575075041108,
+    "ci_low": 0.8861947262847236,
+    "ci_high": 0.9130241230498359
+   }
+  },
+  {
+   "method": "logistic_regression",
+   "label": "Logistic regression",
+   "ndcg3": {
+    "mean": 0.8415746135898885,
+    "ci_low": 0.8131468441054803,
+    "ci_high": 0.8688980129587685
+   },
+   "mrr": {
+    "mean": 0.9078947368421053,
+    "ci_low": 0.8805858348705908,
+    "ci_high": 0.9320789331643669
+   },
+   "precision3": {
+    "mean": 0.7180451127819549,
+    "ci_low": 0.6878089801919768,
+    "ci_high": 0.7506341364563824
+   },
+   "ndcg3_graded": {
+    "mean": 0.8982665190444021,
+    "ci_low": 0.8843080148699243,
+    "ci_high": 0.9112162274598956
+   }
+  },
+  {
+   "method": "logistic_regression_interaction",
+   "label": "Logistic regression with the interaction",
+   "ndcg3": {
+    "mean": 0.8382377467120393,
+    "ci_low": 0.8096491733206255,
+    "ci_high": 0.865393481289164
+   },
+   "mrr": {
+    "mean": 0.9022556390977443,
+    "ci_low": 0.8743741498500008,
+    "ci_high": 0.9276491882404563
+   },
+   "precision3": {
+    "mean": 0.7167919799498746,
+    "ci_low": 0.6853932584269663,
+    "ci_high": 0.748443572892375
+   },
+   "ndcg3_graded": {
+    "mean": 0.8968794598956858,
+    "ci_low": 0.8833042224915018,
+    "ci_high": 0.9094941659905169
+   }
+  },
+  {
+   "method": "weighted_engine_adapted",
+   "label": "Old weighted engine (adapted, retired)",
+   "ndcg3": {
+    "mean": 0.7985203443100973,
+    "ci_low": 0.7696335414425306,
+    "ci_high": 0.8270276463278925
+   },
+   "mrr": {
+    "mean": 0.8721804511278195,
+    "ci_low": 0.842762928022362,
+    "ci_high": 0.9002540737564322
+   },
+   "precision3": {
+    "mean": 0.6904761904761905,
+    "ci_low": 0.6604238827405592,
+    "ci_high": 0.7209602974186307
+   },
+   "ndcg3_graded": {
+    "mean": 0.8801500666568122,
+    "ci_low": 0.866161040819278,
+    "ci_high": 0.8942680223822955
+   }
+  },
+  {
+   "method": "route_and_time",
+   "label": "Route and time only",
+   "ndcg3": {
+    "mean": 0.7260747400555964,
+    "ci_low": 0.6909883904648376,
+    "ci_high": 0.7591822669472956
+   },
+   "mrr": {
+    "mean": 0.8142857142857143,
+    "ci_low": 0.7808514333848489,
+    "ci_high": 0.8453776034277282
+   },
+   "precision3": {
+    "mean": 0.6390977443609023,
+    "ci_low": 0.6040100250626567,
+    "ci_high": 0.672863031496791
+   },
+   "ndcg3_graded": {
+    "mean": 0.8354172929773351,
+    "ci_low": 0.8164784289878596,
+    "ci_high": 0.8516290000245548
+   }
+  },
+  {
+   "method": "nearest_driver",
+   "label": "Nearest driver",
+   "ndcg3": {
+    "mean": 0.7119296083573353,
+    "ci_low": 0.6765494963884643,
+    "ci_high": 0.7468176988469665
+   },
+   "mrr": {
+    "mean": 0.791514500537057,
+    "ci_low": 0.7570446341611584,
+    "ci_high": 0.8242529263499657
+   },
+   "precision3": {
+    "mean": 0.6353383458646616,
+    "ci_low": 0.6,
+    "ci_high": 0.6691635455680399
+   },
+   "ndcg3_graded": {
+    "mean": 0.8267800323667804,
+    "ci_low": 0.8079406954091265,
+    "ci_high": 0.8441959848726446
+   }
+  },
+  {
+   "method": "random",
+   "label": "Random",
+   "ndcg3": {
+    "mean": 0.6909549555488488,
+    "ci_low": 0.6566424476896251,
+    "ci_high": 0.7243520835662894
+   },
+   "mrr": {
+    "mean": 0.7898182957393484,
+    "ci_low": 0.7553229066893062,
+    "ci_high": 0.8213431713459322
+   },
+   "precision3": {
+    "mean": 0.6140350877192982,
+    "ci_low": 0.5798742138364781,
+    "ci_high": 0.6479418217899268
+   },
+   "ndcg3_graded": {
+    "mean": 0.8067444150706979,
+    "ci_low": 0.7883911396773706,
+    "ci_high": 0.8240858701268837
+   }
+  }
+ ],
+ "classifier": {
+  "naive_bayes": {
+   "auc": 0.7349649171186077,
+   "log_loss": 0.5973859653252573,
+   "brier": 0.20562426059547054,
+   "accuracy": 0.6815403422982885,
+   "ece": 0.042833284713295325,
+   "n": 1636
+  },
+  "naive_bayes_platt": {
+   "auc": 0.7349649171186077,
+   "log_loss": 0.5976514424796389,
+   "brier": 0.20572720668086697,
+   "accuracy": 0.6809290953545232,
+   "ece": 0.04445197279300358,
+   "n": 1636
+  },
+  "logistic_regression": {
+   "auc": 0.7384869932898245,
+   "log_loss": 0.5939878954713351,
+   "brier": 0.20401930975287605,
+   "accuracy": 0.6833740831295844,
+   "ece": 0.038639653189437656,
+   "n": 1636
+  }
+ },
+ "calibration": [
+  {
+   "bin": 1,
+   "n": 164,
+   "mean_predicted": 0.283563409835915,
+   "observed": 0.1951219512195122
+  },
+  {
+   "bin": 2,
+   "n": 164,
+   "mean_predicted": 0.40883208678092,
+   "observed": 0.3475609756097561
+  },
+  {
+   "bin": 3,
+   "n": 164,
+   "mean_predicted": 0.4866302725903857,
+   "observed": 0.4146341463414634
+  },
+  {
+   "bin": 4,
+   "n": 164,
+   "mean_predicted": 0.5527754149853528,
+   "observed": 0.5304878048780488
+  },
+  {
+   "bin": 5,
+   "n": 164,
+   "mean_predicted": 0.6049761116403842,
+   "observed": 0.5914634146341463
+  },
+  {
+   "bin": 6,
+   "n": 164,
+   "mean_predicted": 0.6604570625154569,
+   "observed": 0.6158536585365854
+  },
+  {
+   "bin": 7,
+   "n": 163,
+   "mean_predicted": 0.7142410538350034,
+   "observed": 0.6871165644171779
+  },
+  {
+   "bin": 8,
+   "n": 163,
+   "mean_predicted": 0.7600810149289429,
+   "observed": 0.7423312883435583
+  },
+  {
+   "bin": 9,
+   "n": 163,
+   "mean_predicted": 0.8131498813555892,
+   "observed": 0.754601226993865
+  },
+  {
+   "bin": 10,
+   "n": 163,
+   "mean_predicted": 0.8854546555071969,
+   "observed": 0.9079754601226994
+  }
+ ],
+ "fairness": {
+  "rider_gender": [
+   {
+    "group": "female",
+    "n": 856,
+    "mean_predicted": 0.6175359073371254,
+    "observed": 0.572429906542056,
+    "auc": 0.7438580350172856,
+    "ece": 0.05111391720433394
+   },
+   {
+    "group": "male",
+    "n": 780,
+    "mean_predicted": 0.6155419676996385,
+    "observed": 0.5846153846153846,
+    "auc": 0.7260396361273554,
+    "ece": 0.03882532863996017
+   }
+  ],
+  "driver_gender": [
+   {
+    "group": "female",
+    "n": 801,
+    "mean_predicted": 0.6033328036332203,
+    "observed": 0.5655430711610487,
+    "auc": 0.7318895739768085,
+    "ece": 0.03973403966263748
+   },
+   {
+    "group": "male",
+    "n": 835,
+    "mean_predicted": 0.6292980787737579,
+    "observed": 0.5904191616766467,
+    "auc": 0.7385917464384423,
+    "ece": 0.05624906116305131
+   }
+  ]
+ },
+ "assignment": {
+  "rows": [
+   {
+    "riders": 5,
+    "method": "greedy",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 3.936911187870635,
+    "violations_total": 0,
+    "seconds_median": 2.7950000003329478e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 7,
+    "equals_hungarian": 3.0
+   },
+   {
+    "riders": 5,
+    "method": "hungarian",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 3.9650955431049,
+    "violations_total": 0,
+    "seconds_median": 3.1800000215298496e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 7,
+    "equals_hungarian": 7.0
+   },
+   {
+    "riders": 5,
+    "method": "independent_top_choice",
+    "matched_rate": 0.9,
+    "matched_rate_low": 0.82,
+    "matched_rate_high": 0.9800000000000001,
+    "total_probability": 3.6065720340918075,
+    "violations_total": 0,
+    "seconds_median": 7.499999810534064e-06,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 7,
+    "equals_hungarian": 3.0
+   },
+   {
+    "riders": 5,
+    "method": "nearest_driver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 3.1984311128566842,
+    "violations_total": 0,
+    "seconds_median": 8.800000159681076e-06,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 7,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 5,
+    "method": "random",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 2.9505080163246022,
+    "violations_total": 0,
+    "seconds_median": 5.520000013348181e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 7,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 5,
+    "method": "solver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 3.9904684622286326,
+    "violations_total": 0,
+    "seconds_median": 0.00010299999985363684,
+    "limit_hit_share": 0.0,
+    "hungarian_applies": 7,
+    "equals_hungarian": 7.0
+   },
+   {
+    "riders": 10,
+    "method": "greedy",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 7.9490580215637126,
+    "violations_total": 0,
+    "seconds_median": 6.239999947865726e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 2,
+    "equals_hungarian": 1.0
+   },
+   {
+    "riders": 10,
+    "method": "hungarian",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 7.732833714131319,
+    "violations_total": 0,
+    "seconds_median": 5.554999961532303e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 2,
+    "equals_hungarian": 2.0
+   },
+   {
+    "riders": 10,
+    "method": "independent_top_choice",
+    "matched_rate": 0.8300000000000001,
+    "matched_rate_low": 0.74,
+    "matched_rate_high": 0.9099999999999999,
+    "total_probability": 6.73880015337514,
+    "violations_total": 2,
+    "seconds_median": 1.3799999578623101e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 2,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 10,
+    "method": "nearest_driver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 6.418308924828514,
+    "violations_total": 0,
+    "seconds_median": 1.5950000488373917e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 2,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 10,
+    "method": "random",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 6.065471773581952,
+    "violations_total": 1,
+    "seconds_median": 7.820000018909923e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 2,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 10,
+    "method": "solver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 8.003188244469396,
+    "violations_total": 0,
+    "seconds_median": 0.001123850000112725,
+    "limit_hit_share": 0.0,
+    "hungarian_applies": 2,
+    "equals_hungarian": 2.0
+   },
+   {
+    "riders": 20,
+    "method": "greedy",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 15.778191921902666,
+    "violations_total": 0,
+    "seconds_median": 0.00015114999951038044,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 1,
+    "equals_hungarian": 1.0
+   },
+   {
+    "riders": 20,
+    "method": "hungarian",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 15.144103699698544,
+    "violations_total": 0,
+    "seconds_median": 0.00011789999916800298,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 1,
+    "equals_hungarian": 1.0
+   },
+   {
+    "riders": 20,
+    "method": "independent_top_choice",
+    "matched_rate": 0.8099999999999999,
+    "matched_rate_low": 0.76,
+    "matched_rate_high": 0.86,
+    "total_probability": 13.098699480456474,
+    "violations_total": 3,
+    "seconds_median": 2.6400000024295878e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 1,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 20,
+    "method": "nearest_driver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 12.980040458509427,
+    "violations_total": 0,
+    "seconds_median": 3.130000004603062e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 1,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 20,
+    "method": "random",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 12.67086471258733,
+    "violations_total": 4,
+    "seconds_median": 0.0001781999999366235,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 1,
+    "equals_hungarian": 0.0
+   },
+   {
+    "riders": 20,
+    "method": "solver",
+    "matched_rate": 1.0,
+    "matched_rate_low": 1.0,
+    "matched_rate_high": 1.0,
+    "total_probability": 15.905313796854676,
+    "violations_total": 0,
+    "seconds_median": 0.02368025000032503,
+    "limit_hit_share": 0.0,
+    "hungarian_applies": 1,
+    "equals_hungarian": 1.0
+   },
+   {
+    "riders": 40,
+    "method": "greedy",
+    "matched_rate": 0.945,
+    "matched_rate_low": 0.9175000000000001,
+    "matched_rate_high": 0.9700000000000001,
+    "total_probability": 29.293236578346637,
+    "violations_total": 0,
+    "seconds_median": 0.0003743500005839451,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 40,
+    "method": "independent_top_choice",
+    "matched_rate": 0.6525000000000001,
+    "matched_rate_low": 0.6325000000000001,
+    "matched_rate_high": 0.6700000000000002,
+    "total_probability": 21.056219708192184,
+    "violations_total": 4,
+    "seconds_median": 5.224999949859921e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 40,
+    "method": "nearest_driver",
+    "matched_rate": 0.9924999999999999,
+    "matched_rate_low": 0.9824999999999999,
+    "matched_rate_high": 1.0,
+    "total_probability": 26.22773621768598,
+    "violations_total": 3,
+    "seconds_median": 6.330000041998574e-05,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 40,
+    "method": "random",
+    "matched_rate": 0.9624999999999998,
+    "matched_rate_low": 0.9475,
+    "matched_rate_high": 0.9799999999999999,
+    "total_probability": 23.6070855178927,
+    "violations_total": 9,
+    "seconds_median": 0.00026109999998880085,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 40,
+    "method": "solver",
+    "matched_rate": 0.9974999999999999,
+    "matched_rate_low": 0.9924999999999999,
+    "matched_rate_high": 1.0,
+    "total_probability": 30.63898046321225,
+    "violations_total": 0,
+    "seconds_median": 3.005662399999892,
+    "limit_hit_share": 1.0,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 80,
+    "method": "greedy",
+    "matched_rate": 0.7587499999999999,
+    "matched_rate_low": 0.74625,
+    "matched_rate_high": 0.77,
+    "total_probability": 46.449772476339795,
+    "violations_total": 0,
+    "seconds_median": 0.0010426999997434905,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 80,
+    "method": "independent_top_choice",
+    "matched_rate": 0.51125,
+    "matched_rate_low": 0.50125,
+    "matched_rate_high": 0.52125,
+    "total_probability": 33.02427249488807,
+    "violations_total": 18,
+    "seconds_median": 0.00010034999968411284,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 80,
+    "method": "nearest_driver",
+    "matched_rate": 0.82125,
+    "matched_rate_low": 0.8112499999999999,
+    "matched_rate_high": 0.82875,
+    "total_probability": 41.77832491318749,
+    "violations_total": 21,
+    "seconds_median": 0.00012714999957097461,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 80,
+    "method": "random",
+    "matched_rate": 0.7862500000000001,
+    "matched_rate_low": 0.7737499999999999,
+    "matched_rate_high": 0.8,
+    "total_probability": 38.60177929818006,
+    "violations_total": 25,
+    "seconds_median": 0.00040954999985842733,
+    "limit_hit_share": NaN,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   },
+   {
+    "riders": 80,
+    "method": "solver",
+    "matched_rate": 0.8150000000000001,
+    "matched_rate_low": 0.805,
+    "matched_rate_high": 0.825,
+    "total_probability": 44.93092883356993,
+    "violations_total": 0,
+    "seconds_median": 1.9030830500000775,
+    "limit_hit_share": 1.0,
+    "hungarian_applies": 0,
+    "equals_hungarian": NaN
+   }
+  ],
+  "unique_riders": 93,
+  "node_limit": 100000,
+  "instances_per_size": 10
+ },
+ "charts": {
+  "assignment_runtime": "evaluation/assignment_runtime.png"
+ }
+}

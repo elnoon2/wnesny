@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import field, textarea_field %}
+{% from "components/choices.html" import radio_list, segmented, interest_chips %}
+{% from "components/notice.html" import notice %}
+
+{% block title %}Edit profile · Wnesny{% endblock %}
+
+{% macro value(field) %}{{ values.get(field) if values.get(field) is not none else '' }}{% endmacro %}
+
+{% set chat_options = [
+  ('talkative', preferences['talkative'], 'You enjoy chatting on the way.'),
+  ('quiet', preferences['quiet'], 'You prefer a calm ride with little talk.'),
+  ('depends', preferences['depends'], 'Sometimes chatty, sometimes quiet.'),
+] %}
+{% set visibility_options = [
+  ('public', visibilities['public'], 'Anyone who views your profile or your rides can see it.'),
+  ('matches', visibilities['matches'], 'Only people you have shared an accepted ride with can see it.'),
+  ('private', visibilities['private'], 'Nobody else can see it.'),
+] %}
+{% set missing_interests = not selected_interest_ids %}
+{% set missing_chat = not values.get('conversation_preference') %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1>Edit profile</h1>
+    <p class="text-muted">This is what other riders see on your profile and on your rides.
+      <a href="{{ url_for('users.profile', user_id=current_user.id) }}">See your public profile</a></p>
+
+    {% if missing_interests and missing_chat %}
+      {{ notice('info', 'Add your interests and how chatty you are to get better recommendations.') }}
+    {% elif missing_interests %}
+      {{ notice('info', 'Add your interests to get better recommendations.') }}
+    {% elif missing_chat %}
+      {{ notice('info', 'Choose how chatty you are on a ride to get better recommendations.') }}
+    {% endif %}
+    {% if not values.get('gender') %}
+      {{ notice('info', 'Add your gender below. It stays private and lets you choose to ride with people of your gender only.') }}
+    {% endif %}
+
+    <form method="post" action="{{ url_for('profile.edit') }}" novalidate class="mt-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <section class="wn-form-section" aria-labelledby="about-title">
+        <h2 class="h4" id="about-title">About you</h2>
+        {{ field('name', 'Name', value=value('name'), required=true, attrs={'maxlength': '120', 'autocomplete': 'name'}) }}
+        {{ textarea_field('bio', 'Bio', value=value('bio'), maxlength=500,
+                          help='A line or two about you, such as what you do or where you usually go. At most 500 characters.') }}
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="interests-title">
+        <h2 class="h4" id="interests-title">Interests</h2>
+        <p class="small" id="questionnaire-link"><a href="{{ url_for('onboarding.questionnaire') }}">Answer a few questions</a>
+          (in English, Egyptian Arabic or Franco) to get interest suggestions you can keep, edit or remove.</p>
+        {% if interests %}
+          {{ interest_chips(interests, selected_interest_ids, 'Choose what you like to talk about',
+                            help='Interests help us suggest rides with people you will get along with.') }}
+        {% else %}
+          <p class="text-muted mb-0">No interests are available yet. An admin can add them with <code>flask seed-interests</code>.</p>
+        {% endif %}
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="chat-title">
+        <h2 class="h4" id="chat-title">Conversation</h2>
+        {{ segmented('conversation_preference', 'On a ride, you are…', chat_options,
+                     chosen=values.get('conversation_preference'),
+                     help='This helps us suggest rides with the right amount of chat.', id_prefix='pref') }}
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="gender-title">
+        <h2 class="h4" id="gender-title">Gender and who you ride with</h2>
+        <p class="wn-form-section__intro">Your gender is never shown to other riders.</p>
+        {{ radio_list('gender', 'Gender', genders.items(), chosen=values.get('gender')) }}
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="same_gender_only" name="same_gender_only" value="yes"
+                 aria-describedby="same_gender_only-help"{% if values.get('same_gender_only') == 'yes' %} checked{% endif %}>
+          <label class="form-check-label" for="same_gender_only">Only ride with people of my gender</label>
+          <p class="form-text" id="same_gender_only-help">When you drive, only passengers of your gender can find and
+            request your rides. When you ride, you are matched only with drivers of your gender. You may see fewer
+            rides. Gender is self-declared and not verified.</p>
+        </div>
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="edu-title">
+        <h2 class="h4" id="edu-title">Education <span class="fw-normal text-muted fs-6">(optional)</span></h2>
+        <p class="wn-form-section__intro">Every education field is optional. Leaving them empty never lowers your
+          recommendations. Education counts towards suggestions only when both people choose "{{ visibilities['public'] }}".</p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="education_level" class="form-label">Education level <span class="fw-normal text-muted small">(optional)</span></label>
+            <select class="form-select" id="education_level" name="education_level">
+              <option value="">Not set</option>
+              {% for key, label in education_levels.items() %}
+                <option value="{{ key }}" {% if values.get('education_level') == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            {{ field('institution', 'Institution', value=value('institution'), attrs={'maxlength': '150'}) }}
+          </div>
+          <div class="col-md-6">
+            {{ field('field_of_study', 'Field of study', value=value('field_of_study'), attrs={'maxlength': '150'}) }}
+          </div>
+          <div class="col-6 col-md-3">
+            {{ field('academic_year', 'Academic year', value=value('academic_year'), type='number', attrs={'min': '1', 'max': '10', 'inputmode': 'numeric'}) }}
+          </div>
+          <div class="col-6 col-md-3">
+            {{ field('graduation_year', 'Expected graduation year', value=value('graduation_year'), type='number', attrs={'min': '1950', 'max': '2100', 'inputmode': 'numeric'}) }}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          {{ segmented('education_visibility', 'Who can see your education?', visibility_options,
+                       chosen=values.get('education_visibility') or 'private', id_prefix='vis') }}
+        </div>
+      </section>
+
+      <section class="wn-form-section" aria-labelledby="car-title">
+        <h2 class="h4" id="car-title">Your car <span class="fw-normal text-muted fs-6">(optional, for drivers)</span></h2>
+        <p class="wn-form-section__intro">Passengers see this only after you accept their request.</p>
+        <div class="row g-3">
+          <div class="col-md-5">
+            {{ field('vehicle_model', 'Model', value=value('vehicle_model'), placeholder='For example Hyundai Elantra',
+                     attrs={'maxlength': '60', 'autocomplete': 'off'}) }}
+          </div>
+          <div class="col-md-3">
+            {{ field('vehicle_color', 'Color', value=value('vehicle_color'), placeholder='For example Grey',
+                     attrs={'maxlength': '30', 'autocomplete': 'off'}) }}
+          </div>
+          <div class="col-md-4">
+            {{ field('vehicle_plate', 'Plate number', value=value('vehicle_plate'),
+                     help='Letters, numbers, spaces and hyphens.',
+                     attrs={'maxlength': '20', 'autocomplete': 'off', 'autocapitalize': 'characters'}) }}
+          </div>
+        </div>
+      </section>
+
+      <div class="wn-savebar">
+        <button type="submit" class="btn btn-primary btn-lg">Save profile</button>
+        <a href="{{ url_for('users.profile', user_id=current_user.id) }}" class="btn btn-link">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/forms.js') }}"></script>{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "components/notice.html" import notice %}
+
+{% block title %}AI demo · Wnesny{% endblock %}
+
+{% macro egp(v) %}{{ '%.2f'|format(v) if v is not none else 'n/a' }}{% endmacro %}
+{% macro pct(v) %}{{ ('%.0f'|format(v * 100)) ~ '%' if v is not none else 'n/a' }}{% endmacro %}
+
+{% block content %}
+<div class="wn-report">
+  <h1>AI demo and results</h1>
+  {{ notice('warning', 'Everything on this page uses SYNTHETIC data: simulated Cairo and Giza trips and fares, and labelled example answers written for testing. It says nothing about real Egyptian prices or real users. The booking flow always uses the documented pricing formula, never these models.', id='synthetic-notice') }}
+
+  <section class="mt-4" id="fare-model" aria-labelledby="fare-title">
+    <h2 id="fare-title">Fare prediction experiment</h2>
+    {% if pricing_problem %}{{ notice('info', pricing_problem) }}{% else %}
+      <p>{{ pricing.rows }} synthetic trips (pricing version {{ pricing.pricing_version }}). Features known before booking
+        only: {{ pricing.features|join(', ') }}. Mean absolute error in EGP, lower is better.</p>
+      <p class="wn-note">{{ pricing.warning }}</p>
+      {% for key, title in (('chronological', 'Chronological test (last 20% of requests)'), ('unseen_od_pairs', 'Origin-destination pairs never seen in training')) %}
+        {% set block = pricing[key] %}
+        <table class="wn-table table table-sm mt-3">
+          <caption>{{ title }}: {{ block.test_rows }} test trips</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col" class="text-end">All</th><th scope="col" class="text-end">Short</th>
+            <th scope="col" class="text-end">Medium</th><th scope="col" class="text-end">Long</th></tr></thead>
+          <tbody>
+            {% for method, m in block.mae_egp.items() %}
+              <tr><th scope="row">{{ method|replace('_', ' ')|capitalize }}</th><td class="text-end">{{ egp(m.overall) }}</td>
+                <td class="text-end">{{ egp(m.short) }}</td><td class="text-end">{{ egp(m.medium) }}</td><td class="text-end">{{ egp(m.long) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endfor %}
+      <p class="small text-muted">{{ pricing.noise_floor_note }}</p>
+      <details class="mt-2">
+        <summary>Example predictions (test set)</summary>
+        <div class="table-responsive">
+          <table class="wn-table table table-sm mt-2">
+            <thead><tr><th scope="col">Trip</th><th scope="col">Mode</th><th scope="col" class="text-end">km</th>
+              <th scope="col" class="text-end">Synthetic fare</th><th scope="col" class="text-end">Formula</th>
+              <th scope="col" class="text-end">Linear</th><th scope="col" class="text-end">Boosting</th></tr></thead>
+            <tbody>
+              {% for e in pricing.examples %}
+                <tr><td>{{ e.pickup_zone|replace('_', ' ') }} to {{ e.dropoff_zone|replace('_', ' ') }}</td><td>{{ e.ride_mode }}</td>
+                  <td class="text-end">{{ '%.1f'|format(e.distance_km) }}</td><td class="text-end">{{ egp(e.fare_egp) }}</td>
+                  <td class="text-end">{{ egp(e.configured_formula) }}</td><td class="text-end">{{ egp(e.linear_regression) }}</td>
+                  <td class="text-end">{{ egp(e.gradient_boosting) }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% endif %}
+  </section>
+
+  <section class="mt-5" id="interest-model" aria-labelledby="interest-title">
+    <h2 id="interest-title">Interest suggestions from Egyptian Arabic answers</h2>
+    {% if interests_problem %}{{ notice('info', interests_problem) }}{% else %}
+      <p>{{ interests.dataset.description }} Threshold tuned on the validation split ({{ interests.dataset.validation }}
+        answers), results on the held-out test split ({{ interests.dataset.test }} answers).</p>
+      <table class="wn-table table table-sm">
+        <caption>Held-out test split</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col" class="text-end">Threshold</th><th scope="col" class="text-end">Precision</th>
+          <th scope="col" class="text-end">Recall</th><th scope="col" class="text-end">Coverage</th></tr></thead>
+        <tbody>
+          {% for m in interests.models %}
+            <tr><th scope="row">{{ m.label }}{% if not m.available %} <span class="text-muted small">(not available: {{ m.unavailable_reason }})</span>{% endif %}</th>
+              <td class="text-end">{{ m.threshold if m.available else 'n/a' }}</td>
+              <td class="text-end">{{ pct(m.test.precision) if m.available else 'n/a' }}</td>
+              <td class="text-end">{{ pct(m.test.recall) if m.available else 'n/a' }}</td>
+              <td class="text-end">{{ pct(m.test.coverage) if m.available else 'n/a' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="small text-muted">{{ interests.note }}</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

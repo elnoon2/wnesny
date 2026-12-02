@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/notice.html" import notice %}
+{% from "components/rows.html" import ride_route %}
+{% from "_people.html" import rating_summary %}
+
+{% block title %}Chat with {{ other.name }} · Wnesny{% endblock %}
+
+{# One message as a flat list item, the same structure js/chat.js builds:
+   a day separator when the day changes, a "who + time" line when a group starts, then the bubble.
+   The body is on the same line as its element, so pre-wrap on .wn-msg__text keeps only the sender's line breaks. #}
+{% macro message_items(messages) %}
+  {% set ns = namespace(day=none, mine=none, at=none) %}
+  {% for message in messages %}
+    {% set mine = message.sender_id == current_user.id %}
+    {% set day = message.created_at.date() %}
+    {% if day != ns.day %}
+      <li class="wn-chat__day" data-day="{{ day.isoformat() }}"><span>{{ message.created_at|datetime('%a %d %b %Y') }}</span></li>
+    {% endif %}
+    {% set starts = day != ns.day or mine != ns.mine or (message.created_at - ns.at).total_seconds() > 600 %}
+    {% if starts %}
+      <li class="wn-chat__who{% if mine %} wn-chat__who--mine{% endif %}">
+        {%- if mine %}<span class="wn-chat__you">You</span>{% else %}<span class="wn-chat__name">{{ message.sender.name }}</span>{% endif %}
+        <time datetime="{{ message.created_at.isoformat() }}">{{ message.created_at|datetime('%H:%M') }}</time></li>
+    {% endif %}
+    <li class="wn-msg{% if mine %} wn-msg--mine{% endif %}" data-message-id="{{ message.id }}" data-mine="{{ 'true' if mine else 'false' }}"
+        data-at="{{ message.created_at.isoformat(timespec='seconds') }}"><div class="wn-msg__text">{{ message.body }}</div></li>
+    {% set ns.day, ns.mine, ns.at = day, mine, message.created_at %}
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+{% set is_driver = ride.driver_id == current_user.id %}
+<div class="wn-chat" id="chat"
+     data-messages-url="{{ url_for('chat.poll', request_id=ride_request.id) }}"
+     data-csrf-token="{{ csrf_token() }}"
+     data-active="{{ 'true' if is_active else 'false' }}"
+     data-last-id="{{ messages[-1].id if messages else 0 }}"
+     data-max-length="{{ max_length }}">
+
+  <header class="wn-chat__head">
+    <div class="wn-chat__title">
+      <div class="min-w-0">
+        <p class="small mb-1"><a href="{{ url_for('chat.index') }}">All chats</a></p>
+        <h1 class="wn-chat__person"><a href="{{ url_for('users.profile', user_id=other.id) }}">{{ other.name }}</a></h1>
+        <p class="mb-0">{{ rating_summary(other_rating) }}</p>
+      </div>
+      <div class="wn-chat__tools">
+        {{ status_badge('active' if is_active else 'closed') }}
+        {% if can_report %}
+          {# The existing rule (safety_service.can_report); Report lives in a quiet menu. #}
+          <div class="dropdown" id="chat-actions">
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              More
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('safety.report', user_id=other.id) }}">{{ icon('flag') }} Report</a></li>
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="wn-chat__ride">
+      {{ ride_route(ride) }}
+      {% if ride.mode == 'instant' %}
+        <p class="mb-0 small">
+          {% if is_driver %}<a href="{{ url_for('instant_pages.drive') }}">Back to Drive now</a>
+          {% else %}<a href="{{ url_for('instant_pages.ride') }}">Back to Ride now</a>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="wn-chat__body">
+    <ol class="wn-chat__log" id="chat-messages" role="log" aria-live="polite" aria-label="Messages" tabindex="0">
+      <li class="wn-chat__empty" id="chat-empty" {% if messages %}hidden{% endif %}>No messages yet. Say hello.</li>
+      {{ message_items(messages) }}
+    </ol>
+    <button type="button" class="btn btn-primary btn-sm wn-chat__jump" id="chat-jump" hidden>New messages</button>
+  </div>
+
+  <footer class="wn-chat__foot">
+    <div id="chat-closed" {% if is_active %}hidden{% endif %}>
+      {{ notice('info', 'This conversation is closed. You can still read the messages.') }}
+    </div>
+    <div id="chat-error" hidden>{{ notice('error', '') }}</div>
+    {% if is_active %}
+      <form id="chat-form" class="wn-composer" novalidate>
+        <label for="chat-input" class="visually-hidden">Message to {{ other.name }}</label>
+        <textarea class="form-control wn-composer__input" id="chat-input" rows="1" maxlength="{{ max_length }}"
+                  placeholder="Write a message" aria-describedby="chat-help chat-count"></textarea>
+        <button type="submit" class="btn btn-primary" id="chat-send">Send</button>
+        <p class="wn-composer__help" id="chat-help">Enter sends. Shift+Enter adds a new line.</p>
+        <p class="wn-composer__count" id="chat-count" aria-live="polite" hidden></p>
+      </form>
+    {% endif %}
+  </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge, instant_badge %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/payment.html" import payment_badge %}
+{% from "components/rows.html" import ride_route, post_button, interest_tags %}
+{% from "_people.html" import rating_stars %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, route_map with context %}
+{% set needs_map = maps.values()|select|list %}
+{% block head %}{% if needs_map %}{{ leaflet_head() }}{% endif %}{% endblock %}
+{% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}{% endblock %}
+
+{% block title %}Requests · Wnesny{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Requests on my rides</h1>
+
+{% if groups %}
+  {% for group in groups %}
+    {% set ride = group.ride %}
+    {# One group per ride, the route strip as its heading. Requests come pending first (request_service order). #}
+    <section class="wn-group" id="ride-{{ ride.id }}" aria-labelledby="ride-{{ ride.id }}-heading">
+      <div class="wn-group__head">
+        <h2 class="visually-hidden" id="ride-{{ ride.id }}-heading">Requests for the ride from {{ ride.origin }} to {{ ride.destination }}, {{ ride.departure_time|datetime('%a %d %b') }}</h2>
+        {{ ride_route(ride) }}
+        {{ status_badge(ride.status) }}
+      </div>
+      <ul class="wn-rows">
+        {% for req in group.requests %}
+          {% set card = people[req.passenger_id] %}
+          <li class="wn-row" id="request-{{ req.id }}">
+            <div class="wn-row__person">
+              <h3 class="wn-row__name"><a href="{{ card.profile_url }}">{{ card.name }}</a></h3>
+              <p>{{ rating_stars(card.rating) }}</p>
+              {{ interest_tags(card.shared_interests, card.other_interests) }}
+              {% if card.bio %}<p class="wn-person__bio">{{ card.bio }}</p>{% endif %}
+              {% if card.education %}
+                <p class="small text-muted" data-education>{{ [card.education.level, card.education.institution, card.education.field_of_study]|select|join(', ') }}</p>
+              {% endif %}
+              {# Pickup and drop-off only through private_points() (the ride's driver and this passenger). #}
+              {% if points[req.id] %}
+                <div class="wn-row__private" data-private-points>
+                  {% if points[req.id].pickup %}<div>{{ icon('map-pin', size='sm') }}<span>Pickup: {{ points[req.id].pickup.label }}</span></div>{% endif %}
+                  {% if points[req.id].dropoff %}<div>{{ icon('flag', size='sm') }}<span>Drop-off: {{ points[req.id].dropoff.label }}</span></div>{% endif %}
+                </div>
+              {% endif %}
+              {% if req.detour_status == 'ok' %}
+                <p class="small mb-1" data-detour>Extra driving for you: about {{ (req.detour_s / 60)|round|int }} min (measured on the road).</p>
+              {% elif req.detour_status == 'unverified' %}
+                <p class="small text-muted mb-1" data-detour>Detour not verified: the routing service was unavailable.</p>
+              {% endif %}
+              {# The amount the passenger saw before sending (fare_service.price_view): shown BEFORE Accept. #}
+              {% set price = prices[req.id] %}
+              <p class="wn-price-line mb-1" data-price="{{ price.status }}">
+                {%- if price.status == 'quoted' -%}
+                  Passenger's {{ price.kind|lower }}: <strong>{{ price.amount_label }}</strong>
+                {%- else -%}{{ price.text }}{%- endif -%}
+              </p>
+              {% if maps[req.id] %}
+                <div>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
+                          data-bs-target="#req-map-{{ req.id }}" aria-expanded="false" aria-controls="req-map-{{ req.id }}">
+                    View on map
+                  </button>
+                </div>
+                <div class="collapse w-100" id="req-map-{{ req.id }}">
+                  {{ route_map('req-map-canvas-' ~ req.id, maps[req.id], 240) }}
+                </div>
+              {% endif %}
+            </div>
+            <div class="wn-row__side">
+              {{ status_badge(req.status) }}
+              {{ payment_badge(payments.get(req.id)) }}
+              {% if req.is_instant %}
+                {{ instant_badge(live=req.status == 'pending') }}
+                <a href="{{ url_for('instant_pages.drive') }}">Open Drive now</a>
+              {% endif %}
+              <span class="text-muted small">Sent {{ req.created_at|datetime('%a %d %b, %H:%M') }}</span>
+            </div>
+            {% if req.status == 'pending' %}
+              <div class="wn-row__actions">
+                {{ post_button(url_for('requests.accept', request_id=req.id), 'Accept',
+                               confirm='Accept ' ~ card.name ~ (' for ' ~ price.amount_label if price.status == 'quoted' else '')
+                                       ~ '? All other pending requests for this ride will be declined.',
+                               style='btn-primary') }}
+                {{ post_button(url_for('requests.reject', request_id=req.id), 'Reject', confirm='Decline this request?') }}
+              </div>
+            {% elif req.status == 'accepted' %}
+              <div class="wn-row__actions">
+                <a href="{{ url_for('chat.detail', request_id=req.id) }}" class="btn btn-primary btn-sm">Open chat</a>
+              </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+{% else %}
+  {{ empty_state('No requests yet.',
+                 'Requests appear here once someone asks to join one of your rides.',
+                 url_for('rides.mine'), 'See my rides', glyph='inbox') }}
+{% endif %}
+{% endblock %}

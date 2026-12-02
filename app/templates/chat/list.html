@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/empty.html" import empty_state %}
+
+{% block title %}Chats · Wnesny{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Chats</h1>
+
+{% if chats %}
+  <ul class="wn-rows">
+    {% for chat in chats %}
+      {% set ride = chat.request.ride %}
+      {% set url = url_for('chat.detail', request_id=chat.request.id) %}
+      {# Unread = this user's own unread "new message" notification for exactly this chat link. #}
+      {% set unread = url in unread_links %}
+      <li class="wn-row wn-chatrow{% if not chat.is_active %} wn-row--quiet{% endif %}{% if unread %} wn-chatrow--unread{% endif %}"
+          id="chat-row-{{ chat.request.id }}">
+        <div class="wn-chatrow__main">
+          <p class="wn-chatrow__name">
+            {# The whole row is this one link (stretched over the row). #}
+            <a href="{{ url }}" class="stretched-link">{{ chat.other_person.name }}</a>
+            {% if unread %}<span class="wn-unread" data-unread><span class="wn-unread__dot" aria-hidden="true"></span>Unread</span>{% endif %}
+          </p>
+          <p class="wn-chatrow__preview">{{ chat.preview }}</p>
+          <p class="wn-chatrow__route">{{ ride.origin }} to {{ ride.destination }}, {{ ride.departure_time|datetime('%a %d %b') }}</p>
+        </div>
+        <div class="wn-chatrow__side">
+          <time class="wn-meta" datetime="{{ chat.last_activity.isoformat() }}">{{ chat.last_activity|datetime('%a %d %b, %H:%M') }}</time>
+          {{ status_badge('active' if chat.is_active else 'closed') }}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {{ empty_state('No chats yet.',
+                 'A chat opens after a driver accepts a request. Find a ride and ask to join.',
+                 url_for('rides.browse'), 'Find a ride', glyph='messages') }}
+{% endif %}
+{% endblock %}

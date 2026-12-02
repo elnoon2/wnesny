@@ -1,113 +1,86 @@
-import re
-from datetime import datetime, timezone
-from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime
+
+from flask_login import UserMixin
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, false
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.extensions import db
+from app.models.base import local_now
+
+CONVERSATION_PREFERENCES = ("talkative", "quiet", "depends")
+EDUCATION_VISIBILITIES = ("public", "matches", "private")
+GENDERS = ("female", "male")  # self-declared; used only for the optional same-gender preference
+
+user_interests = db.Table(
+    "user_interests",
+    db.Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("interest_id", ForeignKey("interests.id", ondelete="CASCADE"), primary_key=True),
+)
 
 
-_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-MIN_PASSWORD_LENGTH = 8
-
-
-class User(db.Model):
-    """Stores user accounts for both drivers and passengers."""
+class User(UserMixin, db.Model):
     __tablename__ = "users"
-
-    id = db.Column(db.Integer, primary_key=True)
-    full_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(150), unique=True, nullable=False, index=True)
-    password_hash = db.Column(db.String(255), nullable=False)
-    is_active = db.Column(db.Boolean, default=True, nullable=False)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+    __table_args__ = (
+        CheckConstraint(
+            "conversation_preference IN ('talkative', 'quiet', 'depends')",
+            name="conversation_preference_valid",
+        ),
+        CheckConstraint(
+            "education_visibility IN ('public', 'matches', 'private')",
+            name="education_visibility_valid",
+        ),
+        CheckConstraint("gender IS NULL OR gender IN ('female', 'male')", name="gender_valid"),
     )
 
-    # Relationships
-    profile = db.relationship(
-        "UserProfile",
-        back_populates="user",
-        uselist=False,
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
-    interests = db.relationship(
-        "Interest",
-        secondary="user_interests",
-        back_populates="users",
-    )
-    rides_as_driver = db.relationship(
-        "Ride",
-        back_populates="driver",
-        foreign_keys="Ride.driver_id",
-        # History is preserved: deleting a driver is blocked by the RESTRICT FK.
-        cascade="save-update, merge",
-        passive_deletes="all",
-    )
-    ride_requests = db.relationship(
-        "RideRequest",
-        back_populates="passenger",
-        foreign_keys="RideRequest.passenger_id",
-        cascade="save-update, merge",
-        passive_deletes="all",
-    )
-    sent_messages = db.relationship(
-        "Message",
-        back_populates="sender",
-        foreign_keys="Message.sender_id",
-    )
-    reviews_given = db.relationship(
-        "Review",
-        foreign_keys="Review.reviewer_id",
-        back_populates="reviewer",
-    )
-    reviews_received = db.relationship(
-        "Review",
-        foreign_keys="Review.reviewed_user_id",
-        back_populates="reviewed_user",
-    )
-    notifications = db.relationship(
-        "Notification",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    bio: Mapped[str | None] = mapped_column(Text)
+    conversation_preference: Mapped[str] = mapped_column(String(20), default="depends")
 
-    def __init__(self, full_name, email, password=None, password_hash=None, is_active=True, created_at=None):
-        self.full_name = full_name.strip() if full_name else ""
-        self.email = self.normalize_email(email)
-        if password:
-            self.set_password(password)
-        elif password_hash:
-            self.password_hash = password_hash
-        self.is_active = is_active
-        if created_at is not None:
-            self.created_at = created_at
+    # Optional education info, shown according to education_visibility.
+    education_level: Mapped[str | None] = mapped_column(String(50))
+    institution: Mapped[str | None] = mapped_column(String(150))
+    field_of_study: Mapped[str | None] = mapped_column(String(150))
+    academic_year: Mapped[int | None] = mapped_column(Integer)
+    graduation_year: Mapped[int | None] = mapped_column(Integer)
+    education_visibility: Mapped[str] = mapped_column(String(20), default="private")
+    # Optional, for drivers. Shown ONLY to the passenger whose request is accepted (people_service.person_card).
+    vehicle_model: Mapped[str | None] = mapped_column(String(60))
+    vehicle_color: Mapped[str | None] = mapped_column(String(30))
+    vehicle_plate: Mapped[str | None] = mapped_column(String(20))
 
-    @staticmethod
-    def normalize_email(email: str) -> str:
-        """Strip and lowercase the email address and check its basic shape."""
-        if not email or not email.strip():
-            raise ValueError("Email cannot be empty.")
-        normalized = email.strip().lower()
-        if not _EMAIL_PATTERN.match(normalized):
-            raise ValueError(f"'{normalized}' is not a valid e-mail address.")
-        return normalized
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=local_now)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # set at registration
+    # Server-side admin flag (admin_service checks it; granted only with `flask make-admin`).
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Self-declared at registration (NULL for accounts made before it was asked). Never shown to other users.
+    gender: Mapped[str | None] = mapped_column(String(10))
+    # "Only ride with people of my gender": as a driver, only same-gender passengers; as a passenger, only
+    # same-gender drivers (gender_service). Needs a gender. A preference, not a verified safety guarantee.
+    same_gender_only: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Optional interest questionnaire: None = not answered yet, "skipped" or "completed".
+    onboarding_status: Mapped[str | None] = mapped_column(String(20))
 
-    def set_password(self, password: str) -> None:
-        """Hash and set the user's password."""
-        if not password or len(password) < MIN_PASSWORD_LENGTH:
-            raise ValueError(
-                f"Password must be at least {MIN_PASSWORD_LENGTH} characters long."
-            )
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password: str) -> bool:
-        """Verify the password against the stored hash."""
-        if not self.password_hash or not password:
-            return False
-        return check_password_hash(self.password_hash, password)
+    interests: Mapped[list["Interest"]] = relationship(secondary=user_interests, back_populates="users")
+    rides: Mapped[list["Ride"]] = relationship(back_populates="driver")
+    ride_requests: Mapped[list["RideRequest"]] = relationship(back_populates="passenger")
+    notifications: Mapped[list["Notification"]] = relationship(back_populates="user")
 
     def __repr__(self) -> str:
-        return f"<User id={self.id} email='{self.email}'>"
+        return f"<User {self.id} {self.email}>"
 
+
+class Interest(db.Model):
+    __tablename__ = "interests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True)
+    # A name a user added themselves (not in the predefined list).
+    is_custom: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+    users: Mapped[list[User]] = relationship(secondary=user_interests, back_populates="interests")
+
+    def __repr__(self) -> str:
+        return f"<Interest {self.name}>"

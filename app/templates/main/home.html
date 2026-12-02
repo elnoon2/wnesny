@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/forms.html" import field %}
+{% from "components/route.html" import route_strip %}
+
+{% block title %}Wnesny{% endblock %}
+
+{% block content %}
+<section class="wn-hero mb-5" aria-labelledby="home-title">
+  {% if current_user.is_authenticated %}
+    <h1 id="home-title" class="mb-2">Share the road with someone you get along with.</h1>
+    <p class="lead text-muted mb-4">Find a ride on your way, or offer the empty seat in your car.</p>
+  {% else %}
+    {# First visit: say what Wnesny is and does before asking anything. #}
+    <p class="wn-hero__kicker mb-2" id="home-what">Carpooling in Cairo and Giza</p>
+    <h1 id="home-title" class="mb-2">Share your daily ride with people who get along with you.</h1>
+    <p class="lead text-muted mb-3">Drivers offer the empty seat in their car. A passenger going the same way joins
+      and shares the cost.</p>
+    <ul class="wn-hero__points list-unstyled mb-4" aria-label="Why Wnesny">
+      <li>{{ icon('check', size='sm') }}Matched by route and interests</li>
+      <li>{{ icon('check', size='sm') }}See the exact price before you book</li>
+      <li>{{ icon('check', size='sm') }}Option to ride with your own gender only</li>
+    </ul>
+  {% endif %}
+
+  <form method="get" action="{{ url_for('rides.browse') }}" class="wn-panel" aria-label="Find a ride">
+    <div class="wn-search">
+      {{ field('origin', 'From', placeholder='For example Sheikh Zayed', required=true, attrs={'autocomplete': 'off'}) }}
+      {{ field('destination', 'To', placeholder='For example Badya University', required=true, attrs={'autocomplete': 'off'}) }}
+      {{ field('date', 'Date', type='date') }}
+      {{ field('time', 'Time', type='time') }}
+      <div class="wn-search__wide d-flex flex-wrap align-items-center gap-3">
+        <button type="submit" class="btn btn-primary">{{ icon('search') }} Find a ride</button>
+        <a href="{{ url_for('rides.new') }}" class="btn btn-outline-primary">{{ icon('plus') }} Offer a ride</a>
+      </div>
+    </div>
+  </form>
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-4" id="instant-actions">
+    <p class="mb-0 me-2 fw-bold">Need to go right now?</p>
+    <a href="{{ url_for('instant_pages.ride') }}" class="btn btn-warning">{{ icon('car') }} Ride now</a>
+    <a href="{{ url_for('instant_pages.drive') }}" class="btn btn-outline-primary">{{ icon('steering-wheel') }} Drive now</a>
+  </div>
+</section>
+
+<section aria-labelledby="soon-title">
+  <h2 id="soon-title" class="h3 mb-3">Rides leaving soon</h2>
+  {% if soon %}
+    <ul class="list-unstyled wn-panel d-grid gap-3 mb-2">
+      {% for ride in soon %}
+        <li class="position-relative{% if not loop.first %} border-top pt-3{% endif %}">
+          {{ route_strip(ride.origin, ride.destination, depart=ride.departure_time, arrive=ride|arrival,
+                         origin_link=url_for('rides.detail', ride_id=ride.id),
+                         link_label='Ride from ' ~ ride.origin ~ ' to ' ~ ride.destination ~ ', ' ~ ride.departure_time|datetime('%a %d %b at %H:%M')) }}
+          <p class="small text-muted mb-0 mt-1">{{ ride.departure_time|datetime('%A %d %B') }}, with {{ ride.driver.name }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('rides.browse') }}">See all rides</a>
+  {% else %}
+    <p class="text-muted">No rides are planned yet. <a href="{{ url_for('rides.new') }}">Offer the first one</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

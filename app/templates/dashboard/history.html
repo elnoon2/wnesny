@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "components/badges.html" import status_badge %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/rows.html" import ride_route %}
+{% from "components/payment.html" import payment_badge %}
+{% from "_people.html" import stars %}
+
+{% block title %}Ride history · Wnesny{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Ride history</h1>
+
+{% if entries %}
+  {# Grouped by month, newest first (the service orders entries newest first; groupby keeps that order inside a group). #}
+  {% for year, in_year in entries|groupby('ride.departure_time.year')|reverse %}
+    {% for month, in_month in in_year|groupby('ride.departure_time.month')|reverse %}
+      <section aria-labelledby="month-{{ year }}-{{ month }}" data-month="{{ year }}-{{ '%02d'|format(month) }}">
+        <h2 class="wn-month" id="month-{{ year }}-{{ month }}">{{ in_month[0].ride.departure_time|datetime('%B %Y') }}</h2>
+        <ul class="wn-rows">
+          {% for entry in in_month %}
+            <li class="wn-row{% if entry.status == 'cancelled' %} wn-row--quiet{% endif %}">
+              <div class="wn-row__person">
+                {{ ride_route(entry.ride) }}
+                <p>
+                  <strong>{{ 'Driver' if entry.role == 'driver' else 'Passenger' }}</strong>
+                  {%- if entry.other_person %}, with <a href="{{ url_for('users.profile', user_id=entry.other_person.id) }}">{{ entry.other_person.name }}</a>{% endif %}
+                </p>
+              </div>
+              <div class="wn-row__side">
+                {{ status_badge(entry.status) }}
+                {{ payment_badge(payments.get(entry.ride.id)) }}
+                {% if entry.status == 'completed' and entry.other_person %}
+                  {% if entry.reviewed %}
+                    <span class="wn-meta" data-rated>Rated
+                      {%- if entry.given_rating %} <span class="ms-1">{{ stars(entry.given_rating) }}</span>{% endif %}</span>
+                  {% else %}
+                    <a href="{{ url_for('reviews.new', ride_id=entry.ride.id) }}" class="btn btn-outline-primary btn-sm">
+                      Rate your {{ 'passenger' if entry.role == 'driver' else 'driver' }}
+                    </a>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% endfor %}
+{% else %}
+  {{ empty_state('No past rides yet.',
+                 'Completed and cancelled rides you took part in will appear here.',
+                 url_for('rides.browse'), 'Find a ride', glyph='history') }}
+{% endif %}
+{% endblock %}

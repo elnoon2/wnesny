@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "components/icon.html" import icon %}
+{% from "components/badges.html" import status_badge, instant_badge %}
+{% from "components/empty.html" import empty_state %}
+{% from "components/payment.html" import payment_badge %}
+{% from "components/rows.html" import ride_route, post_button %}
+{% from "_people.html" import rating_summary %}
+{% from "_map.html" import leaflet_head, leaflet_scripts, route_map with context %}
+{% set needs_map = maps.values()|select|list %}
+{% block head %}{% if needs_map %}{{ leaflet_head() }}{% endif %}{% endblock %}
+{% block scripts %}{% if needs_map %}{{ leaflet_scripts() }}{% endif %}{% endblock %}
+
+{% block title %}My requests · Wnesny{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">My requests</h1>
+
+{% if requests %}
+  <ul class="wn-rows">
+    {% for req in requests %}
+      {% set ride = req.ride %}
+      <li class="wn-row" id="my-request-{{ req.id }}">
+        <div class="wn-row__person">
+          {{ ride_route(ride) }}
+          <p>Driver: <a href="{{ url_for('users.profile', user_id=ride.driver_id) }}">{{ ride.driver.name }}</a>
+            <span class="ms-1">{{ rating_summary(ratings.get(ride.driver_id)) }}</span></p>
+          {% if ride.status != 'open' %}<p class="text-muted small">This ride was {{ ride.status }}.</p>{% endif %}
+          {# Pickup and drop-off only through private_points() (this passenger and the ride's driver). #}
+          {% if points[req.id] %}
+            <div class="wn-row__private" data-private-points>
+              {% if points[req.id].pickup %}<div>{{ icon('map-pin', size='sm') }}<span>Pickup: {{ points[req.id].pickup.label }}</span></div>{% endif %}
+              {% if points[req.id].dropoff %}<div>{{ icon('flag', size='sm') }}<span>Drop-off: {{ points[req.id].dropoff.label }}</span></div>{% endif %}
+            </div>
+          {% endif %}
+          {% if maps[req.id] %}
+            <div>
+              <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
+                      data-bs-target="#req-map-{{ req.id }}" aria-expanded="false" aria-controls="req-map-{{ req.id }}">
+                View on map
+              </button>
+            </div>
+            <div class="collapse w-100" id="req-map-{{ req.id }}">
+              {{ route_map('req-map-canvas-' ~ req.id, maps[req.id], 240) }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="wn-row__side">
+          {{ status_badge(req.status) }}
+          {{ payment_badge(payments.get(req.id)) }}
+          {% if req.is_instant %}{{ instant_badge('Instant', live=req.status == 'pending') }}{% endif %}
+        </div>
+        {% set can_rate = req.status == 'accepted' and ride.id in to_rate %}
+        {% if req.status == 'accepted' or can_rate or req.id in cancellable %}
+          <div class="wn-row__actions">
+            {% if can_rate %}
+              <a href="{{ url_for('reviews.new', ride_id=ride.id) }}" class="btn btn-primary btn-sm">Rate your driver</a>
+            {% endif %}
+            {% if req.status == 'accepted' %}
+              <a href="{{ url_for('chat.detail', request_id=req.id) }}" class="btn btn-{{ 'outline-' if can_rate }}primary btn-sm">Open chat</a>
+            {% endif %}
+            {% if req.id in cancellable %}
+              {{ post_button(url_for('requests.cancel', request_id=req.id), 'Cancel request',
+                             confirm='Cancel your request for this ride?', style='btn-outline-danger') }}
+            {% endif %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {{ empty_state("You haven't requested any rides yet.",
+                 'Find a ride going your way and ask to join.',
+                 url_for('rides.browse'), 'Find a ride', glyph='search') }}
+{% endif %}
+{% endblock %}
