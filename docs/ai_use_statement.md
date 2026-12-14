@@ -53,4 +53,5 @@ Each member confirms that they read the parts they present, ran them, and can ex
 | Youssef Essam | *(to confirm)* |
 | Toqa Waleed | *(to confirm)* |
 | Nour Elkassy | *(to confirm)* |
-| *(member)* | *(to confirm)* |
+| Mohamed Osama | *(to confirm)* |
+| Nada Moataz | *(to confirm)* |

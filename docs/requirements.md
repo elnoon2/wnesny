@@ -81,7 +81,7 @@ delivered each part. "Done" means it exists in the repository today and is cover
 
 | ID | Requirement |
 |----|-------------|
-| NFR-01 | Data integrity is enforced by the database (foreign keys, CHECK constraints, unique indexes), not only by Python code. The schema has 15 tables in third normal form, managed by Alembic migrations. |
+| NFR-01 | Data integrity is enforced by the database (foreign keys, CHECK constraints, unique indexes), not only by Python code. The schema has 17 tables in third normal form, managed by Alembic migrations. |
 | NFR-02 | Privacy: all evaluation data is synthetic; live location is shared only with the accepted passenger and only until pickup; education is shown only as the member allows; gender is optional and used only for the member's own preference; no card number is stored. |
 | NFR-03 | Reproducibility: the same seed produces the same data; the AI data files carry checksums; the evaluation protocol and the model were frozen before the test split was opened (`docs/ai/protocol_freeze.json`, `docs/ai/model_freeze.json`); the project runs from a clean machine by following the README or with Docker. |
 | NFR-04 | Quality: Python 3.10 or later; code in modules (`app/`, `ai_lab/`, `simulation/`), not notebooks; automated tests with pytest; Git with pull requests. |

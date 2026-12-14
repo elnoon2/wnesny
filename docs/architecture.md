@@ -11,7 +11,7 @@ design decisions behind them. The diagram is in [diagrams/architecture.md](diagr
 | `app/config.py` | `DevelopmentConfig` (SQLite), `TestingConfig` (in-memory SQLite) and `ProductionConfig`, plus the pricing, Ride now, tracking and external-service settings. Values come from environment variables or a local `.env` file. |
 | `app/extensions.py` | The shared `SQLAlchemy`, `Migrate` and `LoginManager` objects. Turns on `PRAGMA foreign_keys=ON` for every SQLite connection so foreign keys are really enforced. |
 | `app/csrf.py`, `app/rate_limit.py` | One CSRF token per session, checked on every unsafe request; rate limits on Ride now requests and driver location updates. |
-| `app/models/` | 15 tables: columns, `CHECK` constraints, indexes, relationships. |
+| `app/models/` | 17 tables (15 model classes and 2 link tables): columns, `CHECK` constraints, indexes, relationships. |
 | `app/routes/` | Flask blueprints. They parse the request, call a service and render a page or return JSON; they never change rows directly. |
 | `app/services/` | The business rules, one module per area (rides, requests, Ride now, trips, fares, payments, chat, reviews, blocks and reports, notifications, onboarding) and `ai_matching.py`, which connects the database to the AI. |
 | `app/ai/` | Pure Python, no Flask and no database: the 12 hard constraints, the travel-time model on 231 stored points, Naive Bayes with its explanations, and the CSP batch solver used only in the lab. Frozen parameters and matrices are in `app/ai/data/`. |

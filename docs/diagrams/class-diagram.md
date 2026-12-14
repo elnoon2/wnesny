@@ -1,6 +1,6 @@
 # Class diagram
 
-Two views of the same system: the 13 SQLAlchemy model classes (the two other tables, `user_interests` and
+Two views of the same system: the 15 SQLAlchemy model classes (the two other tables of the 17, `user_interests` and
 `ride_preferred_interests`, are many-to-many link tables), and the main service and AI modules that use them.
 Only the main attributes and functions are shown; the complete column list is in
 [../database-schema.md](../database-schema.md) and the ER diagram in [database-relationships.md](database-relationships.md).

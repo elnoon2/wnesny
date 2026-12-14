@@ -13,7 +13,7 @@ flowchart TD
     Matching["AI matching service<br/>app/services/ai_matching.py"]
     AI["Pure AI modules app/ai/<br/>constraints, travel_time, naive_bayes,<br/>nb_explanations, csp (lab only)"]
     Params[("Frozen AI data app/ai/data/<br/>NB parameters with checksum,<br/>231-point travel-time matrix")]
-    Models["SQLAlchemy models<br/>app/models/ (15 tables)"]
+    Models["SQLAlchemy models<br/>app/models/ (17 tables)"]
     DB[("SQLite (dev and tests)<br/>PostgreSQL-compatible schema,<br/>Alembic migrations")]
     Ext["External services<br/>OpenStreetMap tiles, Nominatim (search),<br/>OSRM (street routes)"]
     Lab["Offline: ai_lab/, simulation/, evaluation/, notebooks/<br/>data generation, training, evaluation, statistics"]
