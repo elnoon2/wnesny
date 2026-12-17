@@ -16,24 +16,31 @@ python -m pytest tests/test_migrations.py
 
 ## Test suites
 
-| File | Tests | Covers |
-|---|---|---|
-| `tests/test_models.py` | 8 | Creation of each model, password hashing, email normalization, defaults |
-| `tests/test_relationships.py` | 8 | All ORM relationships (1:1, 1:N, M:N, self-referencing reviews) |
-| `tests/test_constraints.py` | 15 | Unique emails and interests, composite PK, invalid statuses and visibility, duplicate requests, **single accepted passenger (partial index)**, rating range, self-review, duplicate reviews, empty messages, history preservation on user deletion |
-| `tests/test_database_service.py` | 7 | Own-ride requests, requests on cancelled rides, transactional acceptance with auto-rejection and notifications, cancellation preserving history, chat authorization, review rules |
-| `tests/test_review_fixes.py` | 32 | Regression tests for the review fixes: driver-only accept/reject/start/complete/cancel, passenger cancelling after acceptance, ride lifecycle to `completed`, cancellation notifications, ride and account input validation, database conflicts turned into service errors, unknown environment name, no BOM in Python files, no broken relative links in the docs |
-| `tests/test_simulation.py` | 32 | Synthetic data layer: row counts, determinism with a seed, area list, CSV output, rating-model direction, rule that the matcher never imports the rating model, validator failure cases, loader (row counts, relations, reuse of seeded interests, refuses to run twice, rejects invalid data without changes) |
-| `tests/test_migrations.py` | 7 | Migration creates all 10 tables, the partial unique index and CHECK constraints; downgrade to base; seed idempotency |
+The suite has 70 files and 1,452 tests. They are grouped by area; each file name says what it covers.
 
-## Latest verified result
+| Area | Files |
+|---|---|
+| Accounts and security | `test_auth`, `test_authorization`, `test_security_hardening`, `test_rate_limit`, `test_bad_input`, `test_run_lan` |
+| Rides, requests, chat, reviews | `test_ride_service`, `test_rides_routes`, `test_request_service`, `test_requests_routes`, `test_chat_service`, `test_chat_routes`, `test_review_service`, `test_review_routes`, `test_history_service`, `test_full_workflow` |
+| Ride now and tracking | `test_instant_service`, `test_instant_routes`, `test_instant_pages`, `test_instant_people`, `test_instant_race`, `test_live_tracking`, `test_trip_service`, `test_trip_flow_live` |
+| Money | `test_pricing`, `test_quotes`, `test_fare_before_commit`, `test_payments` |
+| Safety, admin, notifications | `test_safety_service`, `test_safety_routes`, `test_admin_reports`, `test_notifications`, `test_same_gender` |
+| AI and evaluation | `test_ai_constraints`, `test_ai_csp`, `test_ai_nb_app`, `test_ai_nb_lab`, `test_ai_matching_service`, `test_ai_travel_time`, `test_ai_matrix_v2`, `test_ai_matrix_v3`, `test_ai_lab_generator`, `test_ai_lab_protocol`, `test_ai_final_run`, `test_matching_demo`, `test_ai_nb_missing`, `test_matching_routes`, `test_matching_regression`, `test_objectives`, `test_stats_analysis`, `test_zone_graph` |
+| Maps, profile, onboarding | `test_geo_service`, `test_geo_routes`, `test_profile`, `test_onboarding`, `test_untested_paths` |
+| Pages and design | `test_page_sweep` (every page, every demo account), `test_design_system`, `test_restyle_*`, `test_home`, `test_dashboard`, `test_smoke` |
+| Data and schema | `test_models`, `test_migrations_upgrade`, `test_demo_seed`, `test_datasets`, `test_video_tooling` |
 
+## Running them faster
+
+```bash
+pip install pytest-xdist
+python -m pytest -n 2        # two processes; the page sweep and the AI tests take the longest
 ```
-python -m pytest
-109 passed in 17.0s
-```
 
-The first 42 tests were last run on Windows, Python 3.12.10, pytest 9.2.0. The 109-test run above was on Linux, Python 3.13; re-run `python -m pytest` on your own machine before M2 submission.
+## Continuous integration
 
-> The 7 tests of the previous Nabd project (A* hospital search, data generation, blood-compatibility rules) were removed together with that code. They remain in Git history and on the other branches.
+`.github/workflows/tests.yml` installs `requirements.txt`, runs `python -m pytest -q` and applies the migrations to a fresh
+database on every push to `main` and on every pull request. A red check means a rule or a migration is broken.
 
+> The tests that need NumPy, SciPy or other analysis libraries skip themselves when those are not installed (11 skips
+> with only `requirements.txt`). Install `evaluation/requirements-analysis.txt` to run them.

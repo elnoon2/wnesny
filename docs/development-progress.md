@@ -40,11 +40,26 @@ The repository was originally created for **Nabd** (*Smart Hospital and Blood Do
 - Requirements document, use-case and class diagrams, optional Dockerfile, and a justification for simulated data. The AI component is not implemented (Cyber Security track; to be confirmed with the supervisor).
 - Open items: area coordinates are hand-typed approximations (compared with OpenStreetMap: 32 of 50 within 3 km, see `data/README.md`); gender preference is recorded in the data but not modelled in the schema.
 
-## Next phases (planned)
+## Phase 3: Application, AI and evaluation, M3 (complete)
 
-1. M3: statistical analysis (confidence intervals, hypothesis tests, distribution fits, regression) and the AI matching prototype (CSP + Naive Bayes) with baselines.
-2. Authentication and user profiles (Flask-Login, CSRF, forms).
-3. Ride and request routes (blueprints).
-4. Chat and notifications UI.
-5. Frontend, dashboard, security review, final documentation.
+- Authentication with sessions, CSRF protection and a login rate limit; profile and interest questionnaire.
+- Rides, requests, chat, notifications, reviews, safety (block, report), admin reports, simulated payments and quotes.
+- "Ride now" instant rides with live tracking, trip stages and a pickup PIN.
+- AI matching (`app/ai/`): 12 hard constraints, a stored road travel-time matrix (v3, most of Cairo and Giza), Naive Bayes
+  ranking with explanations, and a CSP assignment solver. The weighted formula of the proposal was evaluated and retired.
+- Frozen evaluation protocol and one final run on the held-out test split (hypothesis H1 supported); results dashboard and
+  AI demo page; statistical analysis notebook.
 
+## Phase 4: Hardening and delivery (Dec 2026, complete)
+
+- Security headers (CSP and others), random development key kept in `instance/`, password length limit, 14-day sessions,
+  1 MB request limit, `run.py` bound to localhost.
+- The four M1 objectives listed on the Results page with honest statuses computed from the final-run file.
+- `run_lan.py` and `lan.bat` to open the site on a phone on the same Wi-Fi.
+- GitHub Actions workflow that runs the test suite and the migrations on every push and pull request.
+- Documentation brought up to date (README, roadmap, requirements, development guide).
+
+## Future work
+
+See [roadmap.md](roadmap.md): more than one passenger per ride, real-time channels, a shared rate-limit store, ranking 200
+requests with a timing, and testing with real users.

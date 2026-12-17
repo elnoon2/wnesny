@@ -15,10 +15,8 @@ echo    Wnesny - starting the local site
 echo  ===============================================
 echo.
 
-if not exist "%PY%" (
-    echo  [!] No Python environment at venv\. Create it first ^(see README.md^).
-    goto :end
-)
+call setup_venv.bat
+if errorlevel 1 goto :end
 
 rem Already running? Then just open it.
 netstat -ano | findstr /r /c:":%PORT% .*LISTENING" >nul

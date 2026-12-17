@@ -134,7 +134,7 @@ def test_profile_post_saves_and_redirects(logged_in_client, csrf_post, user, int
     response = csrf_post("/profile", data)
 
     assert response.status_code == 302
-    assert response.headers["Location"] == "/profile"
+    assert response.headers["Location"] == "/rides"   # saving sends the person to Find a ride
     db.session.expire_all()
     assert user.institution == "Badya University"
     assert {i.id for i in user.interests} == {interests[0].id, interests[5].id}

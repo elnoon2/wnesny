@@ -22,6 +22,11 @@ def index():
     # The interest NAMES only fill the form's checkboxes; scoring itself never touches the database.
     interest_names = list(db.session.scalars(select(Interest.name).order_by(Interest.name)))
 
+    page_count = len({rule.rule for rule in current_app.url_map.iter_rules()
+                      if "GET" in rule.methods and not rule.arguments and not rule.rule.startswith(("/static", "/api"))
+                      and "/api/" not in rule.rule})
+    objectives = evaluation_view.m1_objectives(summary, page_count)
+
     trial, status = None, 200
     if request.method == "POST":
         try:
@@ -33,6 +38,7 @@ def index():
     return render_template(
         "matching/demo.html",
         summary=summary,
+        objectives=objectives,
         problem=problem,
         chart=chart,
         interest_names=interest_names,

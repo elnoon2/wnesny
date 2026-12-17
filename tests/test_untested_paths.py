@@ -135,7 +135,7 @@ def test_the_review_ignores_malformed_field_names(app, client_for):
     c = client_for(user)
     response = c.post("/profile/interests/suggestions", data={
         "decision_abc": "keep", "edit_x": "Chess", "decision_": "remove", "csrf_token": c.csrf_token})
-    assert response.status_code == 302 and response.headers["Location"] == "/profile"
+    assert response.status_code == 302 and response.headers["Location"] == "/rides"
 
 
 @pytest.mark.parametrize("form,message", [

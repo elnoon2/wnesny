@@ -32,7 +32,7 @@ def questionnaire():
 def skip():
     onboarding_service.skip(current_user)
     flash("No problem. You can answer the questions any time from your profile.", "info")
-    return redirect(url_for("dashboard.index"))
+    return redirect(url_for("rides.browse"))
 
 
 @bp.route("/profile/interests/suggestions", methods=["GET", "POST"])
@@ -62,6 +62,6 @@ def review():
             return redirect(url_for("onboarding.review"))
         flash(f"Saved. {len(added)} interest{'s' if len(added) != 1 else ''} added to your profile."
               if added else "Saved.", "success")
-        return redirect(url_for("profile.edit"))
+        return redirect(url_for("rides.browse"))   # saved: go straight to finding a ride
     return render_template("onboarding/review.html", suggestions=onboarding_service.pending_suggestions(current_user),
                            visibilities=EDUCATION_VISIBILITY_LABELS)
