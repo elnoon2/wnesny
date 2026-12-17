@@ -48,7 +48,7 @@ def edit():
             flash(error.message, "error")
             return _render_form(request.form.to_dict(), set(interest_ids), status=400)
         flash("Your profile has been saved.", "success")
-        return redirect(url_for("profile.edit"))
+        return redirect(url_for("rides.browse"))   # saved: go straight to finding a ride
 
     values = {field: getattr(current_user, field) for field in PROFILE_FIELDS}
     values["same_gender_only"] = "yes" if current_user.same_gender_only else ""

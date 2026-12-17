@@ -344,3 +344,16 @@ One entry per use of an AI tool on this project: what it produced, how it was ch
 - **App issue found, not fixed:** the pickup and drop-off from a search are not carried into the request form on the
   ride page, so the rider marks them again (`templates/rides/detail.html` prefills only from a saved quote).
 - **Reviewed and understood by:**
+
+## 2026-12-17: Hardening, objectives page, removal of email verification, viva guide, submission checklist
+
+- **Tool:** Claude (Anthropic), working on the owner's PC through the desktop app.
+- **What was generated:**
+  - Security headers and Content-Security-Policy (`app/security.py`), random development secret key, request size and
+    password length limits, LAN launcher (`run_lan.py`, `lan.bat`), `setup_venv.bat`, CI workflow, the objectives page.
+  - An email-verification feature, later **removed at the owner's request** (migration `a7c3d9e1b5f2` drops the column).
+  - Redirect to "Find a ride" after saving onboarding or profile data, with the two affected tests updated.
+  - `docs/Wnesny_Viva_Guide.html`, the final-report draft in `docs/report/`, the peer-evaluation template and this statement.
+- **Checks run:** the full suite was run in a Linux environment in chunks (1,438 passed, 14 skipped, 1,452 collected);
+  the pages and the viva guide were opened in a headless browser. **Not run:** the suite on the Windows PC, flake8.
+- **Reviewed and understood by:**

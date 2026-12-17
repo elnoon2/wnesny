@@ -87,5 +87,5 @@ def test_upgrade_from_previous_release_keeps_data(tmp_path):
 
 def test_fresh_database_setup(tmp_path):
     out = _run(tmp_path, FRESH_SCRIPT, "fresh.db")
-    assert out["head"] == "e3a1f5c7d920"
+    assert out["head"] == "a7c3d9e1b5f2"
     assert "'zones': 14" in out["zones"]

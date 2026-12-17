@@ -2,7 +2,7 @@
 
 from urllib.parse import urlsplit
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app.exceptions import BusinessRuleError
@@ -42,6 +42,7 @@ def register():
                 "auth/register.html", form=request.form, preferences=CONVERSATION_PREFERENCE_LABELS,
                 genders=GENDER_LABELS,
             ), 400
+        session.permanent = True
         login_user(user)
         flash("Your account has been created. A few optional questions can suggest interests for you.", "success")
         # The optional interest questionnaire comes first; it can be skipped.
@@ -76,6 +77,7 @@ def login():
             return render_template("auth/login.html", form=request.form, next_url=next_url), 401
         if guard is not None:
             guard.record_success(email)
+        session.permanent = True
         login_user(user)
         flash(f"Welcome back, {user.name}!", "success")
         return redirect(next_url if is_safe_next_url(next_url) else url_for("dashboard.index"))

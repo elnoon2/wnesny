@@ -5,7 +5,10 @@ Wnesny (Egyptian Arabic for "keep me company") is a ride-sharing and social-matc
 **Integrated Mega Project, Fall 2026** | AI 306, CS 312, CO 208 | School of Computing and Data Science, Badya University
 
 > [!IMPORTANT]
-> **Project status: M2 (data and database) complete.** The database (models, constraints, migrations, service functions, seed data) and the synthetic data layer (generator, validator, loader, data dictionary, first EDA notebook) are implemented and tested. The web interface, authentication pages, HTTP routes, statistics and the AI matching engine are planned, not yet implemented. See [Current implementation status](#current-implementation-status).
+> **Project status: M3 complete, working web application.** Accounts, rides and requests, chat, notifications (in the app), reviews, safety tools, simulated payments, "Ride now" instant rides with live tracking, an admin page, and the AI matching (hard constraints + Naive Bayes ranking + CSP solver) with its evaluation dashboard are implemented and tested (1,452 tests). See [Current implementation status](#current-implementation-status).
+
+> [!TIP]
+> **Open it on your phone (same Wi-Fi):** double-click `lan.bat` (or run `python run_lan.py`) and open the link it prints, for example `http://192.168.1.20:5050`. Phone GPS needs https; see [Phone on the same Wi-Fi](#phone-on-the-same-wi-fi).
 
 ## Table of contents
 
@@ -25,6 +28,8 @@ Wnesny (Egyptian Arabic for "keep me company") is a ride-sharing and social-matc
 - [Database migrations](#database-migrations)
 - [Seed data](#seed-data)
 - [Testing](#testing)
+- [Phone on the same Wi-Fi](#phone-on-the-same-wi-fi)
+- [Security summary](#security-summary)
 - [Current implementation status](#current-implementation-status)
 - [Development roadmap](#development-roadmap)
 - [Team](#team)
@@ -55,7 +60,7 @@ The academic objectives are defined in the M1 proposal and quoted here verbatim:
 4. Deliver a working web application with at least 4 pages, a results dashboard, and an AI demo page usable by a non-technical person.
 
 > [!NOTE]
-> The current database (schema V1.0) supports one accepted passenger per ride, so "available seats" is always one. See [docs/proposal/README.md](docs/proposal/README.md) for the known differences between the proposal and the implementation.
+> The database supports one accepted passenger per ride, so "available seats" is always one. How each objective was measured, and which ones are only partly met, is shown on the Results page (`/matching-demo`) and in [docs/ai/FINAL_RESULTS.md](docs/ai/FINAL_RESULTS.md). See [docs/proposal/README.md](docs/proposal/README.md) for the known differences between the proposal and the implementation.
 
 ## Target users
 
@@ -79,10 +84,14 @@ The academic objectives are defined in the M1 proposal and quoted here verbatim:
 | Persistent in-app notifications | ✅ Implemented (data + service layer) |
 | Synthetic dataset (600 users, 3,000 trips), validator and loader | ✅ Implemented |
 | First exploratory analysis notebook | ✅ Implemented |
-| Authentication pages, sessions, CSRF protection | ⏳ Planned |
-| HTTP routes / API and web pages (Bootstrap + Jinja2) | ⏳ Planned |
-| AI matching engine (compatibility scoring, ranking, explanations) | ⏳ Planned |
-| Statistical analysis (CIs, hypothesis tests) and dashboard | ⏳ Planned (M3 onwards) |
+| Authentication pages, sessions, CSRF protection, login rate limit | ✅ Implemented |
+| Security headers (CSP, frame, sniffing, referrer, permissions), random development key, password length limit | ✅ Implemented |
+| HTTP routes / API and web pages (Bootstrap + Jinja2, phone-first design) | ✅ Implemented |
+| AI matching: 12 hard constraints, Naive Bayes ranking with explanations, CSP assignment solver | ✅ Implemented |
+| Results dashboard with the four M1 objectives, statistical analysis and AI demo page | ✅ Implemented |
+| "Ride now" instant rides, live tracking, trip PIN, simulated payments, safety (block, report), admin reports | ✅ Implemented |
+| More than one passenger per ride | ⏳ Future work (one accepted passenger per ride today) |
+| Real-time chat and tracking over WebSocket/SSE (polling today), shared rate-limit store (Redis) | ⏳ Future work |
 
 > [!NOTE]
 > The database stores the information that the matching engine will need (interests, education with visibility, coordinates, departure times), but no matching algorithm is implemented yet.
@@ -107,48 +116,38 @@ Wnesny is a modular Flask application using the application factory pattern. Bus
 | Database | SQLite (development and tests), PostgreSQL-compatible schema |
 | Testing | pytest |
 | Planned frontend | HTML5, CSS3, JavaScript, Bootstrap 5, Jinja2 |
-| Planned analysis | NumPy, pandas, SciPy, statsmodels, Matplotlib, seaborn (see `requirements-analysis.txt`) |
+| Planned analysis | NumPy, pandas, SciPy, statsmodels, Matplotlib, seaborn (see `evaluation/requirements-analysis.txt`) |
 
 ## Repository structure
 
 ```text
 wnesny/
 ├── app/
-│   ├── __init__.py              # Application factory (create_app) + config validation
-│   ├── extensions.py            # SQLAlchemy and Flask-Migrate instances; SQLite FK pragma
-│   ├── models/                  # One file per model (10 tables)
-│   │   ├── user.py, user_profile.py, interest.py (+ user_interests table)
-│   │   ├── ride.py, ride_request.py, conversation.py, message.py
-│   │   └── review.py, notification.py
-│   └── services/
-│       └── database_service.py  # Transactional business rules
-├── simulation/                  # Synthetic data: areas, generator, rating model, validator, loader
-├── migrations/                  # Alembic environment + initial migration
-├── tests/                       # pytest suite (models, relationships, constraints, services, migrations, simulation)
-├── docs/
-│   ├── proposal/                # Original M1 project proposal (PDF)
-│   ├── M2_Report_Wnesny.pdf     # M2 submission report (PDF)
-│   ├── M1_Proposal_Updated_Wnesny.pdf  # M1 proposal updated to the real design (PDF)
-│   ├── diagrams/                # Architecture and database relationship diagrams
-│   ├── architecture.md
-│   ├── requirements.md          # Functional and non-functional requirements
-│   ├── database-schema.md       # Data dictionary + Mermaid ERD
-│   ├── roadmap.md
-│   ├── testing.md
-│   ├── development-progress.md
-│   ├── progress_log.md
-│   └── ai_use_statement.md
-├── data/                        # README.md = data dictionary; raw/ holds generated CSV files (not committed)
-├── notebooks/                   # 01_eda.ipynb: first exploratory analysis
-├── config.py                    # Development / Testing / Production configuration
-├── run.py                       # Flask entry point + shell context
-├── seed_interests.py            # Idempotent interest catalogue seed
-├── Dockerfile                   # Optional Docker image (see "Docker")
-├── docker/entrypoint.sh         # Container start script
-├── requirements.txt             # App + test dependencies
-├── requirements-analysis.txt    # Optional analysis dependencies
-├── pytest.ini
-└── .env.example
+│   ├── __init__.py              # Application factory (create_app)
+│   ├── config.py                # Development / Testing / Production configuration
+│   ├── security.py              # Security headers (CSP...) and the random development key
+│   ├── csrf.py, rate_limit.py   # CSRF tokens; in-memory sliding-window limits
+│   ├── extensions.py, cli.py    # SQLAlchemy / Migrate / Login; demo and admin commands
+│   ├── models/                  # One file per area: user, ride, payment, safety, zone, quote...
+│   ├── services/                # Business rules and transactions (the only layer that commits)
+│   │   ├── auth_service   # accounts
+│   │   ├── ride_service, request_service, instant_service   # rides, requests, "Ride now"
+│   │   └── ai_matching, fare_service, payment_service ...   # matching, pricing, simulated payments
+│   ├── ai/                      # Constraints, Naive Bayes, CSP solver, travel-time matrix
+│   ├── routes/                  # 23 thin blueprints that call one service each
+│   ├── templates/, static/      # Jinja2 pages, CSS, JS, evaluation summaries and charts
+├── ai_lab/                      # Frozen AI evaluation: simulated data, protocol, final run, results
+├── simulation/, evaluation/     # Synthetic data generators and the pricing / interest experiments
+├── migrations/                  # Alembic environment + 11 migrations
+├── tests/                       # pytest suite (1,452 tests in 70 files)
+├── docs/                        # architecture, requirements, schema, guide, AI documents, reports
+├── video/                       # Demo video tooling (storyboard, narration, scripts)
+├── run.py                       # Flask entry point (this computer only)
+├── run_lan.py, lan.bat          # Serve the site to a phone on the same Wi-Fi
+├── start.bat, share.ps1         # Start locally / temporary https link (tunnel)
+├── Dockerfile, docker/          # Optional Docker image
+├── .github/workflows/tests.yml  # CI: pytest on every push and pull request
+├── requirements.txt, pytest.ini, .env.example
 ```
 
 ## Database schema overview
@@ -181,7 +180,7 @@ Ten tables, normalized to 3NF. Full data dictionary: [docs/database-schema.md](d
 
 ## Installation
 
-Prerequisites: Python 3.12+ and Git.
+Prerequisites: Python 3.12+ and Git. On Windows, `start.bat` starts the site on this computer and `lan.bat` shares it with your phone.
 
 ```bash
 git clone <repository-url> wnesny
@@ -195,7 +194,7 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 # Optional, for planned data analysis work:
-# pip install -r requirements-analysis.txt
+# pip install -r evaluation/requirements-analysis.txt
 ```
 
 ## Docker (optional)
@@ -237,8 +236,8 @@ cp .env.example .env
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `WNESNY_ENV` | No | `development` (default), `testing` or `production` |
-| `SECRET_KEY` | Production | Long random string. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `FLASK_CONFIG` | No | `development` (default), `testing` or `production` |
+| `SECRET_KEY` | Production | Long random string. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. In development, if it is not set, a random key is created once in `instance/secret_key`. |
 | `DATABASE_URL` | Production | SQLAlchemy URL. Defaults to `instance/wnesny_dev.db` in development. Relative SQLite paths resolve inside `instance/`. |
 | `TEST_DATABASE_URL` | No | Overrides the test database (defaults to in-memory SQLite) |
 
@@ -286,7 +285,7 @@ python -m simulation.validate     # integrity checks
 python -m simulation.load         # users, rides, requests and reviews into the database
 ```
 
-The data dictionary, the simulation model and the known simplifications are in [data/README.md](data/README.md). The first exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) (needs `requirements-analysis.txt`).
+The data dictionary, the simulation model and the known simplifications are in [data/README.md](data/README.md). The first exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) (needs `evaluation/requirements-analysis.txt`).
 
 ## Testing
 
@@ -298,28 +297,38 @@ python -m pytest tests/test_constraints.py
 
 Tests run against isolated SQLite databases (in-memory, or a temporary file for migration tests). They never touch `instance/wnesny_dev.db`. Details: [docs/testing.md](docs/testing.md).
 
-Last verified result: **109 passed, 0 failed** (Linux, Python 3.13). The 42 database tests were also verified on Windows with Python 3.12.10.
+The suite has 1,452 tests in 70 files. GitHub Actions runs it on every push and pull request (`.github/workflows/tests.yml`).
+
+## Phone on the same Wi-Fi
+
+1. Connect the computer and the phone to the same Wi-Fi (or turn on the phone's hotspot and connect the computer to it).
+2. Double-click `lan.bat` (or run `python run_lan.py`). It prints a link such as `http://192.168.1.20:5050`.
+3. Open that link in the phone's browser. If Windows asks about the firewall, allow Python on **private** networks.
+4. Press Ctrl+C (or close the window) to stop.
+
+The debugger is always off and the signing key is random, so this is safe on your own network. Do not use a public or university Wi-Fi. Browsers give the GPS position only to `https://` pages, so "Ride now" cannot read the phone's location on this plain `http://` link; use `share.ps1` (tunnel) when you need https.
+
+## Security summary
+
+Passwords are hashed and limited to 8 to 128 characters; forms use CSRF tokens; failed logins are rate limited; every page sends a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`; signed-in pages are not cached; the development key is random and private; the production configuration refuses to start without `SECRET_KEY` and `DATABASE_URL`; admin pages check the admin flag on the server. Details and the known limits (in-memory rate limits, one process) are in [docs/development-guide.md](docs/development-guide.md#security-in-appsecuritypy-csrfpy-rate_limitpy).
 
 ## Current implementation status
 
 | Area | Status |
 |------|--------|
-| Application factory, configuration, extensions | ✅ Done |
-| 10 SQLAlchemy models with constraints and indexes | ✅ Done |
-| Initial Alembic migration (verified by tests: upgrade, partial index, CHECKs, downgrade) | ✅ Done |
-| Database service layer (requests, acceptance, cancellation, chat, reviews, notifications) | ✅ Done |
-| Interest seed script | ✅ Done |
-| Automated tests (109) | ✅ Passing |
-| Authentication, sessions, CSRF | ⏳ Not started |
-| HTTP routes / API | ⏳ Not started |
-| Frontend pages | ⏳ Not started |
-| AI matching engine and evaluation | ⏳ Not started |
-| Synthetic data generator, validator, loader, data dictionary, EDA notebook | ✅ Done (M2) |
-| Statistics and dashboard | ⏳ Not started |
+| Application factory, configuration, extensions, security headers | ✅ Done |
+| Database: models, constraints, 11 Alembic migrations (tested on a fresh database) | ✅ Done |
+| Service layer (rides, requests, chat, reviews, notifications, payments, safety, instant rides, tracking) | ✅ Done |
+| Authentication, sessions, CSRF | ✅ Done |
+| HTTP routes (23 blueprints) and web pages | ✅ Done |
+| AI matching engine, frozen evaluation protocol, final run on the test split | ✅ Done (H1 supported; see the Results page) |
+| Synthetic data (M2 and the AI lab), statistics notebook | ✅ Done |
+| Automated tests (1,452) and CI | ✅ Passing |
+| Multi-passenger rides, real-time channels, shared rate-limit store, real payments | ⏳ Future work |
 
 ## Development roadmap
 
-The database foundation is complete. Next steps are authentication, HTTP routes, frontend pages, the AI matching engine, synthetic data and analysis, and finally the dashboard and evaluation.
+All planned phases are done. What remains is future work: more than one passenger per ride, real-time channels instead of polling, a shared rate-limit store, and testing with real users.
 
 See the full roadmap with a diagram in [docs/roadmap.md](docs/roadmap.md).
 
@@ -348,6 +357,8 @@ Individual contributions are recorded in the Git history.
 - [Database relationships diagram](docs/diagrams/database-relationships.md)
 - [Data dictionary and simulation model](data/README.md)
 - [Testing](docs/testing.md)
+- [Development guide (security, phone link, every feature)](docs/development-guide.md)
+- [AI documents](docs/ai/FINAL_RESULTS.md)
 - [Weekly progress log](docs/progress_log.md)
 - [Development progress](docs/development-progress.md)
 - [Development roadmap](docs/roadmap.md)

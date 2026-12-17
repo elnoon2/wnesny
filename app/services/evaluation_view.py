@@ -72,3 +72,91 @@ def load_json(path: str, required_keys=()) -> tuple[dict | None, str | None]:
     if not isinstance(data, dict) or any(key not in data for key in required_keys):
         return None, "The results file could not be read. Generate it again (see the README)."
     return data, None
+
+
+# ---- The four M1 objectives, checked against what was actually measured -------------------------------------------
+
+CONSTRAINT_AWARE = ("greedy", "hungarian", "solver")   # the assignment methods that obey every hard constraint
+MET, PARTLY, NOT_MEASURED = "met", "partly", "not_measured"
+STATUS_LABELS = {MET: "Met", PARTLY: "Partly met", NOT_MEASURED: "Not measured"}
+
+
+def _rows(summary: dict, method: str) -> list[dict]:
+    rows = (summary.get("assignment") or {}).get("rows") or []
+    return sorted((r for r in rows if r.get("method") == method and _number(r.get("riders"))), key=lambda r: r["riders"])
+
+
+def _comparison(summary: dict, name: str, metric: str = "ndcg3") -> dict | None:
+    return next((c for c in summary.get("comparisons", []) if c.get("comparison") == name and c.get("metric") == metric),
+                None)
+
+
+def m1_objectives(summary: dict | None, page_count: int) -> list[dict]:
+    """One entry per objective of the M1 proposal: {number, text, status, label, evidence}.
+
+    Nothing here is estimated or rounded up. When the final run did not measure what an objective asks for, the
+    status says so (PARTLY or NOT_MEASURED) and the evidence names the closest thing that WAS measured.
+    """
+    objectives = []
+
+    # 1. Mean simulated rating +0.5 over random matching. The final run ranks pairs (NDCG@3), not mean ratings.
+    vs_random = _comparison(summary or {}, "naive_bayes vs random")
+    objectives.append({
+        "number": 1, "text": "Raise the mean simulated trip rating by at least 0.5 points over random matching.",
+        "status": PARTLY if vs_random else NOT_MEASURED,
+        "evidence": (f"The final run ranks rider-ride pairs instead of averaging ratings. Closest result: Naive Bayes "
+                     f"ranks better than random by {vs_random['mean_difference']:+.3f} NDCG@3 "
+                     f"[{vs_random['ci_low']:.3f}, {vs_random['ci_high']:.3f}]. Rating points were not measured."
+                     if vs_random else "No final results are loaded."),
+    })
+
+    # 2. Hard constraints satisfied in at least 95% of matches. Violations are counted per assignment method.
+    totals = {m: sum(r.get("violations_total", 0) for r in _rows(summary or {}, m)) for m in CONSTRAINT_AWARE}
+    have = [m for m in CONSTRAINT_AWARE if _rows(summary or {}, m)]
+    if have:
+        zero = all(totals[m] == 0 for m in have)
+        base = _rows(summary or {}, "nearest_driver")
+        base_note = ""
+        if base:
+            largest = base[-1]
+            base_note = (f" For comparison, the nearest-driver baseline broke {largest['violations_total']} constraints "
+                         f"at {largest['riders']} riders.")
+        objectives.append({
+            "number": 2, "text": "Satisfy every hard constraint in at least 95% of matches.",
+            "status": MET if zero else PARTLY,
+            "evidence": ("Greedy, Hungarian and the CSP solver produced "
+                         + ("0 constraint violations" if zero else f"{sum(totals.values())} violations")
+                         + f" across all tested sizes ({', '.join(m for m in have)})." + base_note),
+        })
+    else:
+        objectives.append({"number": 2, "text": "Satisfy every hard constraint in at least 95% of matches.",
+                           "status": NOT_MEASURED, "evidence": "No assignment results are loaded."})
+
+    # 3. 90% of feasible requests matched, and 200 requests ranked in under 5 seconds.
+    solver = _rows(summary or {}, "solver")
+    if solver:
+        top = solver[-1]
+        seconds = top.get("seconds_median")
+        rate_ok = _number(top.get("matched_rate")) and top["matched_rate"] >= 0.90
+        evidence = (f"At the largest tested size ({top['riders']} riders) the solver matched "
+                    f"{top['matched_rate'] * 100:.1f}% of riders")
+        if _number(seconds):
+            evidence += f", median {seconds:.2f} s"
+        evidence += (f". 200 requests were not tested (the largest size is {top['riders']}), so the 5-second goal "
+                     "is not shown. The matched share counts riders, and some riders have no feasible ride at all.")
+        objectives.append({"number": 3, "text": "Match at least 90% of feasible requests, and rank 200 requests in under 5 seconds.",
+                           "status": PARTLY, "evidence": evidence if not rate_ok else evidence})
+    else:
+        objectives.append({"number": 3, "text": "Match at least 90% of feasible requests, and rank 200 requests in under 5 seconds.",
+                           "status": NOT_MEASURED, "evidence": "No assignment results are loaded."})
+
+    # 4. A working web application with at least 4 pages, a results dashboard and an AI demo page.
+    objectives.append({
+        "number": 4, "text": "Deliver a working web application with at least 4 pages, a results dashboard and an AI demo page.",
+        "status": MET if page_count >= 4 else PARTLY,
+        "evidence": f"The site registers {page_count} pages that need no ride or user id; this results dashboard and "
+                    "the AI demo page (/ai-demo) are two of them.",
+    })
+    for item in objectives:
+        item["label"] = STATUS_LABELS[item["status"]]
+    return objectives

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wnesny — دليل المناقشة للتيم (Python + AI + الداتا)</title>
+<style>
+  :root{--ink:#16202b;--mut:#5b6b7a;--line:#dfe6ec;--bg:#f6f8fa;--card:#fff;--teal:#0b6e6a;--tealbg:#e3f3f1;--ok:#14733d;--okbg:#e2f4e8;--warn:#8a5a00;--warnbg:#fff3d6;--bad:#9b1c1c;--badbg:#fde4e4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;font-size:16px}
+  .wrap{display:flex;gap:24px;max-width:1180px;margin:0 auto;padding:20px}
+  nav{position:sticky;top:16px;align-self:flex-start;width:230px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;max-height:calc(100vh - 32px);overflow:auto}
+  nav b{display:block;margin-bottom:6px;color:var(--teal)}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:3px 0}
+  nav a:hover{color:var(--teal)}
+  main{flex:1;min-width:0}
+  header.hero{background:var(--teal);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:18px}
+  header.hero h1{margin:0 0 6px;font-size:26px}
+  header.hero p{margin:0;opacity:.92}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:18px}
+  h2{margin:0 0 12px;font-size:21px;color:var(--teal)}
+  h3{margin:18px 0 6px;font-size:17px}
+  table{display:block;overflow-x:auto;max-width:100%;width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:right;vertical-align:top}
+  th{background:var(--tealbg)}
+  code,.mono{direction:ltr;unicode-bidi:embed;font-family:Consolas,Menlo,monospace;font-size:13px;background:#eef2f5;padding:1px 6px;border-radius:5px}
+  pre{direction:ltr;text-align:left;background:#0f1b24;color:#e8f1f5;padding:12px 14px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}
+  .chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:var(--warn)} .bad{background:var(--badbg);color:var(--bad)}
+  .note{border-right:4px solid var(--teal);background:var(--tealbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+  .risk{border-right:4px solid #d08a00;background:var(--warnbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+  details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fbfcfd}
+  summary{cursor:pointer;padding:9px 14px;font-weight:600}
+  details>div{padding:2px 16px 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .stat{background:var(--tealbg);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;color:var(--teal);direction:ltr;text-align:right}
+  ul{padding-right:22px;margin:6px 0}
+  footer{color:var(--mut);font-size:13px;text-align:center;margin:20px 0}
+  @media (max-width:860px){.wrap{flex-direction:column}nav{position:static;width:auto}}
+  @media print{nav{display:none}body{background:#fff}section{break-inside:avoid;border:none}details{open:true}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>المحتوى</b>
+  <a href="#start">0. ابدأ من هنا</a>
+  <a href="#rubric">1. المطلوب في المواد مقابل المشروع</a>
+  <a href="#gaps">2. نقط ضعف لازم نعرفها</a>
+  <a href="#data">3. الداتا سيت</a>
+  <a href="#ai">4. كود مادة الـ AI جزء جزء</a>
+  <a href="#eval">5. تقييم الـ AI (الأرقام)</a>
+  <a href="#resp">6. Responsible AI</a>
+  <a href="#system">7. النظام والـ Database والويب</a>
+  <a href="#python">8. كود الـ Python والاختبارات</a>
+  <a href="#stats">9. الإحصاء (مش مادتنا)</a>
+  <a href="#qa">10. أسئلة المناقشة وإجاباتها</a>
+  <a href="#run">11. أوامر التشغيل والعرض</a>
+</nav>
+<main>
+
+<header class="hero">
+  <h1>Wnesny (ونسني) — دليل المناقشة للتيم</h1>
+  <p>Python + Intro to AI + الداتا. كل رقم هنا مأخوذ من ملفات المشروع نفسها (مكتوب جنبه الملف). آخر تحديث: 17 ديسمبر 2026.</p>
+</header>
+
+<section id="start">
+  <h2>0. ابدأ من هنا</h2>
+  <p>المشروع تطبيق Flask بيطابق ناس عايزة تركب مع بعض (Riders) مع سواقين (Drivers). الـ AI فيه نوعين:</p>
+  <ol>
+    <li><b>قيود صارمة (Constraints / CSP):</b> هل الراكب ده والرحلة دي ينفع يتقابلوا أصلاً؟ (لفة زيادة أقل من 10 دقايق، وصول في حدود 15 دقيقة من وقت الراكب، من غير تداخل مواعيد…).</li>
+    <li><b>Naive Bayes (استدلال Bayesian):</b> من الرحلات الممكنة، أنهي أحسن؟ بيطلّع «احتمال إن الرحلة تتقيّم 4 أو 5» مع أسباب.</li>
+    <li><b>حل التوزيع الجماعي (CSP solver):</b> لما يكون في ناس كتير ورحلات كتير، مين يركب مع مين من غير تعارض. <span class="chip warn">مش متوصّل بالموقع الحي، تجربة أوفلاين — اقرأ القسم 2</span></li>
+  </ol>
+  <div class="note"><b>الأهم في المناقشة:</b> كل واحد لازم يشرح كودُه بنفسه. الـ rubric بيدّي <b>15 من 20</b> درجة فردية على شرح شغلك، ومفيش استخدام AI في المناقشة. اقرأ القسم 10 بصوت عالي مع بعض.</div>
+  <p>ملفات مذاكرة جاهزة في الـ repo: <code>docs/ai/CONSTRAINTS_WALKTHROUGH.md</code> · <code>docs/ai/CSP_WALKTHROUGH.md</code> · <code>docs/ai/NB_WALKTHROUGH.md</code> · <code>docs/ai/DATA_WALKTHROUGH.md</code> · وتمارين إعادة الكتابة <code>NB_REWRITE_EXERCISE.md</code> و<code>CSP_REWRITE_EXERCISE.md</code>.</p>
+</section>
+
+<section id="rubric">
+  <h2>1. المطلوب في المواد مقابل اللي في المشروع</h2>
+  <p>المصدر: ملف <i>Integrated Mega Project — Guidelines &amp; Evaluation Rubric</i>. المشروع بيتقيّم من 100: 20 Python، 20 إحصاء (د. أمل، مش مادتنا)، 20 AI، 12 تكامل وهندسة، 8 تواصل، 20 فردي. الحالة تقدير مني للتيم مش درجة رسمية.</p>
+
+  <h3>الحد الأدنى التقني (B2) — لو ناقص واحد مش هتعدّي «Satisfactory» في المجال ده</h3>
+  <table>
+    <tr><th>المجال</th><th>المطلوب</th><th>الموجود</th><th>الحالة</th></tr>
+    <tr><td>Data</td><td>1,000+ سجل و8+ متغيرات، data dictionary، مصدر مذكور، الداتا المُصطنعة مبرَّرة ونموذج توليدها موثَّق</td><td>3 مجموعات داتا (القسم 3): 15,403 زوج × 41 عمود، 12,000 رحلة × 18 عمود، و693,071 صف Boston. Data dictionary في <code>ai_lab/data_dictionary.md</code> و<code>data/README.md</code>. نموذج التوليد في <code>docs/ai/DATA_GENERATING_MODEL.md</code></td><td><span class="chip ok">محقق</span></td></tr>
+    <tr><td>Python</td><td>3.10+، موديولات مش notebook، pandas/NumPy، 10 اختبارات pytest على الأقل، requirements.txt وREADME بتشتغل</td><td>Python 3.12، حزمة <code>app/</code> مقسمة، 1,452 اختبار في 70 ملف، pandas/NumPy في <code>ai_lab/</code> و<code>simulation/</code></td><td><span class="chip warn">محقق مع ملاحظتين (القسم 2)</span></td></tr>
+    <tr><td>AI</td><td>تقنية واحدة على الأقل من المنهج: A* أو CSP أو منطق أو Bayesian</td><td><b>اتنين:</b> CSP (قيود + solver) وBayesian (Naive Bayes)</td><td><span class="chip ok">محقق</span></td></tr>
+    <tr><td>Database</td><td>علائقية، 5 جداول+ بـ 3NF، ER diagram، بتتسأل من التطبيق</td><td>SQLite، 17 جدول للتطبيق (+ <code>alembic_version</code>)، <code>docs/database-schema.md</code> و<code>docs/diagrams/database-relationships.md</code></td><td><span class="chip ok">محقق</span></td></tr>
+    <tr><td>Web</td><td>Flask/Django/FastAPI، 4 صفحات+، dashboard نتائج بالرسومات، وصفحة يجرّب فيها المستخدم الـ AI</td><td>Flask، حوالي 73 route، صفحة <code>/matching-demo</code> فيها نتائج + رسم زمن التشغيل + «Try the model»</td><td><span class="chip ok">محقق</span></td></tr>
+    <tr><td>Software Eng.</td><td>requirements، use-case وclass diagrams، sprints أسبوعية، Git بـ pull requests وcommits من كل عضو</td><td><code>docs/requirements.md</code>، <code>docs/diagrams/use-cases.md</code> و<code>class-diagram.md</code>، <code>docs/progress_log.md</code>، 36 commit و8 merges</td><td><span class="chip warn">القسم 2 (توزيع الـ commits)</span></td></tr>
+  </table>
+
+  <h3>C1. Python (20) — د. عبدالله ممدوح</h3>
+  <table>
+    <tr><th>المعيار</th><th>الدليل في المشروع</th><th>الحالة</th></tr>
+    <tr><td>Code structure and modularity (5)</td><td>App factory في <code>app/__init__.py</code>. الطبقات: <code>models/</code> (جداول)، <code>services/</code> (منطق الأعمال وهي الوحيدة اللي بتعمل commit)، <code>routes/</code> (رفيعة)، <code>ai/</code> (الذكاء، بدون Flask). pipeline البيانات في <code>simulation/</code> و<code>ai_lab/</code></td><td><span class="chip ok">قوي</span></td></tr>
+    <tr><td>Data pipeline (5)</td><td>توليد وتنظيف وتحقق آلي بـ seed ثابت (2026) وتجميد بـ checksum/SHA256: <code>python -m ai_lab.generate</code>، <code>ai_lab/sanity.py</code>، <code>simulation/profile_boston.py</code> (تقرير التنظيف <code>data/cleaned/boston_cleaning.md</code>)</td><td><span class="chip ok">قوي</span></td></tr>
+    <tr><td>Code quality (4)</td><td>docstrings طويلة وواضحة (شوف أول <code>app/ai/csp.py</code>)، أسماء معبّرة، <code>BusinessRuleError</code> لمعالجة الأخطاء. <b>لم أشغّل أداة PEP 8 (flake8) على المشروع</b>، شغّلها قبل المناقشة</td><td><span class="chip warn">كويس، يتأكد</span></td></tr>
+    <tr><td>Testing and reproducibility (3)</td><td>1,452 اختبار. اختبارات الـ AI لوحدها حوالي 225 في 15 ملف (<code>test_ai_constraints</code> 38، <code>test_ai_nb_lab</code> 25، <code>test_ai_csp</code> 21 …). ملف CI: <code>.github/workflows/tests.yml</code></td><td><span class="chip ok">قوي</span></td></tr>
+    <tr><td>Effective use of libraries (3)</td><td>pandas/NumPy في <code>ai_lab/*.py</code> (متقسمين: الأبلكيشن نفسه بدون مكتبات تحليل، النموذج المدرَّب بيتقرأ من JSON بـ <code>json</code> و<code>math</code> بس). لازم تكونوا جاهزين تشرحوا ليه</td><td><span class="chip ok">جيد</span></td></tr>
+  </table>
+
+  <h3>C3. Artificial Intelligence (20) — د. غادة خوريبة</h3>
+  <table>
+    <tr><th>المعيار</th><th>الدليل في المشروع</th><th>الحالة</th></tr>
+    <tr><td>Problem formulation (4)</td><td>مكتوبة رسمياً: متغيرات (راكب = متغير)، domains، قيود unary وbinary، هدف lexicographic (<code>docs/ai/AI_DESIGN.md</code> قسم A وB). لـ NB: الهدف Y=1 لو التقييم 4 أو 5</td><td><span class="chip ok">قوي</span></td></tr>
+    <tr><td>Implementation of the technique (7)</td><td>مكتوب بإيدينا بدون مكتبة جاهزة: <code>app/ai/csp.py</code> (backtracking + MRV + forward checking + bound + node limit) وـ<code>app/ai/naive_bayes.py</code> (Laplace smoothing، log-odds، skip للمفقود) وـ<code>app/ai/constraints.py</code> (12 قيد)</td><td><span class="chip ok">قوي</span></td></tr>
+    <tr><td>Evaluation against a baseline (6)</td><td>بروتوكول متسجّل مسبقاً ومتجمّد (v1.2) وتشغيل واحد على test split. baselines: random وnearest driver وroute-and-time والمحرك القديم المُوزَّن وlogistic regression. Holm correction وbootstrap CI وتحليل أخطاء (القسم 5)</td><td><span class="chip ok">قوي جداً</span></td></tr>
+    <tr><td>Responsible AI (3)</td><td>الجنس مش دليل أبداً، المفقود مبيتعاقبش، فحص عدالة بالأرقام، حالات فشل ومعالجتها (القسم 6)</td><td><span class="chip ok">قوي</span></td></tr>
+  </table>
+
+  <h3>C4 / C5 / C6 (مشترك + فردي)</h3>
+  <table>
+    <tr><th>المعيار</th><th>الدليل</th><th>الحالة</th></tr>
+    <tr><td>Database design and use (4)</td><td>17 جدول + ER + migrations (Alembic). استعلامات من الخدمات بـ SQLAlchemy</td><td><span class="chip ok">جيد</span></td></tr>
+    <tr><td>Web application (4)</td><td>كل الصفحات المطلوبة موجودة، واللي بيجرّب الـ AI غير تقني يقدر يستخدمه (صفحة «Try the model» وصفحة البحث عن رحلة بنسبة التوافق وأسبابه)</td><td><span class="chip ok">جيد</span></td></tr>
+    <tr><td>Software engineering process (4)</td><td>مستندات وUML وسجل تقدم أسبوعي موجودين. مراجعة الـ pull requests وتوزيع الـ commits مفروض يتراجعوا على GitHub</td><td><span class="chip warn">متوسط إلى جيد</span></td></tr>
+    <tr><td>Final report (4)</td><td>مجلد <code>docs/report/</code> <b>فاضي</b>. الموجود: <code>docs/M1_Proposal_Updated_Wnesny.pdf</code> و<code>docs/M2_Report_Wnesny.pdf</code> بس. التقرير النهائي (20 صفحة كحد أقصى بهيكل Appendix D) لسه مش مكتوب</td><td><span class="chip bad">ناقص</span></td></tr>
+    <tr><td>Presentation and live demo (4)</td><td>سكريبت العرض <code>docs/DEMO_SCRIPT.md</code> وأدوات الفيديو في <code>video/</code> (فيها مخرجات معاينة؛ الفيديو النهائي 5 دقايق لازم يتأكد إنه اتصدّر)</td><td><span class="chip warn">يحتاج تمرين</span></td></tr>
+    <tr><td>Viva (15) + Contribution evidence (5)</td><td>الدليل ده + مراجعة بعض. الـ Git history وسجل التقدم وتقييم الأقران بيتحسبوا في الـ 5</td><td><span class="chip warn">على كل واحد</span></td></tr>
+  </table>
+  <div class="note">أهداف الـ M1 الأربعة معروضة في صفحة <code>/matching-demo</code> بحالة صادقة: الهدف 2 (صفر انتهاكات للقيود) والهدف 4 (عدد الصفحات) <span class="chip ok">MET</span>، والهدف 1 والهدف 3 <span class="chip warn">PARTLY</span> (مكتوب فيها السبب).</div>
+</section>
+
+<section id="gaps">
+  <h2>2. نقط ضعف لازم نعرفها قبل ما الدكتور يسأل</h2>
+  <p>الأفضل نقولها إحنا بصراحة ونشرح ليه، من إن الدكتور يكتشفها. كلها موثّقة في الـ repo.</p>
+  <div class="risk"><b>1) التقرير النهائي مش موجود.</b> <code>docs/report/</code> فاضي. محتاج 20 صفحة كحد أقصى بهيكل Appendix D (عنوان، abstract 150 كلمة، مقدمة، داتا، إحصاء، AI، تصميم النظام، تنفيذ واختبار، Responsible AI، خاتمة، مراجع، ملاحق). الملفات اللي تتحوّل لتقرير: <code>docs/ai/*</code> و<code>docs/diagrams/*</code> وهذا الدليل. + بيان استخدام الـ AI موجود في <code>docs/ai_use_statement.md</code>.</div>
+  <div class="risk"><b>2) الـ CSP solver مش متوصّل بالموقع الحي.</b> الموقع الحي بيستخدم <i>القيود</i> (<code>constraints.check_all</code>) وبعدها <i>Naive Bayes</i> للترتيب، من خلال <code>app/services/ai_matching.py</code>. الـ solver (<code>app/ai/csp.py</code>) بيتشغّل في <code>ai_lab/</code> والاختبارات، ونتايجه معروضة في صفحة النتائج. لو اتسألت «فين الـ CSP في التطبيق؟» ده الرد الصادق: القيود هي الـ CSP الحي، والـ solver للتوزيع الجماعي تجربة مُقيَّمة.</div>
+  <div class="risk"><b>3) الـ solver مبيكملش على 40 راكب فأكتر.</b> الحد 100,000 node بيتلمس في كل التجارب عند 40 و80 راكب، فالنتيجة «أحسن ما لقيناه» مش «مُثبت إنه أمثل». زمنه الوسيط عند 40 راكب حوالي 3.0 ثانية. تحت 20 راكب هو مُثبت أمثل وسريع (حوالي 24 ms عند 20). ودايماً بيبدأ من حل greedy، فمستحيل يطلع أسوأ منه.</div>
+  <div class="risk"><b>4) الداتا مصطنعة (Synthetic) ودائرية.</b> نموذج التوليد فيه اتجاهات إحنا اللي حطيناها (الاهتمامات المشتركة بتحسّن التقييم…)، فالنتايج بتثبت إن الطريقة شغالة «تحت افتراضاتنا» مش إن الناس الحقيقية في القاهرة كده. ده مكتوب في <code>AI_DESIGN.md</code> قسم F.4. الحل الشرعي: نقولها بنفسنا، ونقول إن البديل الحقيقي (استبيان) خطة مستقبلية.</div>
+  <div class="risk"><b>5) توزيع الـ commits مش متوازن.</b> الـ git فيه 36 commit: Youssef Essam 19، nouryt60 7، nour elkassy 5، TokaWaleedAhmed 4، elnoon2 1 (ممكن اسمين منهم نفس الشخص). الـ rubric بيحسب «كل عضو لازم يكون له commits ذات معنى» في 5 درجات فردية و4 هندسة. يفضل كل واحد يعمل شغل حقيقي ويتكوميت باسمه قبل التسليم، ومفيش تزوير في الـ history.</div>
+  <div class="risk"><b>6) الـ requirements.</b> <code>requirements.txt</code> فيه Flask وزمايله وpytest بس. pandas وNumPy وSciPy في <code>evaluation/requirements-analysis.txt</code> (بيشغّلوا <code>ai_lab/</code> و<code>simulation/</code>). كان في README مسار غلط (<code>requirements-analysis.txt</code> من غير <code>evaluation/</code>) صلّحته النهارده.</div>
+  <div class="risk"><b>7) بونص Docker لسه ما اتبنيش.</b> الـ README بنفسه مكتوب فيه إن الصورة ما اتبنتش. البونص بيتعطى لإعداد شغّال مش لوجود الملف، فجرّب <code>docker build -t wnesny .</code> مرة قبل ما تعتمد عليه.</div>
+  <div class="risk"><b>8) Naive Bayes ما كسبش logistic regression بفرق معنوي.</b> الفرق <bdi dir="ltr">+0.005</bdi> NDCG@3 وp = 0.1225 (Holm) غير معنوي. اخترنا NB لأنه من المنهج وكل توقع بينفسّر لمساهمات بسيطة (explainable)، مش لأنه الأدق. قولها كده.</div>
+  <div class="risk"><b>9) PEP 8 ما اتفحصش.</b> شغّل <code>flake8</code> أو <code>ruff</code> مرة قبل التسليم.</div>
+</section>
+
+<section id="data">
+  <h2>3. الداتا سيت (أهم قسم لو الدكتور سأل «من فين الداتا؟»)</h2>
+  <div class="grid">
+    <div class="stat">15,403<br>زوج (راكب–رحلة) في <code>pairs.csv</code></div>
+    <div class="stat">41<br>عمود في <code>pairs.csv</code></div>
+    <div class="stat">3,000 / 900<br>راكب / سواق مُحاكَى</div>
+    <div class="stat">12,000<br>رحلة مصرية (<code>egypt_trips_full.csv</code>)</div>
+    <div class="stat">693,071<br>صف Boston الحقيقي (Kaggle)</div>
+  </div>
+
+  <h3>المجموعات التلاتة</h3>
+  <table>
+    <tr><th>الملف</th><th>الحجم</th><th>حقيقية ولا مصطنعة؟</th><th>بتستخدم في إيه؟</th></tr>
+    <tr><td><code>ai_lab/data/pairs.csv</code> (+ <code>hidden_truth.csv</code>)</td><td>15,403 صف × 41 عمود</td><td><b>مصطنعة</b>، ببرنامج <code>python -m ai_lab.generate</code> بـ seed 2026 (98 ثانية)</td><td><b>داتا الـ AI الأساسية:</b> تدريب Naive Bayes وتقييمه. كل صف زوج راكب–رحلة نجح في القيود، وفيه تقييم مُحاكَى 1–5</td></tr>
+    <tr><td><code>data/raw/egypt_trips_full.csv</code></td><td>12,000 صف × 18 عمود (+ 4 عينات × 240 صف)</td><td><b>مصطنعة</b>: نقاط OpenStreetMap ومسافات OSRM وسعر = صيغة × ضجيج (0.85–1.15)</td><td>رحلات القاهرة/الجيزة للتسعير والمحاكاة. ملحوظة: كل الصفوف فيها <code>is_synthetic = True</code></td></tr>
+    <tr><td><code>rideshare_kaggle.csv</code> (Boston)</td><td>693,071 صف × 57 عمود</td><td><b>حقيقية</b> (Kaggle «Uber and Lyft Dataset Boston, MA»)</td><td>بس لعمل <i>بروفايل إحصائي</i> للأسعار (<code>data/cleaned/boston_profile.json</code>). متدرّبش عليها أي نموذج. بعد التنظيف 636,929 صف (اتشال 55,095 لأن السعر فاضي لكل صفوف Taxi، و1,047 مكرر بـ id مختلف)</td></tr>
+  </table>
+  <div class="note">الـ rubric بيشترط مصدر مذكور (cited). في التقرير اكتبوا رابط Kaggle والـ license، واذكروا OpenStreetMap وOSRM وNominatim كمصادر للنقط والمسافات (<code>simulation/README.md</code> بيحدد كل عنصر ومصدره).</div>
+
+  <h3>ليه الداتا مصطنعة؟ (إجابة جاهزة)</h3>
+  <ul>
+    <li>مفيش داتا حقيقية عن توافق الركوب المشترك في القاهرة، والتطبيق ليه 4 تقييمات تجريبية بس (<code>docs/ai/AUDIT.md</code>).</li>
+    <li>التقييمات الحقيقية فيها اهتمامات وجنس وأماكن، يعني بيانات شخصية محتاجة موافقة كتابية (الـ TOR بيمنع جمع بيانات شخصية من غير موافقة).</li>
+    <li>المحاكاة بتخلّينا نعرف «الحقيقة»، فنقدر نتأكد إن النموذج بيلقى اللي حطيناه وما بيلقاش اللي ما حطيناهوش (التعليم عندنا متغير ضابط: تأثيره الحقيقي صفر).</li>
+  </ul>
+
+  <h3>نموذج توليد الداتا (Data-Generating Model)</h3>
+  <ul>
+    <li><b>الناس:</b> 900 سواق و3,000 راكب، لكل واحد 3 إلى 8 اهتمامات من 20 اهتمام في التطبيق، وتفضيل كلام (talkative/quiet/depends)، جنس، تعليم، تفضيل «نفس الجنس» (10%).</li>
+    <li><b>5 مجتمعات مخفية للاهتمامات:</b> كل اختيار اهتمام بيجي من مجتمع الشخص باحتمال 0.75. المجتمع مخفي عن النموذج، فالاهتمامات نسخة «مشوّشة» منه.</li>
+    <li><b>الأماكن:</b> 6 ممرات بين محاور 14 منطقة، المسافة 5 كم على الأقل، والنقطة = محور + إزاحة لحد 1 كم.</li>
+    <li><b>الأوقات:</b> يوم واحد (الإثنين 2026-12-07): 30% موجة صباح (07–10)، 30% مساء (16–20)، 30% ظهر (12–15)، 10% في أي وقت.</li>
+    <li><b>التقييم:</b> متغير كامن u = b0 + b1·jaccard + b2·detour + b3·peak + b4·|فرق الوصول| + b5·توافق الكلام + b6·(الاتنين talkative × jaccard) + b7·تعليم + تأثير السواق + تأثير الراكب + ضجيج. المعاملات: b1 = <bdi dir="ltr">+2.5</bdi>، b2 = <bdi dir="ltr">−0.1</bdi> لكل دقيقة، b3 = <bdi dir="ltr">−0.3</bdi>، b4 = <bdi dir="ltr">−0.06</bdi>، b5 = <bdi dir="ltr">+0.8</bdi>، b6 = <bdi dir="ltr">+1.5</bdi> (تفاعل مقصود: Naive Bayes ما يقدرش يمثّله)، b7 = 0 (الضابط). b0 = 1.6482 اتظبط عشان نسبة التقييمات الجيدة (4–5) تبقى 62%.</li>
+    <li><b>تأثيرات مخفية:</b> جودة السواق (انحراف معياري 0.5) وصرامة الراكب (0.4). النموذج مش شايفها.</li>
+    <li><b>كل معامل مُعلَّم ASSUMPTION</b> في <code>ai_lab/data/generation_summary.json</code> مع سبب.</li>
+  </ul>
+
+  <h3>البحث عن الأزواج الممكنة والأرقام</h3>
+  <table>
+    <tr><th>خطوة</th><th>العدد</th></tr>
+    <tr><td>أزواج داخل نافذة الوقت</td><td>345,312</td></tr>
+    <tr><td>مرفوضة: اتجاه غلط</td><td>156,217</td></tr>
+    <tr><td>مرفوضة: لفة أكتر من 10 دقايق</td><td>109,238</td></tr>
+    <tr><td>مرفوضة: تفضيل نفس الجنس</td><td>30,294</td></tr>
+    <tr><td>مرفوضة: فرق وصول أكتر من 15 دقيقة</td><td>26,718</td></tr>
+    <tr><td><b>أزواج ممكنة اتحفظت</b></td><td><b>15,403</b></td></tr>
+    <tr><td>رُكّاب اتشالوا (أقل من 3 رحلات ممكنة)</td><td>1,100 من 3,000</td></tr>
+    <tr><td>رُكّاب اتقصّوا على 12 مرشح</td><td>572</td></tr>
+  </table>
+
+  <h3>التقسيم (Train / Validation / Test)</h3>
+  <p>اتقسم <b>الناس</b> (مش الصفوف) 60/20/20 قبل أي بحث، فمفيش سواق ولا راكب بيظهر في قسمين. ده بيمنع تسريب «تأثير السواق».</p>
+  <table>
+    <tr><th>القسم</th><th>صفوف</th><th>مشاهد (راكب واحد = مشهد)</th><th>نسبة التقييم الجيد</th></tr>
+    <tr><td>Train</td><td>11,850</td><td>1,319</td><td>62.6%</td></tr>
+    <tr><td>Validation</td><td>1,917</td><td>310</td><td>62.2%</td></tr>
+    <tr><td>Test</td><td>1,636</td><td>271</td><td>57.8%</td></tr>
+  </table>
+  <p>توزيع التقييمات (كلها): ⭐1 = 373، ⭐2 = 1,635، ⭐3 = 3,845، ⭐4 = 4,833، ⭐5 = 4,717. المرشحين لكل مشهد: أقل 3، وسيط 8، أقصى 12.</p>
+
+  <h3>أعمدة مهمة (الـ dictionary كامل في <code>ai_lab/data_dictionary.md</code>)</h3>
+  <table>
+    <tr><th>العمود</th><th>معناه</th><th>دور</th></tr>
+    <tr><td><code>shared_interest_count</code>, <code>jaccard</code></td><td>الاهتمامات المشتركة وناسبتها (مفقود لو الراكب مخبّي اهتماماته)</td><td>دليل</td></tr>
+    <tr><td><code>detour_min</code></td><td>لفة السواق: T(A,B)+T(B,C)+T(C,D)−T(A,D)</td><td>دليل</td></tr>
+    <tr><td><code>arrival_gap_abs_min</code></td><td>الفرق بين وصول السواق ووقت الراكب</td><td>دليل</td></tr>
+    <tr><td><code>peak_flag</code></td><td>وقت ذروة (الأحد–الخميس، 7–10 و16–20)</td><td>دليل</td></tr>
+    <tr><td><code>conversation_pair</code></td><td>same / one_depends / talkative_quiet</td><td>دليل</td></tr>
+    <tr><td><code>education_match</code></td><td>نفس المجال أو الجامعة (مفقود لو مش public)</td><td>دليل (ضابط)</td></tr>
+    <tr><td><code>ride_distance_km</code></td><td>طول رحلة الراكب</td><td>دليل</td></tr>
+    <tr><td><code>rating</code>, <code>good</code></td><td>التقييم 1–5 وهل ≥ 4</td><td>الهدف (target)</td></tr>
+    <tr><td><code>rider_gender</code>, <code>driver_gender</code></td><td>للفحص العادل بس</td><td><b>مش دليل أبداً</b></td></tr>
+    <tr><td><code>split</code></td><td>train/validation/test</td><td>تقسيم</td></tr>
+  </table>
+  <p>النموذج بيستخدم <b>7 متغيرات دليل</b> بالضبط (من <code>app/ai/data/nb_params_v1.json</code>): <code>arrival_gap_abs_min</code>, <code>conversation_pair</code>, <code>detour_min</code>, <code>education_match</code>, <code>peak_flag</code>, <code>ride_distance_km</code>, <code>shared_interest_count</code>.</p>
+
+  <h3>فحوصات سلامة الداتا قبل أي نموذج</h3>
+  <p><code>ai_lab/sanity.py</code> بيتأكد من: توزيع التقييمات (النسبة الجيدة في المدى 50–75%)، إن النسبة الجيدة بتقل مع اللفة وفرق الوصول وبتزيد مع الاهتمامات المشتركة، إن التعليم تأثيره مسطّح (الضابط)، وإن مفيش id بيظهر في قسمين.</p>
+</section>
+
+<section id="ai">
+  <h2>4. كود مادة الـ AI جزء جزء</h2>
+  <p>ده جدول «المفهوم ← الملف ← بيعمل إيه». كل واحد يفتح الملف ويقرأ الدالة قبل المناقشة.</p>
+  <table>
+    <tr><th>المفهوم</th><th>المكان في الكود</th><th>بيعمل إيه</th></tr>
+    <tr><td><b>صياغة المشكلة كـ CSP/COP</b></td><td><code>app/ai/csp.py</code> (<code>Candidate</code>, <code>Instance</code>, <code>Solution</code>) وأول docstring في الملف</td><td>المتغيرات = الركاب. الـ domain = الرحلات الممكنة + <code>UNMATCHED</code> (دايماً موجودة، فدايماً في حل). الهدف: أكبر عدد ركاب متوافقين، وبعده أكبر مجموع احتمالات (lexicographic). لأننا بنطلب «الأحسن» مش «يوجد ولا لا» فهي <b>COP</b></td></tr>
+    <tr><td><b>القيود الصارمة (12 قيد)</b></td><td><code>app/ai/constraints.py</code> → <code>check_all</code>, <code>first_violation</code></td><td>الرحلة مفتوحة وفي المستقبل، المقعد فاضي، مش رحلتك، مفيش block، تفضيل الجنس، الأماكن مدعومة، نقطتين مختلفتين، الاتجاه صح، اللفة ≤ 10 د، الوصول خلال 15 د من وقتك، مفيش تداخل للسواق ولا للراكب. الحدود كلها في <code>Limits</code> في مكان واحد (<code>max_detour_min=10</code>, <code>max_time_gap_min=15</code>, <code>max_snap_km</code>)</td></tr>
+    <tr><td><b>زمن الرحلة بين النقط</b></td><td><code>app/ai/travel_time.py</code> → <code>TravelTimeModel</code></td><td>مصفوفة أزمنة جاهزة (من OSRM، بتتبني بـ <code>tools/build_travel_matrix_v3.py</code>). أي نقطة بتتلزق لأقرب نقطة مخزّنة في حدود 1.5 كم، وإلا يرفضها بجملة واضحة. v3 فيها 231 نقطة وبتغطي 81.1% من المناطق المأهولة</td></tr>
+    <tr><td><b>ترتيب القيمة (Value ordering)</b></td><td><code>csp.value_order</code></td><td>الأعلى احتمالاً الأول، وبعدين ride id</td></tr>
+    <tr><td><b>MRV</b></td><td><code>Search.choose_rider</code></td><td>اختار الراكب اللي عنده أقل عدد رحلات باقية (الأصعب الأول). التعادل بـ rider id</td></tr>
+    <tr><td><b>Forward checking</b></td><td><code>Search.forward_check</code> و<code>conflict</code></td><td>بعد ما تثبّت راكب على رحلة، شيل من باقي الركاب أي اختيار يتعارض (نفس الرحلة أو سواق متداخل). لو راكب فضل من غير اختيارات مش طريق مسدود (لأن UNMATCHED موجودة) والـ bound هو اللي بيقرر</td></tr>
+    <tr><td><b>Branch and bound</b></td><td><code>Search.bound</code></td><td>تقدير متفائل لأفضل ما ممكن في الفرع: الإضافة ≤ min(ركاب مفتوحين، رحلات مميزة)، واحتمالها ≤ الأصغر من مجموعين. لو ما يغلبش الأحسن لحد دلوقتي يتقصّ. ما بيضيّعش الأمثل لأن التقدير متفائل دايماً</td></tr>
+    <tr><td><b>Incumbent = greedy</b></td><td><code>csp.greedy</code></td><td>الحل الابتدائي: خد الأزواج من الأعلى احتمالاً وتخطى المتعارض. هو كمان baseline. فالـ solver عمره ما يرجّع أسوأ منه</td></tr>
+    <tr><td><b>Node limit</b></td><td><code>solve(instance, node_limit)</code></td><td>حد عدد المحاولات (100,000)، مش ساعة، فالنتيجة ثابتة كل مرة. <code>optimal</code> = True بس لو البحث خلص</td></tr>
+    <tr><td><b>مراجع الانتهاكات</b></td><td><code>csp.violations</code></td><td>يعدّ الأزواج اللي بتكسر قيد: راكب تاني على نفس الرحلة، تداخل سواق، أو زوج مش من مرشحينه. لازم يطلع 0 للـ solver</td></tr>
+    <tr><td><b>Naive Bayes (التطبيق)</b></td><td><code>app/ai/naive_bayes.py</code> → <code>predict</code>, <code>contributions_for</code>, <code>bin_of</code>, <code>load_params</code></td><td>log-odds = log(prior) + مجموع log-likelihood-ratio لكل دليل ملحوظ، ثم sigmoid لتتحوّل لاحتمال. الدليل المفقود بيتخطّى (مش عقوبة). كل متغير له bins ثابتة. بيستخدم <code>json</code> و<code>math</code> بس</td></tr>
+    <tr><td><b>سلامة ملف النموذج</b></td><td><code>checksum</code>, <code>check_params</code>, <code>ParamsRefused</code></td><td>ملف الـ parameters (<code>app/ai/data/nb_params_v1.json</code>) له checksum (fnv1a). لو اتغيّر أو اتكسر بيترفض</td></tr>
+    <tr><td><b>أسباب التوقع</b></td><td><code>reasons_for</code> و<code>app/ai/nb_explanations.py</code></td><td>أكبر مساهمتين إيجابيتين وأكبر واحدة سلبية بجملة عادية بدون أرقام</td></tr>
+    <tr><td><b>تدريب NB (أوفلاين)</b></td><td><code>ai_lab/naive_bayes.py</code>, <code>ai_lab/frozen_models.py</code></td><td>عدّ + Laplace (alpha = 0.5) على الـ train split بس. prior للتقييم الجيد = 0.6255. بيطلّع JSON</td></tr>
+    <tr><td><b>ربط الـ AI بالموقع</b></td><td><code>app/services/ai_matching.py</code> → <code>rank_rides</code>, <code>check_pair</code>, <code>evidence_for</code>, <code>scored</code></td><td>بتحوّل صفوف الـ database لقيم عادية، بتشغّل القيود، وبعدين NB، وبترجّع النسبة والأسباب. من غير نقط على الخريطة بتعرض الرحلات من غير نسبة وبتطلب النقط</td></tr>
+    <tr><td><b>Baselines والتقييم</b></td><td><code>ai_lab/baselines.py</code>, <code>metrics.py</code>, <code>calibration.py</code>, <code>assignment.py</code>, <code>final_run.py</code>, <code>protocol.py</code></td><td>random، nearest driver، route-and-time، المحرك القديم المُوزَّن، logistic regression. المقاييس، المعايرة، تجارب التوزيع، والتشغيل النهائي. <code>protocol.py</code> بيحسب hash للبروتوكول والنماذج (تجميد)</td></tr>
+    <tr><td><b>صفحة النتائج والتجربة</b></td><td><code>app/routes/matching_demo.py</code>, <code>app/services/demo_service.py</code>, <code>evaluation_view.py</code></td><td>بتعرض <code>ai_lab/results/final_results.json</code> وبتسيب المستخدم يجرّب النموذج</td></tr>
+    <tr><td><b>جزء إضافي: اقتراح الاهتمامات (NLP)</b></td><td><code>app/services/interest_ai.py</code> وـ<code>evaluation/interests</code></td><td>من إجابات الاستبيان بالعامية المصرية/الفرانكو بيقترح اهتمامات بقاموس + تطبيع حروف عربي + 3-gram، وبيمتنع (abstain) تحت حد الثقة. baseline = تطابق كلمات حرفي. <b>اقرأ الملف كله قبل المناقشة لو حد بيتكلم فيه.</b></td></tr>
+  </table>
+
+  <h3>مثال محلول على Naive Bayes (للسبورة)</h3>
+  <p>من <code>AI_DESIGN.md</code> E.5 (أرقام توضيحية): prior = 0.60 → log(0.60/0.40) = <bdi dir="ltr">+0.405</bdi>. اهتمامين مشتركين: log(0.30/0.15) = <bdi dir="ltr">+0.693</bdi>. نفس أسلوب الكلام: <bdi dir="ltr">+0.511</bdi>. لفة 5–10 دقايق: <bdi dir="ltr">−0.560</bdi>. التعليم خاص → يتخطّى. المجموع <bdi dir="ltr">+1.049</bdi> → <code>1/(1+e^<bdi dir="ltr">−1.049</bdi>) ≈ 0.74</code> → «74% expected good trip».</p>
+
+  <h3>مثال مبسّط: ليه الـ greedy ممكن يفشل وMRV ينجح</h3>
+  <p>راكب A عنده رحلتين (1 و2)، وراكب B عنده رحلة 1 بس. greedy بياخد أعلى احتمال: لو A أعلى على الرحلة 1، بياخدها، وB يفضل من غير رحلة. MRV بيبدأ بـ B (عنده خيار واحد فقط) فيثبّته على الرحلة 1، وبعدها A ياخد الرحلة 2: الاتنين متوافقين. (مثال مبسّط من عندي للتوضيح؛ المثال الرسمي بالأرقام في <code>AI_DESIGN.md</code> B.6 و<code>CSP_WALKTHROUGH.md</code>.)</p>
+</section>
+
+<section id="eval">
+  <h2>5. تقييم الـ AI — الأرقام النهائية (test split، تشغيل واحد)</h2>
+  <p>المصدر: <code>ai_lab/results/final_results.json</code> و<code>docs/ai/FINAL_RESULTS.md</code>. بروتوكول v1.2، <b>271 مشهد و1,636 زوج</b>. البروتوكول اتكتب وجُمِّد قبل التشغيل (hash مسجّل)، واتشغّل على الـ test مرة واحدة. <b>لو baseline كسب كان هيتعرض عادي.</b></p>
+
+  <h3>الترتيب (Ranking): NDCG@3 مع فاصل ثقة 95%</h3>
+  <table>
+    <tr><th>الطريقة</th><th>NDCG@3</th><th>CI 95%</th></tr>
+    <tr><td>random</td><td>0.691</td><td><bdi dir="ltr">[0.657, 0.724]</bdi></td></tr>
+    <tr><td>nearest driver</td><td>0.712</td><td><bdi dir="ltr">[0.677, 0.747]</bdi></td></tr>
+    <tr><td>route-and-time</td><td>0.726</td><td><bdi dir="ltr">[0.691, 0.759]</bdi></td></tr>
+    <tr><td>المحرك القديم المُوزَّن</td><td>0.799</td><td><bdi dir="ltr">[0.770, 0.827]</bdi></td></tr>
+    <tr><td><b>Naive Bayes</b></td><td><b>0.846</b></td><td><bdi dir="ltr">[0.818, 0.873]</bdi></td></tr>
+    <tr><td>logistic regression</td><td>0.842</td><td><bdi dir="ltr">[0.813, 0.869]</bdi></td></tr>
+    <tr><td>logistic regression + interaction</td><td>0.838</td><td><bdi dir="ltr">[0.810, 0.865]</bdi></td></tr>
+  </table>
+  <p>فروق Naive Bayes على كل طريقة (NDCG@3، اختبار Wilcoxon مزدوج + تصحيح Holm على 9 مقارنات):</p>
+  <table>
+    <tr><th>NB ضد</th><th>الفرق في المتوسط</th><th>فاصل ثقة 95%</th><th>p (Holm)</th><th>معنوي؟</th></tr>
+    <tr><td>random</td><td dir="ltr">+0.155</td><td dir="ltr">[+0.119, +0.193]</td><td dir="ltr">&lt; 0.001</td><td><span class="chip ok">نعم</span></td></tr>
+    <tr><td>nearest driver</td><td dir="ltr">+0.134</td><td dir="ltr">[+0.098, +0.174]</td><td dir="ltr">&lt; 0.001</td><td><span class="chip ok">نعم</span></td></tr>
+    <tr><td>route-and-time</td><td dir="ltr">+0.120</td><td dir="ltr">[+0.090, +0.152]</td><td dir="ltr">&lt; 0.001</td><td><span class="chip ok">نعم</span></td></tr>
+    <tr><td>المحرك القديم المُوزَّن</td><td dir="ltr">+0.048</td><td dir="ltr">[+0.024, +0.071]</td><td dir="ltr">0.0001</td><td><span class="chip ok">نعم</span></td></tr>
+    <tr><td>logistic regression + interaction</td><td dir="ltr">+0.008</td><td dir="ltr">[+0.001, +0.015]</td><td dir="ltr">0.0427</td><td><span class="chip ok">نعم (فرق صغير)</span></td></tr>
+    <tr><td>logistic regression</td><td dir="ltr">+0.005</td><td dir="ltr">[-0.001, +0.011]</td><td dir="ltr">0.1225</td><td><span class="chip warn">لا</span></td></tr>
+  </table>
+  <p><b>H1 محققة:</b> الاتجاه موجب، وHolm p أقل من 0.05، والفرق 0.03 أو أكتر، والفاصل مش بيحتوي على صفر (الشروط الأربعة في <code>docs/ai/FINAL_RESULTS.md</code>).</p>
+
+  <h3>المصنِّف (Classifier) على الـ test (1,636 زوج)</h3>
+  <table>
+    <tr><th>النموذج</th><th>AUC</th><th>Log loss</th><th>Brier</th><th>Accuracy</th><th>ECE</th></tr>
+    <tr><td><b>Naive Bayes</b></td><td>0.735</td><td>0.597</td><td>0.2056</td><td>0.682</td><td>0.043</td></tr>
+    <tr><td>NB + Platt</td><td>0.735</td><td>0.598</td><td>0.2057</td><td>0.681</td><td>0.044</td></tr>
+    <tr><td>Logistic regression</td><td>0.738</td><td>0.594</td><td>0.2040</td><td>0.683</td><td>0.039</td></tr>
+  </table>
+  <div class="note">إزاي تقرأها: AUC = 0.735 معناها إن النموذج بيرتّب زوج جيد فوق زوج مش جيد في حوالي 73% من المقارنات. ECE = 0.043 معناها إن النسبة اللي بيقولها قريبة من الواقع بمتوسط حوالي 4 نقاط مئوية (معايرة كويسة). المعايرة بـ Platt ما غيّرتش حاجة (الميل a = 1.024 قريب من 1).</div>
+
+  <h3>التوزيع الجماعي (Assignment): الـ solver مقابل البدائل (test، 10 instances لكل حجم)</h3>
+  <table>
+    <tr><th>الركاب</th><th>الطريقة</th><th>نسبة المتوافقين</th><th>مجموع الاحتمالات</th><th>انتهاكات القيود</th><th>الزمن الوسيط</th></tr>
+    <tr><td>20</td><td><b>solver</b></td><td>1.000</td><td>15.91</td><td>0</td><td>24 ms (أمثل مُثبت)</td></tr>
+    <tr><td>20</td><td>greedy</td><td>1.000</td><td>15.78</td><td>0</td><td>0.15 ms</td></tr>
+    <tr><td>20</td><td>random</td><td>1.000</td><td>12.67</td><td>4</td><td>0.18 ms</td></tr>
+    <tr><td>40</td><td><b>solver</b></td><td>0.997</td><td>30.64</td><td>0</td><td>3.0 s (وصل للحد)</td></tr>
+    <tr><td>40</td><td>greedy</td><td>0.945</td><td>29.29</td><td>0</td><td>0.37 ms</td></tr>
+    <tr><td>40</td><td>nearest driver</td><td>0.992</td><td>26.23</td><td>3</td><td>0.06 ms</td></tr>
+    <tr><td>80</td><td><b>solver</b></td><td>0.815</td><td>44.93</td><td>0</td><td>1.9 s (وصل للحد)</td></tr>
+    <tr><td>80</td><td>greedy</td><td>0.759</td><td>46.45</td><td>0</td><td>1.0 ms</td></tr>
+    <tr><td>80</td><td>random</td><td>0.786</td><td>38.60</td><td>25</td><td>0.41 ms</td></tr>
+    <tr><td>80</td><td>nearest driver</td><td>0.821</td><td>41.78</td><td>21</td><td>0.13 ms</td></tr>
+  </table>
+  <ul>
+    <li><b>الـ solver بصفر انتهاكات دايماً.</b> random وnearest driver بيكسروا القيود (21–25 انتهاك عند 80 راكب)، فنسبة التوافق بتاعتهم «مش قابلة للتنفيذ».</li>
+    <li>nearest driver عند 80 نسبة توافقه (0.821) أعلى شوية من الـ solver (0.815) بس <b>بانتهاكات</b>.</li>
+    <li>greedy مجموع احتمالاته أعلى عند 80 (46.45 ضد 44.93): لأن هدفنا الأول عدد المتوافقين، فالـ solver بيقبل أزواج أضعف احتمالاً عشان يخدم ناس أكتر.</li>
+    <li>من 5 لحد 20 راكب greedy والـ solver متقاربين جداً. الميزة بتبان من 40.</li>
+    <li>صحة الـ solver: يطابق Hungarian في 250 من 250 حالة عشوائية، وbrute force في 100 من 100 حالة صغيرة فيها تداخل (من الاختبارات، حسب <code>ASSIGNMENT_RESULTS.md</code>).</li>
+  </ul>
+
+  <h3>تحليل الأخطاء (<code>final_results.json → errors</code>)</h3>
+  <p>أعلى «توقعات خاطئة عالية» (النموذج قال 92–95% والتقييم طلع أقل من 4): السبب في كل الأمثلة أثر مخفي (سواق سيئ <bdi dir="ltr">−1.87</bdi> أو <bdi dir="ltr">−0.63</bdi>، وضجيج سالب كبير). ده متوقع لأن النموذج مش شايف تأثير السواق ولا الضجيج. التقسيم حسب ذروة/مش ذروة، اهتمامات مخفية، عدد المرشحين، اللفة، فرق الوصول، جنس الراكب والسواق موجود في نفس الملف.</p>
+</section>
+
+<section id="resp">
+  <h2>6. Responsible AI (3 درجات، سهلة لو اتذاكرت)</h2>
+  <ul>
+    <li><b>الجنس حساس:</b> بيتخزّن (<code>users.gender</code>, <code>same_gender_only</code>) ومبيتعرضش لغيره، ومستخدم <b>كفلتر صارم فقط</b> (قيد تفضيل الجنس)، <b>مش دليل في Naive Bayes أبداً</b>، ومبيتستنتجش.</li>
+    <li><b>المعلومة المفقودة مبتتعاقبش:</b> لو التعليم خاص أو الراكب مخبّي اهتماماته، المتغير ده بيتخطّى (رياضياً نفس التجميع على كل قيمه). فيه اختبار: <code>tests/test_ai_nb_missing.py</code>.</li>
+    <li><b>فحص العدالة (على الـ test المُصطنع):</b> راكب أنثى (856 زوج): متوسط متوقع 0.618 ومُلاحَظ 0.572، AUC 0.744، ECE 0.051. راكب ذكر (780): 0.616 و0.585، AUC 0.726، ECE 0.039. فروق صغيرة ومتقاربة. ده فحص للآلية مش إثبات عن ناس حقيقيين.</li>
+    <li><b>النسبة مش تقييم أمان:</b> «احتمال رحلة كويسة حسب النموذج»، والصفحة بتقول كده.</li>
+    <li><b>الخصوصية:</b> نقط الركوب والنزول خاصة بالراكب والسواق المقبول بس. الداتا كلها مُصطنعة، ومفيش سجلات طلبة حقيقيين.</li>
+    <li><b>حالات الفشل:</b> مفيش نقط على الخريطة ← بيعرض الرحلات من غير نسبة ويطلب النقط. نقطة برّه التغطية ← رفض برسالة بالمسافة لأقرب نقطة مدعومة. ملف النموذج اتغيّر ← <code>ParamsRefused</code>. الـ solver وصل للحد ← بيرجّع أحسن حل لقاه وبيقول إنه مش مُثبت أمثل.</li>
+    <li><b>حدود صادقة:</b> الداتا مُصطنعة، ومفيش حجوزات مؤكدة في المحاكاة، وصفحة الركوب الحي بتستخدم مصفوفة أزمنة حرة (free-flow) بخطأ بضع دقايق (<code>docs/ai/COVERAGE.md</code>).</li>
+  </ul>
+</section>
+
+<section id="system">
+  <h2>7. النظام والـ Database والويب</h2>
+  <h3>المعمارية (من فوق لتحت)</h3>
+  <pre>Browser (Jinja2 + Bootstrap + Leaflet/OSM)
+   └─ app/routes/*       رفيعة: بتقرأ الطلب وبتنادي service وبتعرض صفحة
+       └─ app/services/*  منطق الأعمال. الطبقة الوحيدة اللي بتعمل commit. بترمي BusinessRuleError
+           ├─ app/ai/*    الذكاء (constraints + travel_time + naive_bayes + csp). مفيهاش Flask
+           └─ app/models/* جداول SQLAlchemy  → SQLite (instance/wnesny_dev.db) + migrations (Alembic)</pre>
+  <h3>الـ Database — 17 جدول</h3>
+  <p><code>users</code> · <code>interests</code> · <code>user_interests</code> · <code>rides</code> · <code>ride_preferred_interests</code> · <code>ride_requests</code> · <code>messages</code> · <code>notifications</code> · <code>onboarding_answers</code> · <code>interest_suggestions</code> · <code>payments</code> · <code>fare_quotes</code> · <code>reviews</code> · <code>blocks</code> · <code>reports</code> · <code>zones</code> · <code>zone_routes</code>. (الجدول 18 <code>alembic_version</code> بتاع Alembic.) الـ ER والعلاقات: <code>docs/database-schema.md</code> و<code>docs/diagrams/database-relationships.md</code>. جدولين الربط <code>user_interests</code> و<code>ride_preferred_interests</code> هما many-to-many.</p>
+  <p>استعد تقول ليه 3NF: كل عمود غير مفتاحي لازم يعتمد على المفتاح كله ومفيش اعتماد على عمود غير مفتاحي. مثلاً الاهتمامات في جدول منفصل بدل عمود نصي فيه قايمة، والتقييمات في <code>reviews</code> مش جوه <code>users</code>.</p>
+  <h3>خطوات طلب «ابحث عن رحلة»</h3>
+  <ol>
+    <li>الراكب بيختار نقطتين على الخريطة ووقت.</li>
+    <li><code>rides.browse</code> ← <code>ai_matching.rank_rides</code>.</li>
+    <li>لكل رحلة: <code>check_pair</code> بيشغّل القيود. اللي بتفشل بتتشال بسببها.</li>
+    <li>الباقي: <code>evidence_for</code> بتجمّع الأدلة (اهتمامات مشتركة، لفة، فرق وصول، ذروة، أسلوب كلام، تعليم، المسافة).</li>
+    <li><code>naive_bayes.predict</code> ← احتمال + أسباب. بيتعرض أعلى ترتيب بنسبة «% expected good trip».</li>
+    <li>الحجز نفسه بيتأكد بس لما السواق يقبل، جوه transaction بتعيد فحص كل القواعد (<code>request_service.accept_request</code>). الـ AI مجرد اقتراح.</li>
+  </ol>
+  <h3>الصفحات المهمة للعرض</h3>
+  <p>Find a ride، Ride now (رحلة فورية بالخريطة)، My rides، Chats، البروفايل والاستبيان، <code>/matching-demo</code> (النتائج + Try the model)، وصفحة الأدمن. المسارات حوالي 73 route.</p>
+  <h3>الأمان (لو اتسألنا)</h3>
+  <p>CSRF على كل الفورم، باسوردات مُشفّرة (hash) بحد أقصى 128 حرف، حد محاولات الدخول (5 كل 15 دقيقة لكل IP وإيميل)، POST للـ logout، رؤوس أمان (CSP وX-Frame-Options وغيرها) من <code>app/security.py</code>، ومفتاح سري عشوائي بيتحفظ في <code>instance/secret_key</code>، وجلسة 14 يوم، وحد 1 ميجا للطلب. الموقع على الشبكة الداخلية بـ <code>lan.bat</code> مش مفتوح للإنترنت.</p>
+</section>
+
+<section id="python">
+  <h2>8. كود الـ Python والاختبارات</h2>
+  <table>
+    <tr><th>الفولدر</th><th>فيه إيه</th></tr>
+    <tr><td><code>app/</code></td><td>تطبيق Flask: <code>models/</code>, <code>services/</code>, <code>routes/</code>, <code>ai/</code>, <code>templates/</code>, <code>static/</code></td></tr>
+    <tr><td><code>ai_lab/</code></td><td>معمل الـ AI: توليد الداتا، تدريب NB، baselines، التقييم والبروتوكول (pandas/NumPy/SciPy)</td></tr>
+    <tr><td><code>simulation/</code></td><td>توليد رحلات القاهرة/الجيزة وبروفايل Boston</td></tr>
+    <tr><td><code>evaluation/</code></td><td>تقييم التسعير والاهتمامات</td></tr>
+    <tr><td><code>tools/</code></td><td>بناء مصفوفة أزمنة الطرق (OSRM)</td></tr>
+    <tr><td><code>notebooks/</code></td><td><code>01_eda.ipynb</code> و<code>m3_statistical_analysis.ipynb</code></td></tr>
+    <tr><td><code>tests/</code></td><td>1,452 اختبار في 70 ملف (pytest)</td></tr>
+    <tr><td><code>migrations/</code></td><td>Alembic (تغييرات الـ schema بالتاريخ)</td></tr>
+    <tr><td><code>docs/</code></td><td>المتطلبات، UML، الـ schema، تصميم الـ AI، سجل التقدم، بيان استخدام الـ AI</td></tr>
+    <tr><td><code>Dockerfile</code>, <code>docker/</code></td><td>بونص Docker (لم يُبنَ بعد)</td></tr>
+  </table>
+  <p><b>قواعد المشروع اللي تتقال في المناقشة:</b> (1) الـ services هي الوحيدة اللي بتعمل commit، (2) الـ routes رفيعة، (3) <code>app/ai/</code> نقي (pure): ما بيعرفش Flask ولا الـ database، فبيتختبر لوحده وبنفس النتيجة دايماً (مفيش ساعة ولا عشوائية في الـ solver)، (4) الحدود (10 د و15 د و1.5 كم) في مكان واحد <code>Limits</code>.</p>
+  <p><b>الاختبارات:</b> اختبارات الـ AI: <code>test_ai_constraints</code> (38)، <code>test_ai_nb_lab</code> (25)، <code>test_ai_csp</code> (21)، <code>test_ai_matrix_v2</code> (19)، <code>test_ai_lab_generator</code> (18)، <code>test_ai_travel_time</code> (16)، <code>test_ai_nb_app</code> (16)، <code>test_matching_demo</code> (17)، <code>test_matching_routes</code> (12)، <code>test_ai_lab_protocol</code> (10)، <code>test_ai_final_run</code> (8) وغيرها. الأرقام دي عدّ لدوال <code>test_</code> وهي تقريبية. اختبارات بتتخطى نفسها لو مكتبة اختيارية (زي SciPy) مش مركّبة.</p>
+  <p><b>الاختبارات اتشغّلت:</b> في بيئة Linux عندي نجحت كلها (1,438 نجح و14 اتخطّى) بعد آخر تعديل. على جهازكم شغّلوها بنفسكم (القسم 11).</p>
+</section>
+
+<section id="stats">
+  <h2>9. الإحصاء (مادة د. أمل، مش مادتنا)</h2>
+  <p>احنا مش بنسجّل المادة دي، فمش هتتسأل فيها. لكن الشغل الإحصائي موجود ومش لازم تخافوا لو حد ذكره: <code>notebooks/m3_statistical_analysis.ipynb</code> و<code>ai_lab/stats_analysis.py</code> و<code>ai_lab/analysis_validation.py</code>. وكمان تقييم الـ AI نفسه استخدم أدوات إحصائية (Wilcoxon وHolm وbootstrap CI وrank-biserial effect size) وده في سياق مادة الـ AI. لو الدكتور سأل عن الإحصاء قولوا إنه تخصص د. أمل وإنكم تقدروا توصفوا باختصار إيه اللي استُخدم في تقييم الـ AI.</p>
+</section>
+
+<section id="qa">
+  <h2>10. أسئلة المناقشة وإجاباتها (اضغط على السؤال)</h2>
+
+  <h3>الـ AI — الفكرة</h3>
+  <details><summary>إيه المشكلة اللي بيحلها الـ AI عندكم، وليه محتاجينه؟</summary><div>بنقرر تلات حاجات: (1) هل راكب ورحلة ينفع يتقابلوا أصلاً (قيود صارمة)، (2) من الرحلات الممكنة أنهي أحسن (احتمال رحلة كويسة بـ Naive Bayes)، (3) لمجموعة ركاب وسواقين مين مع مين من غير تعارض (CSP solver). من غير AI كنا هنرتّب بأقرب سواق بس، ودي أضعف: NDCG@3 = 0.712 ضد 0.846 لـ NB.</div></details>
+  <details><summary>الـ AI بيحجز؟ وإيه الفرق بين «اقتراح» و«حجز»؟</summary><div>لا. اقتراح بس. الحجز بيتأكد لما السواق يقبل، جوه transaction بتعيد كل القواعد (<code>request_service.accept_request</code>).</div></details>
+  <details><summary>فين الـ CSP في التطبيق الحي؟</summary><div>القيود (<code>constraints.check_all</code>) بتشتغل في كل بحث. الـ solver للتوزيع الجماعي (<code>csp.py</code>) متقيَّم أوفلاين وفي الاختبارات ومعروض في صفحة النتائج، لكنه مش متوصّل بزر في الموقع. (قولها بصراحة.)</div></details>
+
+  <h3>CSP</h3>
+  <details><summary>إيه المتغيرات والـ domains والقيود؟</summary><div>متغير لكل راكب. الـ domain = رحلاته الممكنة (اللي عدّت القيود الفردية) + «مش متوافق». قيود ثنائية: رحلة واحدة لراكب واحد (مقعد واحد)، ومواعيد نفس السواق ما تتداخلش (النص مفتوح: [start, end) يعني التلامس مسموح).</div></details>
+  <details><summary>الفرق بين CSP وConstraint Optimization؟</summary><div>CSP عادي بيسأل «في حل يحقق القيود ولا لأ؟». إحنا بنسأل «إيه أحسن حل؟» بهدف: أكبر عدد متوافقين ثم أكبر مجموع احتمالات. فهي COP.</div></details>
+  <details><summary>اشرح MRV وForward Checking وليه بيساعدوا</summary><div>MRV: ابدأ بالراكب الأقل خيارات، لأن غلطة فيه بتظهر بدري (fail-first). Forward checking: بعد ما نثبّت اختيار، نشيل من الباقي كل اللي بيتعارض معاه فورًا، فنعرف الطرق المسدودة بدري. الاتنين بيقللوا عدد الـ nodes.</div></details>
+  <details><summary>إيه الـ bound، وليه مش بيضيّع الحل الأمثل؟</summary><div>تقدير متفائل لأحسن ما ممكن في الفرع: الإضافة ≤ أقل من (عدد الركاب المفتوحين، عدد الرحلات المميزة)، والاحتمال ≤ أصغر مجموعين (أحسن اختيار لكل راكب، وأحسن راكب لكل رحلة). لو حتى المتفائل ما يغلبش أحسن حل لقيناه، فمفيش داعي نكمل. لأنه متفائل دايماً، القص ما بيخسّرش الأمثل.</div></details>
+  <details><summary>ليه استخدمتوا CSP والـ Hungarian أسرع؟</summary><div>صح: لو مفيش تداخل مواعيد لسواق واحد، المسألة assignment عادية بتتحل بـ Hungarian في O(n³) بشكل مضبوط، والـ CSP مش أسرع (الأسوأ أُسّي). استخدمنا CSP لأنه التقنية المطلوبة في المنهج، وكل قيد قاعدة مقروءة نقدر نقول بيها ليه راكب ما اتوافقش، وبيتعامل مع قيد التداخل لسواق عنده كذا رحلة اللي Hungarian مش بيمثّله. وبنستخدم Hungarian كمرجع للتأكد من صحة الـ solver (250 من 250 مطابقة).</div></details>
+  <details><summary>إيه الـ node limit؟ وإيه معنى optimal = False؟</summary><div>حد 100,000 محاولة (مش ساعة، عشان النتيجة تتكرر نفسها). لو وصلنا له بنرجّع أحسن حل لقيناه ونقول إنه مش مُثبت أمثل. من 40 راكب فأكتر بنوصله دايماً.</div></details>
+  <details><summary>ليه greedy مجموع احتمالاته أعلى عند 80 راكب؟</summary><div>هدفنا الأول عدد المتوافقين (0.815 للـ solver مقابل 0.759 greedy)، والثاني الاحتمال. فالـ solver بيقبل أزواج احتمالها أقل عشان يخدم ناس أكتر (44.93 ضد 46.45).</div></details>
+
+  <h3>Naive Bayes</h3>
+  <details><summary>اشرح Naive Bayes بكلمات بسيطة</summary><div>بنحسب احتمال إن الرحلة تتقيّم كويس لو عرفنا الأدلة (اهتمامات مشتركة، لفة…). بنبدأ من prior (نسبة الرحلات الكويسة في التدريب = 62.5%) ونضيف لكل دليل log-likelihood-ratio. المجموع بنحوّله بـ sigmoid لاحتمال. الافتراض: الأدلة مستقلة لو عرفنا الفئة.</div></details>
+  <details><summary>إيه الافتراض اللي بيكسره وفين؟</summary><div>الاستقلال الشرطي. في داتا التوليد حطينا تفاعل مقصود (b6): اتنين talkative مع اهتمامات مشتركة بيكبّروا التأثير. NB مش بيقدر يمثّل ضرب متغيرين. وده ليه logistic regression (حتى مع interaction) بيجي قريب منه.</div></details>
+  <details><summary>ليه Laplace smoothing؟ وإيه alpha؟</summary><div>عشان bin ما بيظهرش في التدريب ما ياخدش احتمال صفر ويصفّر كل الباقي (log صفر). بنضيف alpha لكل عدّ. alpha = 0.5 في الملف النهائي، واتظبط على الـ validation بس.</div></details>
+  <details><summary>ليه log space؟</summary><div>لأن ضرب احتمالات صغيرة كتير بيقرّب من صفر وبيسبب underflow. الجمع في log آمن، وكل حد في المجموع هو مساهمة دليل بيتعرض كسبب.</div></details>
+  <details><summary>لو متغير مفقود (مثلاً التعليم خاص)؟</summary><div>بنتخطّاه من المجموع. رياضياً ده بالظبط زي ما نجمع على كل قيمه الممكنة، وده مش عقوبة. فيه اختبار (<code>test_ai_nb_missing.py</code>).</div></details>
+  <details><summary>إزاي بتبقوا متأكدين النسبة مضبوطة؟ (calibration)</summary><div>جدول reliability وECE وBrier. على الـ test: ECE = 0.043، Brier = 0.2056. جرّبنا Platt scaling وما غيّرش حاجة (الميل 1.024).</div></details>
+  <details><summary>لو عايزين نضيف متغير جديد؟</summary><div>نضيفه في <code>ai_lab/</code> (التوليد والـ bins) ونعيد التدريب أوفلاين، فيطلع JSON جديد بـ checksum جديد، والتطبيق بيقرأه من غير تغيير في كود الحساب. ونعيد التقييم.</div></details>
+
+  <h3>التقييم والداتا</h3>
+  <details><summary>مين الـ baseline؟ وليه اخترتوه؟</summary><div>random (الحد الأدنى)، nearest driver (أبسط منطق ممكن)، route-and-time (قيود الطريق والوقت بس)، المحرك القديم المُوزَّن بتاعنا، وlogistic regression (بديل ML بدون افتراض الاستقلال).</div></details>
+  <details><summary>إيه NDCG@3 وMRR وprecision@3؟</summary><div>بنرتّب الرحلات لكل راكب ونشوف أول 3. relevant = تقييم 4 أو 5. precision@3 = كام من الـ 3 كويسين. MRR = متوسط معكوس ترتيب أول كويس. NDCG@3 = بيكافئ الكويس لما يبقى أعلى في الترتيب (خصم لوغاريتمي).</div></details>
+  <details><summary>ليه قسمتوا حسب الناس مش الصفوف؟</summary><div>لو نفس السواق ظهر في التدريب والاختبار، تأثيره المخفي هيتسرّب والنموذج هيحفظ السواقين. قسمنا السواقين والركاب 60/20/20 قبل البحث عن الأزواج.</div></details>
+  <details><summary>إيه معنى «بروتوكول متسجّل مسبقاً» وليه test مرة واحدة؟</summary><div>كتبنا الفروض والمقاييس والبروتوكول وجمّدناه (hash) قبل ما نشوف أي نتيجة على الـ test، وبنستخدم الـ test مرة واحدة بعد تجميد الكود. ده بيمنع إننا نظبط النتيجة على الاختبار (overfitting للتقييم).</div></details>
+  <details><summary>إيه Holm correction؟</summary><div>لما نعمل 9 مقارنات، احتمال نلاقي «معنوي» بالصدفة بيزيد. Holm بيعدّل الـ p لكل مقارنة عشان نتحكم في الخطأ الإجمالي، وهو أقوى شوية من Bonferroni.</div></details>
+  <details><summary>الداتا مصطنعة، يبقى النتايج لها قيمة؟</summary><div>لها قيمة محدودة ومقولة بصراحة: بتثبت إن الكود والطريقة والتقييم شغالين وإن النموذج بيلقى الأنماط اللي في الداتا (وما بيلقاش الأنماط اللي مش فيها، زي التعليم)، وإن طريقة تتفوق على أخرى تحت افتراضاتنا. ما بتثبتش إن الناس الحقيقية في القاهرة كده. الخطوة الجاية استبيان حقيقي بموافقة.</div></details>
+  <details><summary>إيه «negative control»؟</summary><div>التعليم تأثيره الحقيقي في التوليد = 0 عن قصد (b7 = 0). لو النموذج لقى له تأثير كبير يبقى في تسريب أو غلط في الكود. ده اختبار سلامة للمنهجية.</div></details>
+  <details><summary>مين بيستخدم داتا Boston؟</summary><div>لعمل بروفايل إحصائي لأسعار حقيقية (توزيعات، surge…) نبني عليه المحاكاة المصرية. مفيش نموذج اتدرّب عليها. الداتا من Kaggle وبعد التنظيف 636,929 صف.</div></details>
+
+  <h3>Python / Database / Web / Process</h3>
+  <details><summary>ليه الـ services بس هي اللي بتعمل commit؟</summary><div>عشان كل قاعدة أعمال وكل transaction في مكان واحد وتتختبر لوحدها. الـ routes رفيعة، لو فشلت قاعدة ما بيتحفظش نص تغيير.</div></details>
+  <details><summary>ليه <code>app/ai</code> مفيهوش pandas ولا Flask؟</summary><div>عشان يفضل نقي وسريع ويتختبر لوحده. التدريب أوفلاين بـ pandas/NumPy ويطلّع JSON، والتطبيق بيقرأه بـ <code>json</code> و<code>math</code> بس.</div></details>
+  <details><summary>ليه SQLite؟ وإزاي بتتغيّر الـ schema؟</summary><div>SQLite كفاية لحجم المشروع وسهلة التشغيل من غير سيرفر، والـ TOR بيسمح بها. التغييرات بالـ migrations (Alembic) في <code>migrations/versions</code>، فأي حد يعمل <code>flask db upgrade</code> ويوصل لنفس الـ schema.</div></details>
+  <details><summary>إيه أهم اختبار كتبته؟ (كل واحد يجاوب عن واحد من شغله)</summary><div>مثال: <code>test_ai_csp.py</code> بيقارن الـ solver مع Hungarian وbrute force ويتأكد من صفر انتهاكات. <code>test_ai_nb_missing.py</code> بيتأكد إن إخفاء متغير = نفس النتيجة من غيره.</div></details>
+  <details><summary>إيه اللي مش شغال أو ناقص؟</summary><div>التقرير النهائي (في الكتابة)، حل الـ solver لـ 40+ راكب مش مثبت أمثل، الـ solver مش متوصّل بالموقع، الداتا مصطنعة، وبونص Docker مش متجرّب. (القسم 2.)</div></details>
+
+  <h3>أسئلة «لو» (what if)</h3>
+  <details><summary>لو قلّلنا حد اللفة من 10 لـ 5 دقايق؟</summary><div>رحلات ممكنة أقل لكل راكب، فعدد الركاب اللي بيفضلوا من غير رحلة يزيد. الحد متغيّر في <code>Limits.max_detour_min</code> في مكان واحد. وفي الداتا هتتغيّر المجموعة الممكنة فلازم نعيد التوليد والتدريب والتقييم.</div></details>
+  <details><summary>لو سواق عنده رحلتين في نفس الوقت؟</summary><div>قيد التداخل (no_overlap_driver في الفحص الفردي، وconflict في الـ solver) بيمنع تعيين راكبين على رحلتين متداخلتين لنفس السواق. ده القيد اللي Hungarian مش بيمثّله.</div></details>
+  <details><summary>لو الراكب مخبّي اهتماماته؟</summary><div>متغير الاهتمامات بيتخطّى، والنموذج بيعتمد على الباقي من غير عقوبة، والاحتمال بيتحسب كأننا ما نعرفش.</div></details>
+  <details><summary>لو جبنا داتا حقيقية؟</summary><div>نخليها تدخل نفس الـ pipeline: نفس الأعمدة، نفس التقسيم بالناس، نعيد تدريب NB، ونقارن بنفس البروتوكول. وبنحتاج موافقة كتابية وإخفاء هوية.</div></details>
+</section>
+
+<section id="run">
+  <h2>11. أوامر التشغيل والعرض</h2>
+  <pre>:: تشغيل الموقع (أول مرة بيجهّز البيئة لوحده)
+start.bat            :: على الكمبيوتر بس http://127.0.0.1:5050
+lan.bat              :: على الشبكة http://192.168.x.x:5050 (للتليفون)
+
+:: الاختبارات
+venv\Scripts\python.exe -m pytest -q
+
+:: معمل الـ AI والداتا (بيئة التحليل: pip install -r evaluation/requirements-analysis.txt)
+python -m ai_lab.generate            :: توليد pairs.csv (seed 2026، حوالي 98 ثانية)
+python -m ai_lab.dictionary          :: توليد data dictionary
+python -m simulation.generate_egypt  :: توليد رحلات القاهرة
+python -m simulation.profile_boston --csv PATH\rideshare_kaggle.csv</pre>
+  <p><b>سيناريو العرض (15 دقيقة):</b> مشكلة وداتا (3) ← الـ AI والأرقام (5) ← عرض حي: سجّل دخول، ابحث عن رحلة وشوف النسبة والأسباب، افتح <code>/matching-demo</code> وجرّب النموذج (5) ← حدود وتحسينات (2). التفاصيل في <code>docs/DEMO_SCRIPT.md</code>.</p>
+  <div class="note"><b>نصيحة أخيرة:</b> ما تحفظوش الإجابات، اقروا الكود نفسه. الدكتور هيسأل «لو غيّرنا كذا؟». وكل واحد يكون جاهز يفتح ملفه ويشرح سطر بسطر.</div>
+</section>
+
+<footer>أُعدّ من ملفات المشروع في 17 ديسمبر 2026. الأرقام من <code>ai_lab/results/final_results.json</code> وملفات <code>docs/ai/</code>.</footer>
+</main>
+</div>
+</body>
+</html>

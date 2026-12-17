@@ -14,6 +14,7 @@ from app.services import gender_service
 from app.services.validation import clean_conversation_preference, clean_name
 
 MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128   # hashing a huge password is slow: refuse it before it costs CPU (DoS)
 EMAIL_MAX_LENGTH = 255
 _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -36,6 +37,8 @@ def register_user(name: str, email: str, password: str, conversation_preference:
         raise BusinessRuleError("Please enter a valid email address.")
     if len(password or "") < MIN_PASSWORD_LENGTH:
         raise BusinessRuleError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise BusinessRuleError(f"Password must be at most {MAX_PASSWORD_LENGTH} characters long.")
     conversation_preference = clean_conversation_preference(conversation_preference)
     gender = gender_service.clean_gender(gender)
     if not accepted_terms:
@@ -63,6 +66,8 @@ def register_user(name: str, email: str, password: str, conversation_preference:
 
 
 def authenticate(email: str, password: str) -> User:
+    if len(password or "") > MAX_PASSWORD_LENGTH:
+        raise BusinessRuleError(INVALID_LOGIN_MESSAGE)
     user = db.session.scalar(select(User).where(User.email == normalize_email(email)))
     if user is None:
         check_password_hash(_DUMMY_HASH, password or "")
