@@ -13,6 +13,9 @@ and passengers who travel in the same direction and are likely to get along, so 
 > **Course project.** Payments are simulated (no real money). Trips, fares and the matching data are **synthetic**;
 > accuracy with real users and real Egyptian prices is not established.
 
+> [!TIP]
+> **Open it on your phone (same Wi-Fi):** double-click `lan.bat` (or run `python run_lan.py`) and open the link it prints, for example `http://192.168.1.20:5050`. Phone GPS needs https; see [Phone on the same Wi-Fi](#phone-on-the-same-wi-fi).
+
 ## Table of contents
 
 - [Project overview](#project-overview)
@@ -26,6 +29,8 @@ and passengers who travel in the same direction and are likely to get along, so 
 - [Technology stack](#technology-stack)
 - [Repository structure](#repository-structure)
 - [Installation and running](#installation-and-running)
+- [Phone on the same Wi-Fi](#phone-on-the-same-wi-fi)
+- [Security summary](#security-summary)
 - [Docker (optional)](#docker-optional)
 - [Environment configuration](#environment-configuration)
 - [Testing](#testing)
@@ -202,6 +207,19 @@ site and opens it in the browser.
 Give someone admin rights: `venv\Scripts\flask --app run make-admin someone@example.com` (`--revoke` removes them).
 A step-by-step demo is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
+## Phone on the same Wi-Fi
+
+1. Connect the computer and the phone to the same Wi-Fi (or turn on the phone's hotspot and connect the computer to it).
+2. Double-click `lan.bat` (or run `python run_lan.py`). It prints a link such as `http://192.168.1.20:5050`.
+3. Open that link in the phone's browser. If Windows asks about the firewall, allow Python on **private** networks.
+4. Press Ctrl+C (or close the window) to stop.
+
+The debugger is always off and the signing key is random, so this is safe on your own network. Do not use a public or university Wi-Fi. Browsers give the GPS position only to `https://` pages, so "Ride now" cannot read the phone's location on this plain `http://` link; use `share.ps1` (tunnel) when you need https.
+
+## Security summary
+
+Passwords are hashed and limited to 8 to 128 characters; forms use CSRF tokens; failed logins are rate limited; every page sends a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`; signed-in pages are not cached; the development key is random and private; the production configuration refuses to start without `SECRET_KEY` and `DATABASE_URL`; admin pages check the admin flag on the server. Details and the known limits (in-memory rate limits, one process) are in [docs/development-guide.md](docs/development-guide.md#security-in-appsecuritypy-csrfpy-rate_limitpy).
+
 ## Docker (optional)
 
 Builds the web application only. The database lives in a volume. On start the container upgrades the database, loads
@@ -236,7 +254,7 @@ venv\Scripts\python -m pytest
 ```
 
 Tests use their own temporary databases and never touch `instance/`. The analysis tests need the analysis
-environment: `venv-analysis\Scripts\python -m pytest`. Details: [docs/testing.md](docs/testing.md).
+environment: `venv-analysis\Scripts\python -m pytest`. GitHub Actions runs the suite on every push and pull request (`.github/workflows/tests.yml`). Details: [docs/testing.md](docs/testing.md).
 
 ## Reproduce the data and models
 

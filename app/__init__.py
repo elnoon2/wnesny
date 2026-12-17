@@ -27,6 +27,10 @@ def create_app(config_name: str = "development") -> Flask:
         if missing:
             raise RuntimeError(f"Production config needs these environment settings: {', '.join(missing)}")
 
+    from app.security import init_security, load_dev_secret_key
+    load_dev_secret_key(app)
+    init_security(app)
+
     db.init_app(app)
     # Batch mode lets Alembic alter SQLite tables (copy-and-move) in later migrations.
     migrate.init_app(app, db, render_as_batch=True)

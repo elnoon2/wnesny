@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/notice.html" import form_summary %}
+{% from "components/icon.html" import icon %}
 
 {% set NOTE = "Results come from simulated data (protocol v1.2, one run on the held-out test split). They support the design but do not replace testing with real users. The match percentage estimates the trip, not the person." %}
 {% macro num(value, digits=3) %}{{ ('%.' ~ digits ~ 'f')|format(value) if value is number and value == value else '—' }}{% endmacro %}
@@ -12,6 +13,22 @@
 <div class="container py-4">
   <h1>AI matching results</h1>
   <p class="text-muted" id="results-note">{{ NOTE }}</p>
+
+  <section class="mt-4" id="objectives" aria-labelledby="objectives-title">
+    <h2 id="objectives-title">The four objectives of the proposal</h2>
+    <p class="text-muted">Each line says what was measured, not what was hoped for. "Partly met" means the final run measured something close to the goal but not exactly the goal.</p>
+    <table class="wn-table table table-sm">
+      <thead><tr><th scope="col">#</th><th scope="col">Objective</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
+      <tbody>
+        {% for o in objectives %}
+          <tr id="objective-{{ o.number }}"><th scope="row">{{ o.number }}</th><td>{{ o.text }}</td>
+            {% set look = {'met': ('completed', 'circle-check'), 'partly': ('waiting', 'alert-triangle'), 'not_measured': ('offline', 'info-circle')}[o.status] %}
+            <td><span class="wn-status wn-status--{{ look[0] }}">{{ icon(look[1], size="sm") }}{{ o.label }}</span></td>
+            <td>{{ o.evidence }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
 
   {% if problem %}
     <div class="alert alert-info" id="results-missing">{{ problem }}</div>

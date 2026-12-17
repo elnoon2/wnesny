@@ -1,6 +1,7 @@
 """Configuration classes, selected by name in create_app()."""
 
 import os
+from datetime import timedelta
 
 
 def _env_center(name: str, default: tuple[float, float]) -> tuple[float, float]:
@@ -17,6 +18,10 @@ class BaseConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    PERMANENT_SESSION_LIFETIME = timedelta(days=14)   # a stolen cookie stops working after this long
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+    MAX_CONTENT_LENGTH = 1 * 1024 * 1024               # no uploads exist; refuse big request bodies (DoS)
 
     # Failed-login limit per client IP and per email (in-memory, per process: see docs/development-guide.md).
     LOGIN_RATE_LIMIT_ENABLED = True

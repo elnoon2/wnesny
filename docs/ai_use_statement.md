@@ -54,3 +54,26 @@ Each member confirms that they read the parts they present, ran them, and can ex
 | Toqa Waleed | *(to confirm)* |
 | Nour Elkassy | *(to confirm)* |
 | *(member)* | *(to confirm)* |
+
+## M5: hardening, final documents and submission checks
+
+| Used for | How the output was checked |
+| --- | --- |
+| Security headers and Content-Security-Policy (`app/security.py`), random development key, request-size and password-length limits, LAN launcher (`run_lan.py`, `lan.bat`), CI workflow, the objectives page, redirect to "Find a ride" after saving onboarding or profile data | New tests (`tests/test_security_hardening.py`, `tests/test_run_lan.py`, `tests/test_objectives.py`); the full suite was run in a Linux environment in chunks (1,438 passed, 14 skipped of 1,452); the site was started on the owner's PC and opened on a phone |
+| An e-mail verification feature, **built and then removed at the owner's request** (migration `a7c3d9e1b5f2` drops its column) | Tests and docs updated; the migration test checks the new head revision |
+| The viva guide (`docs/Wnesny_Viva_Guide.html`), the final report draft (`docs/report/`), this section and the peer-evaluation template | Figures copied from `docs/ai/FINAL_RESULTS.md` and the generated files; the guide was rendered in a headless browser |
+
+**Not checked by a team member yet:** the suite on a Windows PC, `flake8`, and the Docker build. Do not claim these until
+someone has run them.
+
+## Team confirmation (each member, before submission)
+
+I read the parts I am responsible for, I can explain them at the viva, and this list is accurate.
+
+| Member | Parts they can explain | Confirmed (name, date) |
+| --- | --- | --- |
+| | | |
+| | | |
+| | | |
+| | | |
+| | | |

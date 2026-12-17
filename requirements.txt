@@ -4,3 +4,4 @@ Flask-Migrate>=4.0,<5
 Flask-Login>=0.6,<1
 python-dotenv>=1.0,<2
 pytest>=8.0,<10
+# Analysis-only packages are listed in evaluation/requirements-analysis.txt

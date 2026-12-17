@@ -160,9 +160,10 @@ Request details (in `request_service`):
     same transaction.
 - **Privacy:** the driver's live location is returned **only to the accepted passenger**, only while the request is
   accepted and the ride is open (`get_instant_status`). Pickup and drop-off still go only through `private_points()`.
-- **Known limitation:** the driver's current position is compared with the pickup by **straight-line distance
-  only** (`INSTANT_SEARCH_RADIUS_M`), not along the route. Direction is checked with the existing wrong-direction
-  filter, but only when the instant ride has a route.
+- **Road time, not straight line:** the driver's live position and the pickup are snapped to the stored road matrix
+  (`TravelTimeModel.for_site()`, v3) and compared in **model minutes** (`ai_matching.plan_for`, limit
+  `INSTANT_MAX_PICKUP_MIN`). A point outside the supported area is refused instead of guessed. The matrix holds
+  free-flow minutes, so real in-traffic time is longer.
 - **Limits:** location updates 1 per 3 seconds per user, and Ride now requests 6 per hour per user (`rate_limit.py`,
   in memory, per process). Only Ride now requests that are created count: a try the app refuses (no driver near, a place
   outside the covered area) does not use up the limit. They are off in Testing, and the tests enable them.
@@ -674,11 +675,43 @@ The old weighted engine is retired. The site never imports it; its pure scoring 
   - All tunnel visitors share one address (`127.0.0.1`) for the failed-login limit.
   - The link dies when either window closes. That is intended.
 
+## Security (in `app/security.py`, `csrf.py`, `rate_limit.py`)
+
+- **Headers on every response** (one `after_request` hook): `Content-Security-Policy` (scripts only from this site and
+  `cdn.jsdelivr.net`; images from this site, data URIs, the CDN and the tile server named in `MAP_TILE_URL`; no objects,
+  no framing, forms only to this site), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy`, `Permissions-Policy` (geolocation only for this site), and `Strict-Transport-Security` when the
+  session cookie is secure. Signed-in pages also get `Cache-Control: no-store`.
+  - Adding a script or style from another host needs a change in `content_security_policy()` and a test in
+    `tests/test_security_hardening.py`. Do not add inline `<script>` code or `onclick=` attributes; put code in `static/js/`.
+- **Secret key:** production refuses to start without `SECRET_KEY`. In development, when `SECRET_KEY` is not set, the app
+  creates a random key once and keeps it in `instance/secret_key` (ignored by Git), so a phone or a tunnel can never
+  see the public default key (`load_dev_secret_key`).
+- **Passwords:** 8 to 128 characters (a longer one is refused before hashing, so a huge password cannot burn CPU).
+  Failed logins are limited per address and per email (`LOGIN_MAX_FAILURES` in 15 minutes).
+- **Sessions:** the cookie is `HttpOnly` and `SameSite=Lax` (and `Secure` in production); a session lasts 14 days
+  (`PERMANENT_SESSION_LIFETIME`). Request bodies over 1 MB are refused (`MAX_CONTENT_LENGTH`; there are no uploads).
+- **Debugger:** `run.py` binds to `127.0.0.1`. `run_lan.py` binds to the network with the debugger always off.
+- **Still true, and by design:** limits are in memory per process (use Redis before running several workers);
+  registration says "an account with this email already exists" (a usability choice that reveals which emails are
+  registered); the simulated card gateway never stores card data.
+
+## Phone on the same Wi-Fi (`run_lan.py`, `lan.bat`)
+
+- Double-click `lan.bat` (or `python run_lan.py`): it updates the database, starts the site on `0.0.0.0:5050` and prints
+  the link for the phone, for example `http://192.168.1.20:5050`. Phone and computer must be on the same network.
+- It refuses `FLASK_CONFIG=production`, keeps the debugger off and uses the random key in `instance/secret_key`.
+- Use your own Wi-Fi or hotspot, not a public or university network (everyone there can reach the site, and the demo
+  accounts share a public password). Windows may ask to allow Python through the firewall: allow it on private networks.
+- **GPS:** browsers give the location only to `https://` pages or `localhost`, so "Ride now" cannot read a phone's
+  position over a plain `http://` link. For https on a phone use `share.ps1` (tunnel). Everything else works.
+
 ## Privacy
 
 - Store passwords as hashes and never send them to the frontend. Normalise emails (lowercase, trimmed).
 - Education is optional, with visibility `public` / `matches` / `private`. Coordinates are optional. No live GPS.
 - Protect authenticated routes. Use CSRF on all forms. Keep secrets in environment variables (`.env`, never committed).
+  Details of headers, keys and the phone link are in the Security and Phone sections above.
 
 ## Working rules
 

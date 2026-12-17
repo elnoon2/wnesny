@@ -87,6 +87,7 @@ delivered each part. "Done" means it exists in the repository today and is cover
 | NFR-04 | Quality: Python 3.10 or later; code in modules (`app/`, `ai_lab/`, `simulation/`), not notebooks; automated tests with pytest; Git with pull requests. |
 | NFR-05 | Security: passwords are hashed; CSRF protection on every form; rate limits on Ride now requests and location updates; admin rights checked on the server; no secrets in Git; the production configuration refuses to start without `SECRET_KEY` and `DATABASE_URL`. |
 | NFR-06 | Explainability: every match shows the reasons behind its rank, and a ride that is not shown fails a named hard constraint. |
+| NFR-07 | Browser hardening: every response has a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`; signed-in pages are not cached; the development key is random and never the public default. |
 
 ## Diagrams
 
